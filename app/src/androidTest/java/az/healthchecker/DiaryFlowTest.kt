@@ -29,6 +29,42 @@ class DiaryFlowTest {
     }
     /** Diary rows sit in a lazy list: scroll to one before looking at it. */
     private fun diary(text:String)=app.waitUntil(30000){runCatching{app.onNodeWithTag("diaryList").performScrollToNode(hasText(text,substring=true))}.isSuccess}
+    @Test fun drinksAreLoggedInMillilitres() {
+        skipOnboarding()
+        app.onNodeWithText("Дневник").performClick()
+        // A catalog beer opens in millilitres at its can, 355 ml.
+        app.onNodeWithContentDescription("Добавить еду").performClick()
+        app.onNodeWithTag("foodSearch").performTextInput("пиво лёгкое")
+        app.waitUntil(30000){runCatching{app.onNodeWithTag("foodResultsList").performScrollToNode(hasText("Пиво лёгкое (лайт)"))}.isSuccess}
+        app.onAllNodesWithText("Пиво лёгкое (лайт)").onFirst().performClick()
+        waitText("Миллилитры")
+        app.onNodeWithText("Миллилитры").assertIsSelected()
+        app.onNodeWithTag("quantity").assert(hasText("355"))
+        app.onNodeWithText("Граммы").assertExists();app.onNodeWithText("Штуки").assertExists()
+        app.onNodeWithContentDescription("Назад").performClick()
+        // An own drink is copied per 100 ml: 40 kcal, a 330 ml bottle, 100 ml weighing 105 g.
+        // Back from the amount form returns to the diary: open the search again.
+        waitText("Записать еду");app.onNodeWithContentDescription("Добавить еду").performClick()
+        waitText("Свой продукт по этикетке")
+        app.onNodeWithText("Свой продукт по этикетке").performClick()
+        app.onNodeWithTag("customDrink").performClick()
+        app.onNodeWithText("Название и бренд").performTextInput("Морс домашний")
+        app.onNodeWithText("Калории, ккал").performTextInput("40")
+        app.onNodeWithText("Объём бутылки / порции, мл (необязательно)").performScrollTo().performTextInput("330")
+        app.onNodeWithText("Вес 100 мл, г (необязательно, обычно ≈100)").performScrollTo().performTextInput("105")
+        app.onNodeWithText("Сохранить продукт").performScrollTo().performClick()
+        app.onNodeWithTag("foodSearch").performTextReplacement("Морс домашний")
+        app.waitUntil(30000){runCatching{app.onNodeWithTag("foodResultsList").performScrollToNode(hasText("Морс домашний"))}.isSuccess}
+        app.onAllNodes(hasText("Морс домашний") and hasAnyAncestor(hasTestTag("foodResultsList"))).onFirst().performClick()
+        waitText("Объём, мл")
+        app.onNodeWithText("Миллилитры").assertIsSelected()
+        app.onNodeWithTag("quantity").assert(hasText("330"))
+        // 330 ml × 40 kcal per 100 ml = 132 kcal, 346,5 g.
+        waitText("132 ккал")
+        app.onNodeWithText("Добавить в дневник").performScrollTo().performClick()
+        waitText("Записать еду")
+        diary("330 мл");app.onAllNodesWithText("330 мл",substring=true).onFirst().assertExists()
+    }
     @Test fun eggsAndOatsSumEditAndSurviveRestart() {
         skipOnboarding()
         app.onNodeWithText("Дневник").performClick()

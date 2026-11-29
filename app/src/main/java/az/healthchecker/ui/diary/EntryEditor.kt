@@ -37,10 +37,9 @@ import az.healthchecker.ui.kit.Button
 @Composable fun PortionEditor(food:Food,initial:Quantity?,id:String,subtitle:String,confirmLabel:String,busy:Boolean,back:()->Unit,secondaryLabel:String?=null,secondary:((Quantity)->Unit)?=null,confirm:(Quantity)->Unit) {
     // ML needs a density this food may lack.
     val start=initial?.takeIf{it.unit!=Measure.ML||food.density!=null}
-    // Drinks with a known density (water, espresso) start in millilitres at their usual serving.
-    val servingMl=food.density?.let{d->food.portions.firstOrNull()?.let{p->plain(p.grams/d)}}?:"250"
-    var amount by rememberSaveable(id){mutableStateOf(start?.value?.let(::plain)?:if(food.density!=null)servingMl else "100")}
-    var unitName by rememberSaveable(id){mutableStateOf((start?.unit?:if(food.density!=null)Measure.ML else Measure.GRAMS).name)}
+    // Drinks start in millilitres at their usual glass, can or bottle; other foods with a volume (milk, yogurt) offer millilitres too.
+    var amount by rememberSaveable(id){mutableStateOf(start?.value?.let(::plain)?:if(food.isDrink)plain(servingMl(food)) else "100")}
+    var unitName by rememberSaveable(id){mutableStateOf((start?.unit?:if(food.isDrink)Measure.ML else Measure.GRAMS).name)}
     var portion by rememberSaveable(id){mutableStateOf((start?.portionGrams?:food.portions.firstOrNull()?.grams)?.let(::plain)?:"")}
     var pendingGrams by rememberSaveable(id){mutableStateOf<Double?>(null)}
     val unit=Measure.valueOf(unitName)

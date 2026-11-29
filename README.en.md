@@ -15,6 +15,8 @@ VitaCore is a standalone Android app for a food diary and home workouts. Android
 
 Every APK in the releases contains the whole app. There is no need to install the base version or the updates in between.
 
+**1.28.0:** millilitres for drinks: catalog juices, soft drinks, coffee, tea and alcohol are logged in ml and open at their usual serving; "Your own food" can be a "Drink · per 100 ml". [Details](docs/releases/v1.28.0.md) (in Russian).
+
 **1.27.0:** the "Arcade" layout in Appearance: straight edges, monospace figures, its own "Your day" with a pixel workout block, a segmented bar and quick actions, a diary by time of day and the current exercise marked in a workout; colours, mode and background stay yours. [Details](docs/releases/v1.27.0.md) (in Russian).
 **1.26.0:** a new Overview after the mockup: workout, food and water, weight (at the start / this month / all time), "Watch today" (steps with distance, average pulse, sleep, watch workouts), the last 7 days with the day's balance; narrow screens and large fonts. [Details](docs/releases/v1.26.0.md) (in Russian).
 **1.25.0:** three more workout video channels — Oliver Sjostrom, growingannanas and You1stLondon (1,181 videos, 1,488 in all), timed by the authors' lists of moves and by workout parts, and a channel filter. [Details](docs/releases/v1.25.0.md).

@@ -3,10 +3,11 @@ import android.content.Context
 import az.healthchecker.domain.Food
 import az.healthchecker.domain.FoodFilter
 import az.healthchecker.domain.FoodCategory
+import az.healthchecker.domain.withVolume
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.decodeFromString
 class CatalogImporter(context:Context) {
-    val foods:List<Food> = context.assets.open("catalog/foods.json").bufferedReader().use{Json.decodeFromString(it.readText())}
+    val foods:List<Food> = context.assets.open("catalog/foods.json").bufferedReader().use{Json.decodeFromString<List<Food>>(it.readText())}.map{it.withVolume()}
     /** Hidden foods stay resolvable by id for old diary entries, favourites and meals, but search does not offer them. */
     private val index=foods.mapIndexedNotNull{i,f->if(f.hidden)null else SearchEntry(f,i,f.common)}
     private val ids=foods.associateBy{it.id}
