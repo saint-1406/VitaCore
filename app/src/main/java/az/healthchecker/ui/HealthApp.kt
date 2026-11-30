@@ -124,9 +124,10 @@ import az.healthchecker.ui.theme.rounded
                 else if(ready && snapshot.onboarded && route=="main")NavigationBar(containerColor=MaterialTheme.colorScheme.surface,modifier=if(neonOn)Modifier.drawBehind{drawLine(Color(0xFF3B2E4E),androidx.compose.ui.geometry.Offset(0f,0f),androidx.compose.ui.geometry.Offset(size.width,0f),1.dp.toPx())} else Modifier){
                 val c=MaterialTheme.colorScheme
                 val colors=if(neonOn)NavigationBarItemDefaults.colors(selectedIconColor=c.primary,selectedTextColor=c.primary,indicatorColor=c.primary.copy(alpha=0.16f),unselectedIconColor=c.onSurfaceVariant.copy(alpha=0.65f),unselectedTextColor=c.onSurfaceVariant.copy(alpha=0.8f)) else NavigationBarItemDefaults.colors()
+                val labelStyle=tabLabelStyle(tabs.map{it.label},MaterialTheme.typography.labelMedium)
                 tabs.forEach{t->val on=tab==t.id
                     NavigationBarItem(selected=on,onClick={tab=t.id},colors=colors,
-                        icon={if(neonOn)az.healthchecker.ui.theme.NeonIcon(t.icon,t.label,glow=on) else Icon(t.icon,t.label)},label={Text(t.label,maxLines=1,softWrap=false)},alwaysShowLabel=!tight)}
+                        icon={if(neonOn)az.healthchecker.ui.theme.NeonIcon(t.icon,t.label,glow=on) else Icon(t.icon,t.label)},label={FitLabel(t.label,style=labelStyle)},alwaysShowLabel=!tight)}
             }},
             // One compact row: the screen title, then the day switcher as a pill (◀ day ▶) and the calendar.
             // Little room per line: the title gets its own line above the day switcher.

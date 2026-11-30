@@ -17,6 +17,7 @@ import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import az.healthchecker.domain.*
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -106,4 +107,30 @@ fun workoutLabel(w:WorkoutEntry):String = listOfNotNull(
             }
             .testTag("noticeSwipe")){content()}
     }
+}
+
+/**
+ * One text style for every tab label: the theme's size, or smaller — in half-sp steps down to 8 sp — until the longest
+ * label fits a tab's width, so a large system font shrinks all labels alike instead of cutting one of them.
+ */
+@Composable fun tabLabelStyle(labels:List<String>,base:androidx.compose.ui.text.TextStyle,count:Int=labels.size,inset:androidx.compose.ui.unit.Dp=10.dp):androidx.compose.ui.text.TextStyle {
+    val measurer=androidx.compose.ui.text.rememberTextMeasurer()
+    val density=androidx.compose.ui.platform.LocalDensity.current
+    val slot=with(density){(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp/count-inset).toPx()}
+    return remember(labels,base,slot,density.fontScale){
+        var size=if(base.fontSize.isSp)base.fontSize.value else 12f
+        fun widest()=labels.maxOf{measurer.measure(it,base.copy(fontSize=size.sp),maxLines=1,softWrap=false).size.width}
+        while(size>8f&&widest()>slot)size-=0.5f
+        base.copy(fontSize=size.sp)
+    }
+}
+
+/**
+ * A one-line label that shrinks (down to 8 sp) instead of being cut when its slot is too narrow — tab labels such as
+ * "Тренировки" with a large system font. It keeps the surrounding text style and colour.
+ */
+@Composable fun FitLabel(text:String,modifier:Modifier=Modifier,style:androidx.compose.ui.text.TextStyle=androidx.compose.material3.LocalTextStyle.current,color:androidx.compose.ui.graphics.Color=androidx.compose.material3.LocalContentColor.current) {
+    val max=if(style.fontSize.isSp)style.fontSize else 12.sp
+    androidx.compose.foundation.text.BasicText(text,modifier,style=style.copy(color=color),maxLines=1,softWrap=false,
+        autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize=8.sp,maxFontSize=max,stepSize=0.5.sp))
 }

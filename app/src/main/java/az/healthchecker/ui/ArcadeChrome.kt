@@ -117,6 +117,7 @@ data class ArcadeTab(val id:Int,val label:String,val icon:ImageVector)
     val c=MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().background(c.background).navigationBarsPadding()) {
         HorizontalDivider(color=c.outlineVariant)
+        val labelStyle=tabLabelStyle(tabs.map{it.label.uppercase(Lang.locale)},MaterialTheme.typography.labelSmall,inset=4.dp)
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
             tabs.forEach{t->
                 val on=t.id==current
@@ -126,8 +127,8 @@ data class ArcadeTab(val id:Int,val label:String,val icon:ImageVector)
                     Spacer(Modifier.height(8.dp))
                     if(az.healthchecker.ui.theme.LocalAfterDark.current)az.healthchecker.ui.theme.NeonIcon(t.icon,null,tint=if(on)c.primary else c.onSurfaceVariant.copy(alpha=0.65f),size=22.dp,glow=on)
                     else Icon(t.icon,null,tint=if(on)c.primary else c.onSurfaceVariant,modifier=Modifier.size(22.dp))
-                    if(on||!tight)Text(t.label.uppercase(Lang.locale),style=MaterialTheme.typography.labelSmall,color=if(on)c.primary else c.onSurfaceVariant,maxLines=1,softWrap=false,
-                        overflow=TextOverflow.Clip,modifier=Modifier.padding(top=4.dp,bottom=8.dp))
+                    if(on||!tight)FitLabel(t.label.uppercase(Lang.locale),style=labelStyle,color=if(on)c.primary else c.onSurfaceVariant,
+                        modifier=Modifier.padding(top=4.dp,bottom=8.dp,start=2.dp,end=2.dp))
                     else Spacer(Modifier.height(8.dp))
                 }
             }
