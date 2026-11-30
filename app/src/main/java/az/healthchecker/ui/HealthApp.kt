@@ -11,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.clickable
@@ -114,18 +115,25 @@ import az.healthchecker.ui.theme.rounded
         // A transparent container gives no content colour of its own, so text would fall back to black: name it.
         val tight=az.healthchecker.ui.dashboard.tightLayout()
         val arcadeOn=appearance.arcade
-        val tabs=listOf(ArcadeTab(0,tr("Обзор","Overview"),Icons.Outlined.SpaceDashboard),ArcadeTab(1,tr("Дневник","Diary"),Icons.AutoMirrored.Outlined.MenuBook),ArcadeTab(2,tr("Тренировки","Training"),Icons.Outlined.FitnessCenter),ArcadeTab(4,tr("Находки","Findings"),Icons.Outlined.Explore),ArcadeTab(3,tr("Профиль","Profile"),Icons.Outlined.PersonOutline))
+        // After Dark swaps every tab icon for its neon tube; the active tab glows, the others stay dim.
+        val neonOn=az.healthchecker.ui.theme.LocalAfterDark.current
+        val N=az.healthchecker.ui.theme.NeonIcons
+        val tabs=listOf(ArcadeTab(0,tr("Обзор","Overview"),if(neonOn)N.Home else Icons.Outlined.SpaceDashboard),ArcadeTab(1,tr("Дневник","Diary"),if(neonOn)N.Diary else Icons.AutoMirrored.Outlined.MenuBook),ArcadeTab(2,tr("Тренировки","Training"),if(neonOn)N.Workouts else Icons.Outlined.FitnessCenter),ArcadeTab(4,tr("Находки","Findings"),if(neonOn)N.Explore else Icons.Outlined.Explore),ArcadeTab(3,tr("Профиль","Profile"),if(neonOn)N.Profile else Icons.Outlined.PersonOutline))
         Scaffold(containerColor=Color.Transparent,contentColor=MaterialTheme.colorScheme.onBackground,
             bottomBar={if(ready && snapshot.onboarded && route=="main" && arcadeOn)ArcadeNavBar(tabs,tab,tight){tab=it}
-                else if(ready && snapshot.onboarded && route=="main")NavigationBar(containerColor=MaterialTheme.colorScheme.surface){
-                listOf(Triple(0,tr("Обзор","Overview"),Icons.Outlined.SpaceDashboard),Triple(1,tr("Дневник","Diary"),Icons.AutoMirrored.Outlined.MenuBook),Triple(2,tr("Тренировки","Training"),Icons.Outlined.FitnessCenter),Triple(4,tr("Находки","Findings"),Icons.Outlined.Explore),Triple(3,tr("Профиль","Profile"),Icons.Outlined.PersonOutline)).forEach{(id,label,icon)->NavigationBarItem(selected=tab==id,onClick={tab=id},icon={Icon(icon,label)},label={Text(label,maxLines=1,softWrap=false)},alwaysShowLabel=!tight)}
+                else if(ready && snapshot.onboarded && route=="main")NavigationBar(containerColor=MaterialTheme.colorScheme.surface,modifier=if(neonOn)Modifier.drawBehind{drawLine(Color(0xFF3B2E4E),androidx.compose.ui.geometry.Offset(0f,0f),androidx.compose.ui.geometry.Offset(size.width,0f),1.dp.toPx())} else Modifier){
+                val c=MaterialTheme.colorScheme
+                val colors=if(neonOn)NavigationBarItemDefaults.colors(selectedIconColor=c.primary,selectedTextColor=c.primary,indicatorColor=c.primary.copy(alpha=0.16f),unselectedIconColor=c.onSurfaceVariant.copy(alpha=0.65f),unselectedTextColor=c.onSurfaceVariant.copy(alpha=0.8f)) else NavigationBarItemDefaults.colors()
+                tabs.forEach{t->val on=tab==t.id
+                    NavigationBarItem(selected=on,onClick={tab=t.id},colors=colors,
+                        icon={if(neonOn)az.healthchecker.ui.theme.NeonIcon(t.icon,t.label,glow=on) else Icon(t.icon,t.label)},label={Text(t.label,maxLines=1,softWrap=false)},alwaysShowLabel=!tight)}
             }},
             // One compact row: the screen title, then the day switcher as a pill (◀ day ▶) and the calendar.
             // Little room per line: the title gets its own line above the day switcher.
             topBar={if(ready && snapshot.onboarded && route=="main" && arcadeOn)ArcadeTopBar(when(tab){0->null;1->tr("Дневник","Diary");2->tr("Тренировки","Training");4->tr("Находки","Findings");else->tr("Профиль","Profile")},
                     if(tab==3||tab==4)null else date,{date=it}){calendar=true}
                 else if(ready && snapshot.onboarded && route=="main" && tab!=3 && tab!=4)Column(Modifier.statusBarsPadding().fillMaxWidth().padding(start=20.dp,end=8.dp,top=6.dp,bottom=2.dp)){
-                val title=@Composable{m:Modifier->Text(when(tab){0->tr("Ваш день","Your day");1->tr("Дневник питания","Food diary");else->tr("Тренировки","Training")},style=if(LocalDensity.current.fontScale>1.3f)MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis,modifier=m.testTag("screenTitle"))}
+                val title=@Composable{m:Modifier->Text(when(tab){0->if(neonOn)"VitaCore" else tr("Ваш день","Your day");1->tr("Дневник питания","Food diary");else->tr("Тренировки","Training")},style=if(LocalDensity.current.fontScale>1.3f)MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis,modifier=m.testTag("screenTitle"))}
                 if(tight)title(Modifier)
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
                 if(tight)Spacer(Modifier.weight(1f)) else title(Modifier.weight(1f))

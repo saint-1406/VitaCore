@@ -46,7 +46,7 @@ import az.healthchecker.ui.kit.Button
 import az.healthchecker.ui.theme.rounded
 
 fun paletteName(id:String):String = when(id){
-    "custom"->tr("Свой цвет","Own colour");"halloween"->tr("Хэллоуин","Halloween");"newyear"->tr("Новый год","New Year")
+    "custom"->tr("Свой цвет","Own colour");AFTER_DARK->"After Dark";"halloween"->tr("Хэллоуин","Halloween");"newyear"->tr("Новый год","New Year")
     else->PALETTES.find{it.id==id}?.let{tr(it.ru,it.en)}?:id
 }
 
@@ -78,6 +78,13 @@ fun paletteName(id:String):String = when(id){
                     listOf(Triple("system",tr("Как в системе","As the system"),Icons.Outlined.PhoneAndroid),Triple("light",tr("Светлый","Light"),Icons.Outlined.LightMode),Triple("dark",tr("Тёмный","Dark"),Icons.Outlined.DarkMode)).forEach{(value,label,icon)->
                         FilterChip(selected=a.mode==value,onClick={vm.appearance{it.copy(mode=value)}},label={Text(label)},leadingIcon={Icon(icon,null)},modifier=Modifier.testTag("mode-$value"))}
                 }
+                if(shown==AFTER_DARK)Text(tr("After Dark всегда тёмная. Режим сохранится и применится, когда вы выберете другой цвет.","After Dark is always dark. The mode is kept for when you choose another colour."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.testTag("afterDarkModeNote"))
+            }
+            // A whole theme (colours, icons and glow) sits above the plain colours; choosing either replaces the other.
+            Panel {
+                Text(tr("Тема","Theme"),style=MaterialTheme.typography.titleMedium)
+                AfterDarkCard(active==null&&a.palette==AFTER_DARK){choose(AFTER_DARK)}
+                if(a.palette==AFTER_DARK&&active==null)Text(tr("Чтобы вернуться к обычному оформлению, выберите любой цвет ниже.","To go back to the usual look, choose any colour below."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Panel {
                 Text(tr("Цвет интерфейса","Interface colour"),style=MaterialTheme.typography.titleMedium)
@@ -226,6 +233,27 @@ private fun pulseColorFor(bg:Color):Color = if(bg.luminance()<0.4f)Color(0xFFFF8
             if(isSelected)Icon(Icons.Outlined.Check,null,tint=if(id=="custom")Color.White else scheme.onPrimary)
         }
         Text(paletteName(id),style=MaterialTheme.typography.labelSmall,maxLines=1)
+    }
+}
+
+/**
+ * The After Dark theme as a card: its near-black glass with four neon icons and the name, so it is seen before it is
+ * chosen. Selected, it gets a thick lavender frame and a check.
+ */
+@Composable private fun AfterDarkCard(isSelected:Boolean,onClick:()->Unit) {
+    val s=AFTER_DARK_SCHEME;val lav=Color(s.primary);val pink=az.healthchecker.ui.theme.NeonPink;val N=az.healthchecker.ui.theme.NeonIcons
+    Surface(onClick=onClick,shape=rounded(18.dp),color=Color(s.background),border=BorderStroke(if(isSelected)3.dp else 1.dp,if(isSelected)lav else Color(s.outlineVariant)),
+        modifier=Modifier.fillMaxWidth().semantics{role=Role.RadioButton;selected=isSelected;contentDescription=tr("Тема After Dark","After Dark theme")}.testTag("theme-afterdark")) {
+        Row(Modifier.background(Brush.radialGradient(listOf(Color(0xFF7B3FD0).copy(alpha=0.28f),Color.Transparent),radius=420f)).padding(14.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                Text("After Dark",color=lav,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold)
+                Text(tr("Неон ночного города: тёмное стекло, лавандовый свет, розовый пульс. Всегда тёмная.","Night-city neon: dark glass, lavender light, a pink pulse. Always dark."),color=Color(s.onSurfaceVariant),style=MaterialTheme.typography.bodySmall)
+                Row(horizontalArrangement=Arrangement.spacedBy(2.dp),modifier=Modifier.padding(top=4.dp)){
+                    listOf(N.Weight to lav,N.Nutrition to lav,N.Heart to pink,N.Sleep to Color(s.secondary)).forEach{(icon,tint)->az.healthchecker.ui.theme.NeonIcon(icon,null,tint=tint,size=22.dp)}
+                }
+            }
+            if(isSelected)Box(Modifier.size(28.dp).clip(CircleShape).background(lav),contentAlignment=Alignment.Center){Icon(Icons.Outlined.Check,null,tint=Color(s.onPrimary),modifier=Modifier.size(18.dp))}
+        }
     }
 }
 

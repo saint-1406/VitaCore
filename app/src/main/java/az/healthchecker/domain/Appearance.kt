@@ -126,9 +126,32 @@ fun generateScheme(hue:Float,sat:Float,dark:Boolean,neutralHue:Float=hue,neutral
     }
 }
 
+/**
+ * "After Dark": a whole theme rather than a colour — always dark, its own neon icons, a glowing active tab and a neon
+ * title on the overview. Chosen like a colour, so holiday themes and resetting the look treat it the same way.
+ */
+const val AFTER_DARK="afterdark"
+/** The theme on screen today is After Dark (a holiday theme, while on, takes its place like it does for any colour). */
+fun Appearance.afterDark(today:LocalDate):Boolean = effectivePalette(today)==AFTER_DARK
+
+/**
+ * After Dark's colours: near-black aubergine #100B17 behind dark glass cards #1A1324, lavender for actions, pink for the
+ * pulse (tertiary), cold lilac for sleep (secondary) and milk-white text. Tuned so text and icons keep WCAG contrast.
+ */
+val AFTER_DARK_SCHEME=SchemeColors(
+    primary=0xFFC9A8FF.toInt(),onPrimary=0xFF1F0F3D.toInt(),primaryContainer=0xFF3A2A5E.toInt(),onPrimaryContainer=0xFFEDE1FF.toInt(),
+    secondary=0xFFB3B8FF.toInt(),onSecondary=0xFF151A4C.toInt(),secondaryContainer=0xFF2B2E58.toInt(),onSecondaryContainer=0xFFE0E2FF.toInt(),
+    tertiary=0xFFFF80C8.toInt(),onTertiary=0xFF3E0A2B.toInt(),tertiaryContainer=0xFF5C1F46.toInt(),onTertiaryContainer=0xFFFFD9ED.toInt(),
+    background=0xFF100B17.toInt(),onBackground=0xFFF4EEF8.toInt(),surface=0xFF1A1324.toInt(),onSurface=0xFFF4EEF8.toInt(),
+    surfaceVariant=0xFF271D34.toInt(),onSurfaceVariant=0xFFC2B6CF.toInt(),
+    surfaceLowest=0xFF0B0711.toInt(),surfaceLow=0xFF150F1E.toInt(),surfaceContainer=0xFF1D152A.toInt(),surfaceHigh=0xFF241A33.toInt(),surfaceHighest=0xFF2D223D.toInt(),
+    outline=0xFF85759A.toInt(),outlineVariant=0xFF3B2E4E.toInt())
+
 /** Colours of a palette id; null for "mint", which keeps the app's hand-tuned original scheme. */
 fun paletteScheme(id:String,customHue:Float,dark:Boolean):SchemeColors? = when(id) {
     "mint"->null
+    // Only dark: After Dark ignores the light mode.
+    AFTER_DARK->AFTER_DARK_SCHEME
     "custom"->generateScheme(customHue,0.55f,dark)
     // Pumpkin orange and witch purple on a warm cream by day, on purple-black by night.
     "halloween"->if(dark)generateScheme(26f,0.95f,true,neutralHue=272f,neutralSat=0.26f,tertiaryHue=276f) else generateScheme(24f,0.9f,false,neutralHue=32f,neutralSat=0.55f,tertiaryHue=276f)

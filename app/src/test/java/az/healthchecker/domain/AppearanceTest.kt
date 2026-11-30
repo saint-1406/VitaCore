@@ -35,7 +35,7 @@ class AppearanceTest {
         assertEquals(0xFFFFFFFF.toInt(),hsl(77f,0f,1f));assertEquals(21.0,contrast(0xFF000000.toInt(),0xFFFFFFFF.toInt()),0.01)
     }
     @Test fun everyPaletteAndHueKeepsTextReadableInLightAndDark() {
-        val ids=PALETTES.map{it.id}.filter{it!="mint"}+listOf("halloween","newyear")
+        val ids=PALETTES.map{it.id}.filter{it!="mint"}+listOf("halloween","newyear",AFTER_DARK)
         val schemes=ids.flatMap{id->listOf(false,true).map{"$id/$it" to paletteScheme(id,0f,it)!!}}+
             (0 until 360 step 15).flatMap{h->listOf(false,true).map{"custom $h/$it" to paletteScheme("custom",h.toFloat(),it)!!}}
         for((name,s) in schemes){
@@ -49,5 +49,20 @@ class AppearanceTest {
             assertTrue("$name accents",contrast(s.background,s.primary)>=3&&contrast(s.background,s.outline)>=3&&contrast(s.surface,s.tertiary)>=3)
         }
         assertNull(paletteScheme("mint",0f,false))
+    }
+    @Test fun afterDarkIsAlwaysDarkPinkForPulseLilacForSleepAndChosenLikeAColour() {
+        // The same near-black scheme whatever the mode asks for.
+        assertEquals(AFTER_DARK_SCHEME,paletteScheme(AFTER_DARK,0f,false));assertEquals(0xFF100B17.toInt(),AFTER_DARK_SCHEME.background)
+        val s=AFTER_DARK_SCHEME
+        // Pink (pulse) and lilac (sleep) icons and the lavender accents read on the glass cards.
+        assertTrue(contrast(s.surface,s.tertiary)>=4.5&&contrast(s.surface,s.secondary)>=4.5&&contrast(s.surface,s.primary)>=4.5)
+        assertTrue(contrast(s.surface,s.onSurface)>=12)
+        val today=java.time.LocalDate.parse("2026-06-01")
+        // Existing users keep their look; After Dark only comes when chosen, and any colour takes it away again.
+        assertFalse(Appearance().afterDark(today));assertFalse(Appearance(palette="ocean").afterDark(today))
+        val dark=Appearance(palette="ocean").choose(AFTER_DARK,today);assertTrue(dark.afterDark(today))
+        assertFalse(dark.choose("mint",today).afterDark(today))
+        // A holiday theme, while on, takes its place like it does for any colour.
+        assertFalse(Appearance(palette=AFTER_DARK).afterDark(java.time.LocalDate.parse("2026-10-30")))
     }
 }

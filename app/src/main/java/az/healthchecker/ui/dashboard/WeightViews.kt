@@ -50,7 +50,8 @@ private fun trendText(t:Trend?)=when(t){Trend.DOWN->tr("снижается","goi
     val latest=stats.latest
     OverviewCard(Modifier.clickable{history=true}.testTag("weightCard")) {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
-            Icon(Icons.Outlined.MonitorWeight,null,tint=MaterialTheme.colorScheme.primary,modifier=Modifier.size(22.dp))
+            if(az.healthchecker.ui.theme.afterDark)az.healthchecker.ui.theme.NeonIcon(az.healthchecker.ui.theme.NeonIcons.Weight,null,tint=MaterialTheme.colorScheme.primary,size=22.dp)
+            else Icon(Icons.Outlined.MonitorWeight,null,tint=MaterialTheme.colorScheme.primary,modifier=Modifier.size(22.dp))
             Text(tr("Вес","Weight"),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold)
             FilledTonalIconButton(onClick={record=true},modifier=Modifier.size(32.dp).testTag("recordWeight")){Icon(Icons.Outlined.Add,tr("Записать вес","Log weight"),Modifier.size(18.dp))}
             Spacer(Modifier.weight(1f))
@@ -85,12 +86,15 @@ private fun trendText(t:Trend?)=when(t){Trend.DOWN->tr("снижается","goi
 /** The 90-day line: a thin stroke through the weigh-ins with a dot on the latest one. */
 @Composable private fun WeightLine(points:List<WeightEntry>,modifier:Modifier) {
     val color=MaterialTheme.colorScheme.primary
+    val neon=az.healthchecker.ui.theme.afterDark
     val first=LocalDate.parse(points.first().date).toEpochDay();val span=(LocalDate.parse(points.last().date).toEpochDay()-first).coerceAtLeast(1)
     val low=points.minOf{it.kg};val high=points.maxOf{it.kg};val range=(high-low).coerceAtLeast(0.5)
     Canvas(modifier.semantics{contentDescription=tr("График веса: от ","Weight chart: from ")+kg(points.first().kg)+tr(" до "," to ")+kg(points.last().kg)}) {
         fun at(p:WeightEntry)=Offset(4.dp.toPx()+(size.width-8.dp.toPx())*(LocalDate.parse(p.date).toEpochDay()-first)/span,size.height-5.dp.toPx()-(size.height-10.dp.toPx())*((p.kg-low)/range).toFloat())
         val path=Path().apply{points.forEachIndexed{i,p->val o=at(p);if(i==0)moveTo(o.x,o.y) else lineTo(o.x,o.y)}}
         drawPath(path,color,style=Stroke(2.dp.toPx(),cap=StrokeCap.Round))
+        // After Dark: a crisp lavender line; only the latest point glows.
+        if(neon){drawCircle(color.copy(alpha=0.18f),11.dp.toPx(),at(points.last()));drawCircle(color.copy(alpha=0.35f),7.dp.toPx(),at(points.last()))}
         drawCircle(color,4.dp.toPx(),at(points.last()))
     }
 }

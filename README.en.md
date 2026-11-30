@@ -15,6 +15,8 @@ VitaCore is a standalone Android app for a food diary and home workouts. Android
 
 Every APK in the releases contains the whole app. There is no need to install the base version or the updates in between.
 
+**1.30.0:** the After Dark theme: dark glass, lavender neon, a pink pulse, its own neon icon set and a glowing active tab; "Today" gets a neon title, weight, compact food and four day tiles (steps, pulse, sleep, workouts); a tap on a bar of the last 7 days shows that day. [Details](docs/releases/v1.30.0.md) (in Russian).
+
 **1.29.0:** 42 drinks for Azerbaijan: Xırdalan, Tuborg, Carlsberg, Afsana and Kul Ice beers from Carlsberg Azerbaijan, Pepsi, 7UP, Mirinda, Schweppes, energy drinks, semi-sweet and pomegranate wine, cocktails (rum and cola, Negroni, Aperol Spritz, B-52 and more); spirits are found by brand. [Details](docs/releases/v1.29.0.md) (in Russian).
 
 **1.28.0:** millilitres for drinks: catalog juices, soft drinks, coffee, tea and alcohol are logged in ml and open at their usual serving; "Your own food" can be a "Drink · per 100 ml". [Details](docs/releases/v1.28.0.md) (in Russian).
@@ -128,6 +130,7 @@ When you have time, tap the photo: the top half of the screen is the picture (pi
 
 **Profile → Look and language → "Layout, themes, colours and background"**:
 - **interface layout** — "Standard" or "Arcade" (with small previews). Arcade changes how screens are built: straight edges, monospace labels and figures, thin frames, its own "Your day" (a workout block with a pixel athlete, a segmented calorie bar, an instrument row for the watch, quick actions "Day", "7 days", "+ Entry"), the diary by time of day and the current exercise marked. It applies at once and is independent of the mode, colour, background and holiday themes;
+- **the After Dark theme** — a neon night theme: a near-black aubergine background with a violet glow, dark glass cards, lavender accents, a pink pulse and lilac sleep, its own neon icon set and a glowing active tab; "Today" gets a neon title, weight, compact food and four day tiles (steps, pulse, sleep, workouts) before the last 7 days. Always dark; choosing any colour switches it off;
 - **mode** — follow the system, light or dark;
 - **interface color** — "Mint" (the original), "Ocean", "Lavender", "Berry", "Coral", "Amber", "Forest", "Graphite" or **your own color** with a hue slider. The whole palette is built from the color: buttons, switches, charts, screen and card backgrounds; text contrast is checked automatically (a test checks every palette and 24 hues against WCAG in light and dark mode);
 - **holiday themes** switch on by themselves: **Halloween** from 25 October to 7 November (pumpkin orange and purple, an almost black background at night), **New Year** from 26 December to 8 January (red and pine green on a snowy or night-blue background). Choosing another color during a holiday turns its theme off until the next holiday; a holiday theme can be tried on any day, and switching them on automatically can be turned off;

@@ -36,14 +36,19 @@ private fun SchemeColors.material(dark:Boolean):ColorScheme {
 }
 fun isDark(mode:String,system:Boolean):Boolean = mode=="dark"||mode=="system"&&system
 /** The colour scheme of [palette] ("mint" is the original hand-tuned one) in light or dark. */
-fun colorSchemeFor(palette:String,customHue:Float,dark:Boolean):ColorScheme = paletteScheme(palette,customHue,dark)?.material(dark)?:if(dark)Dark else Light
+fun colorSchemeFor(palette:String,customHue:Float,dark:Boolean):ColorScheme {
+    // After Dark is dark whatever the mode says.
+    val d=dark||palette==AFTER_DARK
+    return paletteScheme(palette,customHue,d)?.material(d)?:if(d)Dark else Light
+}
 
 /**
  * The app's theme: the palette shown today (a holiday's while its theme is on), light or dark. Over the user's own
  * background picture the cards become slightly see-through, so the picture shows between and behind them.
  */
 @Composable fun HealthTheme(appearance:Appearance,today:LocalDate,content:@Composable ()->Unit) {
-    val dark=isDark(appearance.mode,isSystemInDarkTheme())
+    val neon=appearance.afterDark(today)
+    val dark=neon||isDark(appearance.mode,isSystemInDarkTheme())
     val scheme=colorSchemeFor(appearance.effectivePalette(today),appearance.customHue,dark)
     // Status and navigation bar icons follow the app's own light or dark look, not the phone's.
     val view=LocalView.current
@@ -52,7 +57,7 @@ fun colorSchemeFor(palette:String,customHue:Float,dark:Boolean):ColorScheme = pa
         (context as? Activity)?.window?.let{WindowCompat.getInsetsController(it,view).apply{isAppearanceLightStatusBars=!dark;isAppearanceLightNavigationBars=!dark}}
     }
     // The layout changes shapes and type only; the colours stay the user's in both layouts.
-    androidx.compose.runtime.CompositionLocalProvider(LocalArcade provides appearance.arcade) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalArcade provides appearance.arcade,LocalAfterDark provides neon) {
         MaterialTheme(colorScheme=if(appearance.hasBackground)scheme.copy(surface=scheme.surface.copy(alpha=appearance.cardAlpha)) else scheme,
             shapes=if(appearance.arcade)ArcadeShapes else MaterialTheme.shapes,typography=if(appearance.arcade)arcadeTypography() else MaterialTheme.typography,content=content)
     }

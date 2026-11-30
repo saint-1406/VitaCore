@@ -16,6 +16,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -54,7 +55,13 @@ import az.healthchecker.ui.theme.rounded
         if(backupError!=null)Surface(shape=rounded(20.dp),color=MaterialTheme.colorScheme.errorContainer,contentColor=MaterialTheme.colorScheme.onErrorContainer,modifier=Modifier.fillMaxWidth().clickable(onClick=openProfile)){
             Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Icon(Icons.Outlined.SyncProblem,null);Column{Text(tr("Резервная копия не обновляется","The backup is not updating"),fontWeight=FontWeight.SemiBold);Text(tr("Откройте профиль, чтобы повторить или выбрать папку заново","Open the profile to retry or choose the folder again"),style=MaterialTheme.typography.bodySmall)}}
         }
-        if(settings.overviewCards.training)ActivityCard(snapshot.training(date),openTraining)
+        // After Dark: a neon "Today" sign, then weight, food, four day tiles and the week; the workout lives in a tile.
+        val neon=az.healthchecker.ui.theme.afterDark
+        if(neon){
+            az.healthchecker.ui.theme.NeonTitle(if(date==LocalDate.now().toString())tr("Сегодня","Today") else dayMonth(date),Modifier.padding(top=6.dp,bottom=2.dp))
+            if(settings.overviewCards.weight)WeightCard(vm,snapshot,date)
+        }
+        else if(settings.overviewCards.training)ActivityCard(snapshot.training(date),openTraining)
         NutritionCard(day,settings.waterMl,{details=true},add,water,openProtein)
         draft?.let{MealDraftCard(it,openDraft)}
         if(photos.isNotEmpty())OverviewCard(Modifier.clickable(onClick=openDiary).testTag("photosWaiting")){
@@ -66,8 +73,11 @@ import az.healthchecker.ui.theme.rounded
         }
         // Only for today: the estimate is about the current weeks, not a past date.
         if(date==LocalDate.now().toString())az.healthchecker.ui.profile.ExpenditureCard(vm,snapshot,openExpenditure)
-        if(settings.overviewCards.weight)WeightCard(vm,snapshot,date)
-        if(settings.overviewCards.steps)WatchCard(vm,snapshot,date,openSteps,openWatch)
+        if(neon)DayTiles(vm,snapshot,date,openSteps,openWatch,openTraining)
+        else {
+            if(settings.overviewCards.weight)WeightCard(vm,snapshot,date)
+            if(settings.overviewCards.steps)WatchCard(vm,snapshot,date,openSteps,openWatch)
+        }
         WeekCard(snapshot,date){details=true}
         BackupSetupCard(vm,snapshot,chooseFolder)
     }
@@ -83,9 +93,10 @@ import az.healthchecker.ui.theme.rounded
         Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp),content=content)
     }
 }
-@Composable private fun CardTitle(icon:ImageVector,title:String,chevron:Boolean=false,modifier:Modifier=Modifier) =
+@Composable private fun CardTitle(icon:ImageVector,title:String,chevron:Boolean=false,modifier:Modifier=Modifier,neon:ImageVector?=null) =
     Row(modifier,verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-        Icon(icon,null,tint=MaterialTheme.colorScheme.primary,modifier=Modifier.size(22.dp))
+        if(neon!=null&&az.healthchecker.ui.theme.afterDark)az.healthchecker.ui.theme.NeonIcon(neon,null,tint=MaterialTheme.colorScheme.primary,size=22.dp)
+        else Icon(icon,null,tint=MaterialTheme.colorScheme.primary,modifier=Modifier.size(22.dp))
         Text(title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold,maxLines=2,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f,fill=false))
         if(chevron)Icon(Icons.Outlined.ChevronRight,null,modifier=Modifier.size(20.dp))
     }
@@ -122,12 +133,15 @@ internal val LARGE_TYPE=1.3f
     OverviewCard(Modifier.testTag("nutritionCard")) {
         Column(Modifier.fillMaxWidth().clip(rounded(12.dp)).clickable(onClick=openDetails).semantics{contentDescription=tr("Энергия за день: подробнее","Energy for the day: details")}.testTag("energyCard"),verticalArrangement=Arrangement.spacedBy(8.dp)) {
             val kcal=@Composable{Text("${number(s.kcal.value)}${if(!s.kcal.complete)"+" else ""}"+(goals?.kcal?.let{" / ${number(it)}"}?:"")+" $KCAL",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold,modifier=Modifier.testTag("kcalLine"))}
-            if(tightLayout()){CardTitle(Icons.Outlined.Restaurant,tr("Питание","Food"),chevron=true);kcal()}
+            val N=az.healthchecker.ui.theme.NeonIcons
+            if(tightLayout()){CardTitle(Icons.Outlined.Restaurant,tr("Питание","Food"),chevron=true,neon=N.Nutrition);kcal()}
             else Row(verticalAlignment=Alignment.CenterVertically) {
-                CardTitle(Icons.Outlined.Restaurant,tr("Питание","Food"),chevron=true,modifier=Modifier.weight(1f))
+                CardTitle(Icons.Outlined.Restaurant,tr("Питание","Food"),chevron=true,modifier=Modifier.weight(1f),neon=N.Nutrition)
                 kcal()
             }
-            LinearProgressIndicator(progress={goals?.kcal?.let{(s.kcal.value/it).coerceIn(0.0,1.0).toFloat()}?:0f},modifier=Modifier.fillMaxWidth().height(6.dp),drawStopIndicator={},gapSize=0.dp,
+            // After Dark lights the filled part of the line as a neon tube.
+            if(az.healthchecker.ui.theme.afterDark)az.healthchecker.ui.theme.NeonBar(goals?.kcal?.let{(s.kcal.value/it).toFloat()}?:0f,Modifier.fillMaxWidth())
+            else LinearProgressIndicator(progress={goals?.kcal?.let{(s.kcal.value/it).coerceIn(0.0,1.0).toFloat()}?:0f},modifier=Modifier.fillMaxWidth().height(6.dp),drawStopIndicator={},gapSize=0.dp,
                 strokeCap=androidx.compose.ui.graphics.StrokeCap.Round)
             if(goals?.kcal==null)Text(tr("Цель по калориям не задана — её можно задать в профиле","No calorie goal — set one in the profile"),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -141,7 +155,7 @@ internal val LARGE_TYPE=1.3f
             // A phone too narrow (or text too large) for one line puts the two buttons under the water.
             val oneLine=maxWidth>=330.dp&&LocalDensity.current.fontScale<=LARGE_TYPE
             val waterInfo=@Composable{Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                Icon(Icons.Outlined.WaterDrop,null,tint=MaterialTheme.colorScheme.primary)
+                Icon(az.healthchecker.ui.theme.themed(Icons.Outlined.WaterDrop,az.healthchecker.ui.theme.NeonIcons.Water),null,tint=MaterialTheme.colorScheme.primary)
                 Column{Text(tr("Вода","Water"),style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.SemiBold)
                     Text("${number(s.waterMl)}"+(goals?.waterMl?.let{" / ${number(it)}"}?:"")+" $ML",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.testTag("waterLine"))}
             }}
@@ -211,6 +225,50 @@ internal val LARGE_TYPE=1.3f
         }
     }
 }
+/**
+ * After Dark's day in four compact tiles: steps, pulse (pink), sleep (lilac) and workouts (VitaCore and the watch).
+ * Each tile says why a figure is missing: the watch is not connected, its data is still coming, or there is none.
+ */
+@Composable private fun DayTiles(vm:AppViewModel,snapshot:UserSnapshot,date:String,openSteps:()->Unit,openWatch:()->Unit,openTraining:()->Unit) {
+    val state by vm.watch.collectAsStateWithLifecycle()
+    val today=LocalDate.now().toString();val zone=ZoneId.systemDefault()
+    val data=state.data
+    val connected=state.status==WatchStatus.CONNECTED||state.status==WatchStatus.PARTIAL
+    val waiting=state.loading&&data==null
+    val steps=snapshot.stepsOn(date,data)
+    val pulse=data?.heartOn(date,today);val asleep=data?.asleepOn(date,zone)
+    val training=snapshot.training(date);val sessions=data?.workoutsOn(date,zone).orEmpty()
+    val c=MaterialTheme.colorScheme;val N=az.healthchecker.ui.theme.NeonIcons
+    fun missing(none:String)=when{waiting->tr("Ждём данные с часов…","Waiting for the watch…");!connected->tr("Часы не подключены","No watch connected");else->none}
+    val workouts=training.workouts.size+sessions.size
+    val tiles=listOf<@Composable (Modifier)->Unit>(
+        {m->DayTile(N.Steps,c.primary,tr("Шаги","Steps"),if(steps.steps>0)stepsText(steps.steps) else "0",
+            snapshot.profile?.takeIf{steps.steps>0}?.let{"≈"+number(stepDistanceKm(steps.steps,it),1)+" "+tr("км","km")}?:stepSourceShort(steps.source),m.testTag("dayTile-steps"),openSteps)},
+        {m->DayTile(N.Heart,az.healthchecker.ui.theme.NeonPink,tr("Пульс","Pulse"),pulse?.toString()?:"—",if(pulse!=null)tr("средний, уд/мин","average, bpm") else missing(tr("Нет данных","No data")),m.testTag("dayTile-pulse"),openWatch)},
+        {m->DayTile(N.Sleep,c.secondary,tr("Сон","Sleep"),asleep?.let{hoursMinutes(it)}?:"—",if(asleep!=null)tr("за ночь","that night") else missing(tr("Нет записи","No record")),m.testTag("dayTile-sleep"),openWatch)},
+        {m->DayTile(N.Workouts,c.primary,tr("Тренировки","Workouts"),if(workouts>0)"$workouts" else "—",
+            when{training.workouts.isNotEmpty()->"≈${number(training.burned.value)}${if(!training.burned.complete)"+" else ""} $KCAL";sessions.isNotEmpty()->tr("с часов","from the watch");training.trained==false->tr("День отдыха","Rest day");else->tr("Пока нет","None yet")},
+            m.testTag("dayTile-workouts"),openTraining)},
+    )
+    Column(Modifier.fillMaxWidth().testTag("dayTiles"),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        if(tightLayout())tiles.forEach{it(Modifier.fillMaxWidth())}
+        else tiles.chunked(2).forEach{row->Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){row.forEach{it(Modifier.weight(1f).fillMaxHeight())}}}
+    }
+}
+@Composable private fun DayTile(icon:ImageVector,tint:androidx.compose.ui.graphics.Color,label:String,value:String,sub:String,modifier:Modifier,open:()->Unit) {
+    val c=MaterialTheme.colorScheme
+    Surface(modifier.clip(rounded(18.dp)).clickable(onClick=open).semantics(mergeDescendants=true){},shape=rounded(18.dp),color=c.surface,border=BorderStroke(1.dp,c.outlineVariant)) {
+        Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                az.healthchecker.ui.theme.NeonIcon(icon,null,tint=tint,size=22.dp)
+                Text(label,style=MaterialTheme.typography.labelLarge,color=c.onSurfaceVariant,maxLines=1,overflow=TextOverflow.Ellipsis)
+            }
+            Text(value,style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.SemiBold,maxLines=1)
+            Text(sub,style=MaterialTheme.typography.bodySmall,color=c.onSurfaceVariant,maxLines=2)
+        }
+    }
+}
+
 internal fun stepSourceShort(s:StepSource):String = when(s){StepSource.MANUAL->tr("введено вручную","entered by hand");StepSource.WATCH->tr("с часов","from the watch");StepSource.PHONE->tr("телефон","phone");StepSource.NONE->tr("нет данных","no data")}
 @Composable private fun WatchMetric(icon:ImageVector,label:String,value:String,sub:String,modifier:Modifier) {
     Column(modifier,verticalArrangement=Arrangement.spacedBy(2.dp)) {
@@ -235,18 +293,29 @@ internal fun stepSourceShort(s:StepSource):String = when(s){StepSource.MANUAL->t
         }
         Text(tr("Калории","Calories"),style=MaterialTheme.typography.labelMedium,color=c.onSurfaceVariant)
         val peak=week.maxOf{it.summary.kcal.value}.coerceAtLeast(1.0)
+        val neon=az.healthchecker.ui.theme.afterDark
+        // Tapping a bar shows that day's figure above the chart; tapping it again hides it.
+        var tapped by rememberSaveable(date){mutableStateOf<String?>(null)}
+        val shown=week.find{it.date==tapped}
+        Text(shown?.let{d->weekday(d.date)+", "+dayMonth(d.date)+": "+(if(isLogged(d))"${number(d.summary.kcal.value)}${if(!d.summary.kcal.complete)"+" else ""} $KCAL" else tr("нет записей","no entries"))}?:tr("Нажмите на столбик, чтобы увидеть день","Tap a bar to see the day"),
+            style=MaterialTheme.typography.bodySmall,fontWeight=if(shown!=null)FontWeight.SemiBold else FontWeight.Normal,color=if(shown!=null)c.primary else c.onSurfaceVariant,modifier=Modifier.testTag("weekTip"))
         Row(Modifier.fillMaxWidth().height(120.dp),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.Bottom) {
             week.forEach{d->
                 val logged=isLogged(d);val kcal=d.summary.kcal.value
-                Column(Modifier.weight(1f).semantics{contentDescription="${d.date}: ${if(logged)number(kcal)+" "+KCAL else tr("нет записей","no entries")}"},horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                val lit=if(tapped!=null)d.date==tapped else d.date==date
+                Column(Modifier.weight(1f).clip(rounded(6.dp)).clickable{tapped=if(tapped==d.date)null else d.date}.testTag("weekBar-${d.date}").semantics{contentDescription="${d.date}: ${if(logged)number(kcal)+" "+KCAL else tr("нет записей","no entries")}"},horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)) {
                     val shape=rounded(topStart=6.dp,topEnd=6.dp,bottomStart=2.dp,bottomEnd=2.dp)
                     val bar=Modifier.fillMaxWidth(0.7f)
                     when {
                         !logged->Box(bar.height(10.dp).clip(shape).border(1.dp,c.outlineVariant,shape))
                         kcal<=0->Box(bar.height(3.dp).clip(shape).background(c.primary))
-                        else->Box(bar.height((6+80*kcal/peak).dp).clip(shape).background(if(d.date==date)c.primary else c.primary.copy(alpha=0.45f)))
+                        // After Dark: the lit bar glows like a tube; the others stay dim.
+                        else->Box(contentAlignment=Alignment.BottomCenter){
+                            if(neon&&lit)Box(bar.height((6+80*kcal/peak).dp).blur(6.dp,androidx.compose.ui.draw.BlurredEdgeTreatment.Unbounded).clip(shape).background(c.primary.copy(alpha=0.8f)))
+                            Box(bar.height((6+80*kcal/peak).dp).clip(shape).background(if(lit)c.primary else c.primary.copy(alpha=if(neon)0.35f else 0.45f)))
+                        }
                     }
-                    Text(weekday(d.date),style=MaterialTheme.typography.labelSmall,color=if(d.date==date)c.primary else c.onSurfaceVariant,fontWeight=if(d.date==date)FontWeight.SemiBold else FontWeight.Normal)
+                    Text(weekday(d.date),style=MaterialTheme.typography.labelSmall,color=if(lit)c.primary else c.onSurfaceVariant,fontWeight=if(lit)FontWeight.SemiBold else FontWeight.Normal)
                 }
             }
         }
@@ -293,6 +362,7 @@ internal fun total(t:NutrientTotal):String = "${number(t.value,1)}${if(!t.comple
                 Text("${number(s.kcal.value)}${if(!s.kcal.complete)"+" else ""} $KCAL",style=MaterialTheme.typography.displaySmall,fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.primary)
                 Text(goal?.let{g->"${tr("из","of")} ${number(g)} $KCAL · "+if(s.kcal.value>g)tr("выше цели на ","above by ")+"${number(s.kcal.value-g)} $KCAL" else tr("осталось ","left ")+"${number(g-s.kcal.value)} $KCAL"}?:tr("Цель не задана","No goal set"),
                     style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                if(goal!=null&&az.healthchecker.ui.theme.afterDark)az.healthchecker.ui.theme.NeonBar((s.kcal.value/goal).toFloat(),Modifier.fillMaxWidth().padding(top=6.dp))
             }
             Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){Nutrient(tr("Белки","Protein"),s.protein,Modifier.weight(1f));Nutrient(tr("Жиры","Fat"),s.fat,Modifier.weight(1f))}
             Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){Nutrient(tr("Углеводы","Carbs"),s.carbs,Modifier.weight(1f));Nutrient(tr("Клетчатка","Fibre"),s.fiber,Modifier.weight(1f))}
