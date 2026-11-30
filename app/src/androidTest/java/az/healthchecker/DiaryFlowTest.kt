@@ -42,6 +42,14 @@ class DiaryFlowTest {
         app.onNodeWithTag("quantity").assert(hasText("355"))
         app.onNodeWithText("Граммы").assertExists();app.onNodeWithText("Штуки").assertExists()
         app.onNodeWithContentDescription("Назад").performClick()
+        // Local beer is found by its Latin name and opens at its 450 ml can: 450 ml × 37 kcal per 100 ml = 167 kcal.
+        waitText("Записать еду");app.onNodeWithContentDescription("Добавить еду").performClick()
+        app.onNodeWithTag("foodSearch").performTextInput("xirdalan original")
+        app.waitUntil(30000){runCatching{app.onNodeWithTag("foodResultsList").performScrollToNode(hasText("Пиво Xırdalan Original"))}.isSuccess}
+        app.onAllNodes(hasText("Пиво Xırdalan Original") and hasAnyAncestor(hasTestTag("foodResultsList"))).onFirst().performClick()
+        waitText("Миллилитры");app.onNodeWithTag("quantity").assert(hasText("450"))
+        waitText("167 ккал")
+        app.onNodeWithContentDescription("Назад").performClick()
         // An own drink is copied per 100 ml: 40 kcal, a 330 ml bottle, 100 ml weighing 105 g.
         // Back from the amount form returns to the diary: open the search again.
         waitText("Записать еду");app.onNodeWithContentDescription("Добавить еду").performClick()

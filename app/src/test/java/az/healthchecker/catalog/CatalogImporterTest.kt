@@ -36,6 +36,13 @@ class CatalogImporterTest {
         listOf("yumurta","YUMURTA","вареное яйцо","варёное яйцо").forEach{assertTrue(it,"usda:173424" in ids(it))}
         assertTrue("usda:171284" in ids("QATIQ"))
     }
+    @Test fun azerbaijaniDrinksAndSpiritBrandsAreFound() {
+        assertTrue("local:alco-beer-xirdalan-original" in ids("хырдалан"));assertTrue("local:alco-beer-tuborg-green" in ids("tuborg"))
+        assertTrue("fndds:2710699" in ids("hennessy"));assertTrue("fndds:2710700" in ids("jameson"));assertTrue("fndds:2710704" in ids("absolut"))
+        assertTrue("local:alco-rum-cola" in ids("куба либре"));assertTrue("local:drink-pepsi" in ids("пепси"))
+        // Drinks open in millilitres: the catalog gives them a density of 1 g/ml.
+        assertEquals(1.0,catalog.byId("local:alco-beer-xirdalan-original")!!.density!!,0.0)
+    }
     @Test fun rawAndCookedOatsStaySeparate() { val oats=ids("овсяные хлопья");assertTrue("usda:173904" in oats);assertFalse(catalog.foods.single{it.id=="usda:173904"}.name==catalog.foods.single{it.id=="usda:173905"}.name) }
     @Test fun everyFoodHasRussianAndEnglishNames() {
         val cyrillic=Regex("[а-яё]",RegexOption.IGNORE_CASE)

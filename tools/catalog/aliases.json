@@ -773,5 +773,41 @@
     "aliases": [
       "edamame соя бобы"
     ]
+  },
+  "fndds:2710704": {
+    "name": "Водка",
+    "aliases": [
+      "водка araq vodka absolut абсолют finlandia финляндия smirnoff смирнофф хортица беленькая русский стандарт grey goose"
+    ]
+  },
+  "fndds:2710700": {
+    "name": "Виски",
+    "aliases": [
+      "виски viski whisky whiskey jameson джеймсон jack daniels джек дэниелс johnnie walker джонни уокер red label black label chivas чивас ballantines баллантайнс"
+    ]
+  },
+  "fndds:2710703": {
+    "name": "Ром",
+    "aliases": [
+      "ром rom rum bacardi бакарди captain morgan капитан морган havana club гавана"
+    ]
+  },
+  "fndds:2710702": {
+    "name": "Джин",
+    "aliases": [
+      "джин cin gin gordons гордонс beefeater бифитер bombay бомбей"
+    ]
+  },
+  "fndds:2710705": {
+    "name": "Текила",
+    "aliases": [
+      "текила tekila tequila olmeca ольмека sauza сауза jose cuervo хосе куэрво"
+    ]
+  },
+  "fndds:2710699": {
+    "name": "Бренди (коньяк)",
+    "aliases": [
+      "коньяк konyak cognac бренди brandy hennessy хеннесси martell мартель remy martin ararat арарат göygöl гёйгёль шуша şuşa"
+    ]
   }
 }

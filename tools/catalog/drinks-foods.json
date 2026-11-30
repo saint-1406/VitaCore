@@ -1,0 +1,1292 @@
+[
+ {
+  "id": "local:drink-pepsi",
+  "name": "Газировка Pepsi",
+  "nameEn": "Pepsi",
+  "aliases": [
+   "пепси pepsi кола cola qazlı içki"
+  ],
+  "per100g": {
+   "kcal": 43.0,
+   "protein": 0.0,
+   "fat": 0.0,
+   "carbs": 10.9,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка 330 мл",
+    "nameEn": "Can 330 ml",
+    "grams": 330
+   },
+   {
+    "name": "Бутылка 1 л",
+    "nameEn": "Bottle 1 l",
+    "grams": 1000
+   }
+  ],
+  "source": "Этикетка: Pepsi, классическая (≈43 ккал на 100 мл). В Турции продаётся версия со сниженным сахаром — 28 ккал. Рецептура в разных странах отличается — точнее отсканировать штрихкод своей банки.",
+  "sourceEn": "Label: Pepsi, classic (about 43 kcal per 100 ml). Türkiye sells a reduced-sugar version with 28 kcal. The recipe differs between countries; scanning your can's barcode is more precise."
+ },
+ {
+  "id": "local:drink-pepsi-zero",
+  "name": "Газировка Pepsi Zero без сахара",
+  "nameEn": "Pepsi Zero Sugar",
+  "aliases": [
+   "пепси зеро без сахара pepsi zero max şəkərsiz"
+  ],
+  "per100g": {
+   "kcal": 1.0,
+   "protein": 0.0,
+   "fat": 0.0,
+   "carbs": 0.0,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка 330 мл",
+    "nameEn": "Can 330 ml",
+    "grams": 330
+   },
+   {
+    "name": "Бутылка 1 л",
+    "nameEn": "Bottle 1 l",
+    "grams": 1000
+   }
+  ],
+  "source": "Этикетка: Pepsi Zero Sugar, подсластители вместо сахара. Рецептура в разных странах отличается — точнее отсканировать штрихкод своей банки.",
+  "sourceEn": "Label: Pepsi Zero Sugar, sweeteners instead of sugar. The recipe differs between countries; scanning your can's barcode is more precise."
+ },
+ {
+  "id": "local:drink-7up",
+  "name": "Газировка 7UP",
+  "nameEn": "7UP",
+  "aliases": [
+   "7up 7 ап севен ап seven up лимонад лимон лайм"
+  ],
+  "per100g": {
+   "kcal": 44.0,
+   "protein": 0.0,
+   "fat": 0.0,
+   "carbs": 10.9,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка 330 мл",
+    "nameEn": "Can 330 ml",
+    "grams": 330
+   },
+   {
+    "name": "Бутылка 1 л",
+    "nameEn": "Bottle 1 l",
+    "grams": 1000
+   }
+  ],
+  "source": "Этикетка: 7UP (Seven Up), Migros Türkiye. Рецептура в разных странах отличается — точнее отсканировать штрихкод своей банки.",
+  "sourceEn": "Label: 7UP (Seven Up), Migros Türkiye. The recipe differs between countries; scanning your can's barcode is more precise."
+ },
+ {
+  "id": "local:drink-mirinda",
+  "name": "Газировка Mirinda апельсин",
+  "nameEn": "Mirinda Orange",
+  "aliases": [
+   "миринда mirinda апельсин portağal"
+  ],
+  "per100g": {
+   "kcal": 49.0,
+   "protein": 0.0,
+   "fat": 0.0,
+   "carbs": 12.2,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка 330 мл",
+    "nameEn": "Can 330 ml",
+    "grams": 330
+   },
+   {
+    "name": "Бутылка 1 л",
+    "nameEn": "Bottle 1 l",
+    "grams": 1000
+   }
+  ],
+  "source": "Этикетка: Mirinda Orange, Open Food Facts. Рецептура в разных странах отличается — точнее отсканировать штрихкод своей банки.",
+  "sourceEn": "Label: Mirinda Orange, Open Food Facts. The recipe differs between countries; scanning your can's barcode is more precise."
+ },
+ {
+  "id": "local:drink-schweppes-tonic",
+  "name": "Тоник Schweppes Indian Tonic",
+  "nameEn": "Schweppes Indian Tonic",
+  "aliases": [
+   "швепс schweppes тоник tonic индиан"
+  ],
+  "per100g": {
+   "kcal": 37.0,
+   "protein": 0.0,
+   "fat": 0.0,
+   "carbs": 8.9,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка 330 мл",
+    "nameEn": "Can 330 ml",
+    "grams": 330
+   },
+   {
+    "name": "Бутылка 1 л",
+    "nameEn": "Bottle 1 l",
+    "grams": 1000
+   }
+  ],
+  "source": "Этикетка: Schweppes Indian Tonic, Coca-Cola Türkiye. Рецептура в разных странах отличается — точнее отсканировать штрихкод своей банки.",
+  "sourceEn": "Label: Schweppes Indian Tonic, Coca-Cola Türkiye. The recipe differs between countries; scanning your can's barcode is more precise."
+ },
+ {
+  "id": "local:drink-schweppes-bitter-lemon",
+  "name": "Биттер лемон Schweppes Bitter Lemon",
+  "nameEn": "Schweppes Bitter Lemon",
+  "aliases": [
+   "швепс schweppes биттер лемон bitter lemon"
+  ],
+  "per100g": {
+   "kcal": 21.0,
+   "protein": 0.0,
+   "fat": 0.0,
+   "carbs": 5.0,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка 330 мл",
+    "nameEn": "Can 330 ml",
+    "grams": 330
+   },
+   {
+    "name": "Бутылка 1 л",
+    "nameEn": "Bottle 1 l",
+    "grams": 1000
+   }
+  ],
+  "source": "Этикетка: Schweppes Bitter Lemon, Coca-Cola Türkiye. Рецептура в разных странах отличается — точнее отсканировать штрихкод своей банки.",
+  "sourceEn": "Label: Schweppes Bitter Lemon, Coca-Cola Türkiye. The recipe differs between countries; scanning your can's barcode is more precise."
+ },
+ {
+  "id": "local:drink-adrenaline-rush",
+  "name": "Энергетик Adrenaline Rush",
+  "nameEn": "Adrenaline Rush energy drink",
+  "aliases": [
+   "адреналин раш adrenaline rush энергетик energy"
+  ],
+  "per100g": {
+   "kcal": 54.0,
+   "protein": 0.0,
+   "fat": 0.0,
+   "carbs": 12.5,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка 250 мл",
+    "nameEn": "Can 250 ml",
+    "grams": 250
+   },
+   {
+    "name": "Банка 449 мл",
+    "nameEn": "Can 449 ml",
+    "grams": 449
+   }
+  ],
+  "source": "Этикетка: Adrenaline Rush, классический. Рецептура в разных странах отличается — точнее отсканировать штрихкод своей банки.",
+  "sourceEn": "Label: Adrenaline Rush, classic. The recipe differs between countries; scanning your can's barcode is more precise."
+ },
+ {
+  "id": "local:drink-hell-classic",
+  "name": "Энергетик Hell Classic",
+  "nameEn": "Hell Energy Classic",
+  "aliases": [
+   "хелл hell энергетик energy классик"
+  ],
+  "per100g": {
+   "kcal": 46.0,
+   "protein": 0.0,
+   "fat": 0.0,
+   "carbs": 10.9,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка 250 мл",
+    "nameEn": "Can 250 ml",
+    "grams": 250
+   },
+   {
+    "name": "Банка 500 мл",
+    "nameEn": "Can 500 ml",
+    "grams": 500
+   }
+  ],
+  "source": "Этикетка: Hell Energy Classic (Венгрия, ≈46 ккал). В Великобритании продаётся версия с меньшим сахаром — 19 ккал. Рецептура в разных странах отличается — точнее отсканировать штрихкод своей банки.",
+  "sourceEn": "Label: Hell Energy Classic (Hungary, about 46 kcal). The UK sells a lower-sugar version with 19 kcal. The recipe differs between countries; scanning your can's barcode is more precise."
+ },
+ {
+  "id": "local:alco-beer-xirdalan-original",
+  "name": "Пиво Xırdalan Original",
+  "nameEn": "Beer, Xırdalan Original",
+  "aliases": [
+   "хырдалан ксырдалан xirdalan оригинал пиво pivə beer"
+  ],
+  "per100g": {
+   "kcal": 37.0,
+   "protein": 0.6,
+   "fat": 0.0,
+   "carbs": 1.7,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка / бутылка 450 мл",
+    "nameEn": "Can / bottle 450 ml",
+    "grams": 450
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бокал 400 мл",
+    "nameEn": "Glass 400 ml",
+    "grams": 400
+   }
+  ],
+  "source": "Carlsberg Azerbaijan, страница продукта на carlsbergazerbaijan.az (на 100 мл, прочитано 29.11.2026). Поля, которых нет на странице, не заполнены. Крепость 4,8%.",
+  "sourceEn": "Carlsberg Azerbaijan product page on carlsbergazerbaijan.az (per 100 ml, read 2026-11-29). Fields the page does not print are left empty. Strength 4.8%."
+ },
+ {
+  "id": "local:alco-beer-xirdalan-draft",
+  "name": "Пиво Xırdalan Draft Premium",
+  "nameEn": "Beer, Xırdalan Draft Premium",
+  "aliases": [
+   "хырдалан xirdalan драфт draft премиум пиво pivə beer"
+  ],
+  "per100g": {
+   "kcal": 42.0,
+   "protein": 0.6,
+   "fat": 0.0,
+   "carbs": 4.6,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка / бутылка 450 мл",
+    "nameEn": "Can / bottle 450 ml",
+    "grams": 450
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бокал 400 мл",
+    "nameEn": "Glass 400 ml",
+    "grams": 400
+   }
+  ],
+  "source": "Carlsberg Azerbaijan, страница продукта на carlsbergazerbaijan.az (на 100 мл, прочитано 29.11.2026). Поля, которых нет на странице, не заполнены. Крепость 4,9%.",
+  "sourceEn": "Carlsberg Azerbaijan product page on carlsbergazerbaijan.az (per 100 ml, read 2026-11-29). Fields the page does not print are left empty. Strength 4.9%."
+ },
+ {
+  "id": "local:alco-beer-xirdalan-unfiltered",
+  "name": "Пиво Xırdalan нефильтрованное",
+  "nameEn": "Beer, Xırdalan нефильтрованное",
+  "aliases": [
+   "хырдалан xirdalan non filtered süzülməmiş нефильтрованное пиво pivə beer"
+  ],
+  "per100g": {
+   "kcal": 38.0,
+   "protein": 0.6,
+   "fat": 0.0,
+   "carbs": 2.2,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка / бутылка 450 мл",
+    "nameEn": "Can / bottle 450 ml",
+    "grams": 450
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бокал 400 мл",
+    "nameEn": "Glass 400 ml",
+    "grams": 400
+   }
+  ],
+  "source": "Carlsberg Azerbaijan, страница продукта на carlsbergazerbaijan.az (на 100 мл, прочитано 29.11.2026). Поля, которых нет на странице, не заполнены. Крепость 4,5%.",
+  "sourceEn": "Carlsberg Azerbaijan product page on carlsbergazerbaijan.az (per 100 ml, read 2026-11-29). Fields the page does not print are left empty. Strength 4.5%."
+ },
+ {
+  "id": "local:alco-beer-xirdalan-weissbier",
+  "name": "Пиво Xırdalan Weissbier",
+  "nameEn": "Beer, Xırdalan Weissbier",
+  "aliases": [
+   "хырдалан xirdalan вайсбир пшеничное wheat пиво pivə beer"
+  ],
+  "per100g": {
+   "kcal": 46.0,
+   "protein": null,
+   "fat": 0.0,
+   "carbs": 4.7,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка / бутылка 450 мл",
+    "nameEn": "Can / bottle 450 ml",
+    "grams": 450
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бокал 400 мл",
+    "nameEn": "Glass 400 ml",
+    "grams": 400
+   }
+  ],
+  "source": "Carlsberg Azerbaijan, страница продукта на carlsbergazerbaijan.az (на 100 мл, прочитано 29.11.2026). Поля, которых нет на странице, не заполнены. Крепость 4,9%.",
+  "sourceEn": "Carlsberg Azerbaijan product page on carlsbergazerbaijan.az (per 100 ml, read 2026-11-29). Fields the page does not print are left empty. Strength 4.9%."
+ },
+ {
+  "id": "local:alco-beer-xirdalan-9",
+  "name": "Пиво Xırdalan 9",
+  "nameEn": "Beer, Xırdalan 9",
+  "aliases": [
+   "хырдалан xirdalan крепкое strong 9 пиво pivə beer"
+  ],
+  "per100g": {
+   "kcal": 54.0,
+   "protein": null,
+   "fat": 0.0,
+   "carbs": 5.8,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка / бутылка 450 мл",
+    "nameEn": "Can / bottle 450 ml",
+    "grams": 450
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бокал 400 мл",
+    "nameEn": "Glass 400 ml",
+    "grams": 400
+   }
+  ],
+  "source": "Carlsberg Azerbaijan, страница продукта на carlsbergazerbaijan.az (на 100 мл, прочитано 29.11.2026). Поля, которых нет на странице, не заполнены. Крепость 7%.",
+  "sourceEn": "Carlsberg Azerbaijan product page on carlsbergazerbaijan.az (per 100 ml, read 2026-11-29). Fields the page does not print are left empty. Strength 7%."
+ },
+ {
+  "id": "local:alco-beer-xirdalan-12",
+  "name": "Пиво Xırdalan 12",
+  "nameEn": "Beer, Xırdalan 12",
+  "aliases": [
+   "хырдалан xirdalan крепкое strong 12 пиво pivə beer"
+  ],
+  "per100g": {
+   "kcal": 66.0,
+   "protein": null,
+   "fat": 0.0,
+   "carbs": 6.9,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка / бутылка 450 мл",
+    "nameEn": "Can / bottle 450 ml",
+    "grams": 450
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бокал 400 мл",
+    "nameEn": "Glass 400 ml",
+    "grams": 400
+   }
+  ],
+  "source": "Carlsberg Azerbaijan, страница продукта на carlsbergazerbaijan.az (на 100 мл, прочитано 29.11.2026). Поля, которых нет на странице, не заполнены. Крепость 9%.",
+  "sourceEn": "Carlsberg Azerbaijan product page on carlsbergazerbaijan.az (per 100 ml, read 2026-11-29). Fields the page does not print are left empty. Strength 9%."
+ },
+ {
+  "id": "local:alco-beer-xirdalan-00",
+  "name": "Пиво Xırdalan 0.0 безалкогольное",
+  "nameEn": "Beer, Xırdalan 0.0 безалкогольное",
+  "aliases": [
+   "хырдалан xirdalan 0.0 безалкогольное alkoqolsuz пиво pivə beer"
+  ],
+  "per100g": {
+   "kcal": 30.0,
+   "protein": null,
+   "fat": 0.0,
+   "carbs": 3.5,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка / бутылка 450 мл",
+    "nameEn": "Can / bottle 450 ml",
+    "grams": 450
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бокал 400 мл",
+    "nameEn": "Glass 400 ml",
+    "grams": 400
+   }
+  ],
+  "source": "Carlsberg Azerbaijan, страница продукта на carlsbergazerbaijan.az (на 100 мл, прочитано 29.11.2026). Поля, которых нет на странице, не заполнены. Крепость безалкогольное.",
+  "sourceEn": "Carlsberg Azerbaijan product page on carlsbergazerbaijan.az (per 100 ml, read 2026-11-29). Fields the page does not print are left empty. Strength 0%."
+ },
+ {
+  "id": "local:alco-beer-xirdalan-mix-lemon",
+  "name": "Пиво Xırdalan Beer Mix лимон",
+  "nameEn": "Beer, Xırdalan Beer Mix лимон",
+  "aliases": [
+   "хырдалан xirdalan beer mix пивной микс лимон limon пиво pivə beer"
+  ],
+  "per100g": {
+   "kcal": 42.0,
+   "protein": null,
+   "fat": 0.0,
+   "carbs": 4.6,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка / бутылка 450 мл",
+    "nameEn": "Can / bottle 450 ml",
+    "grams": 450
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бокал 400 мл",
+    "nameEn": "Glass 400 ml",
+    "grams": 400
+   }
+  ],
+  "source": "Carlsberg Azerbaijan, страница продукта на carlsbergazerbaijan.az (на 100 мл, прочитано 29.11.2026). Поля, которых нет на странице, не заполнены. Крепость 2,9%.",
+  "sourceEn": "Carlsberg Azerbaijan product page on carlsbergazerbaijan.az (per 100 ml, read 2026-11-29). Fields the page does not print are left empty. Strength 2.9%."
+ },
+ {
+  "id": "local:alco-beer-xirdalan-mix-pomegranate",
+  "name": "Пиво Xırdalan Beer Mix гранат",
+  "nameEn": "Beer, Xırdalan Beer Mix гранат",
+  "aliases": [
+   "хырдалан xirdalan beer mix пивной микс гранат nar пиво pivə beer"
+  ],
+  "per100g": {
+   "kcal": 42.0,
+   "protein": null,
+   "fat": 0.0,
+   "carbs": 4.6,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка / бутылка 450 мл",
+    "nameEn": "Can / bottle 450 ml",
+    "grams": 450
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бокал 400 мл",
+    "nameEn": "Glass 400 ml",
+    "grams": 400
+   }
+  ],
+  "source": "Carlsberg Azerbaijan, страница продукта на carlsbergazerbaijan.az (на 100 мл, прочитано 29.11.2026). Поля, которых нет на странице, не заполнены. Крепость 2,9%.",
+  "sourceEn": "Carlsberg Azerbaijan product page on carlsbergazerbaijan.az (per 100 ml, read 2026-11-29). Fields the page does not print are left empty. Strength 2.9%."
+ },
+ {
+  "id": "local:alco-beer-carlsberg",
+  "name": "Пиво Carlsberg",
+  "nameEn": "Beer, Carlsberg",
+  "aliases": [
+   "карлсберг carlsberg пиво pivə beer"
+  ],
+  "per100g": {
+   "kcal": 41.0,
+   "protein": 0.7,
+   "fat": 0.0,
+   "carbs": 2.7,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка / бутылка 450 мл",
+    "nameEn": "Can / bottle 450 ml",
+    "grams": 450
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бокал 400 мл",
+    "nameEn": "Glass 400 ml",
+    "grams": 400
+   }
+  ],
+  "source": "Carlsberg Azerbaijan, страница продукта на carlsbergazerbaijan.az (на 100 мл, прочитано 29.11.2026). Поля, которых нет на странице, не заполнены. Крепость 4,8%.",
+  "sourceEn": "Carlsberg Azerbaijan product page on carlsbergazerbaijan.az (per 100 ml, read 2026-11-29). Fields the page does not print are left empty. Strength 4.8%."
+ },
+ {
+  "id": "local:alco-beer-tuborg-green",
+  "name": "Пиво Tuborg Green",
+  "nameEn": "Beer, Tuborg Green",
+  "aliases": [
+   "туборг tuborg грин green пиво pivə beer"
+  ],
+  "per100g": {
+   "kcal": 40.0,
+   "protein": null,
+   "fat": 0.0,
+   "carbs": 2.6,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка / бутылка 450 мл",
+    "nameEn": "Can / bottle 450 ml",
+    "grams": 450
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бокал 400 мл",
+    "nameEn": "Glass 400 ml",
+    "grams": 400
+   }
+  ],
+  "source": "Carlsberg Azerbaijan, страница продукта на carlsbergazerbaijan.az (на 100 мл, прочитано 29.11.2026). Поля, которых нет на странице, не заполнены. Крепость 4,6%.",
+  "sourceEn": "Carlsberg Azerbaijan product page on carlsbergazerbaijan.az (per 100 ml, read 2026-11-29). Fields the page does not print are left empty. Strength 4.6%."
+ },
+ {
+  "id": "local:alco-beer-tuborg-gold",
+  "name": "Пиво Tuborg Gold",
+  "nameEn": "Beer, Tuborg Gold",
+  "aliases": [
+   "туборг tuborg голд gold пиво pivə beer"
+  ],
+  "per100g": {
+   "kcal": 46.0,
+   "protein": null,
+   "fat": 0.0,
+   "carbs": 4.7,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка / бутылка 450 мл",
+    "nameEn": "Can / bottle 450 ml",
+    "grams": 450
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бокал 400 мл",
+    "nameEn": "Glass 400 ml",
+    "grams": 400
+   }
+  ],
+  "source": "Carlsberg Azerbaijan, страница продукта на carlsbergazerbaijan.az (на 100 мл, прочитано 29.11.2026). Поля, которых нет на странице, не заполнены. Крепость 5,6%.",
+  "sourceEn": "Carlsberg Azerbaijan product page on carlsbergazerbaijan.az (per 100 ml, read 2026-11-29). Fields the page does not print are left empty. Strength 5.6%."
+ },
+ {
+  "id": "local:alco-beer-tuborg-ice",
+  "name": "Пиво Tuborg Ice",
+  "nameEn": "Beer, Tuborg Ice",
+  "aliases": [
+   "туборг tuborg айс ice пиво pivə beer"
+  ],
+  "per100g": {
+   "kcal": 30.0,
+   "protein": null,
+   "fat": 0.0,
+   "carbs": 3.5,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка / бутылка 450 мл",
+    "nameEn": "Can / bottle 450 ml",
+    "grams": 450
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бокал 400 мл",
+    "nameEn": "Glass 400 ml",
+    "grams": 400
+   }
+  ],
+  "source": "Carlsberg Azerbaijan, страница продукта на carlsbergazerbaijan.az (на 100 мл, прочитано 29.11.2026). Поля, которых нет на странице, не заполнены. Крепость 3,9%.",
+  "sourceEn": "Carlsberg Azerbaijan product page on carlsbergazerbaijan.az (per 100 ml, read 2026-11-29). Fields the page does not print are left empty. Strength 3.9%."
+ },
+ {
+  "id": "local:alco-beer-afsana",
+  "name": "Пиво Afsana",
+  "nameEn": "Beer, Afsana",
+  "aliases": [
+   "афсана afsana пиво pivə beer"
+  ],
+  "per100g": {
+   "kcal": 33.0,
+   "protein": null,
+   "fat": 0.0,
+   "carbs": 1.6,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка / бутылка 450 мл",
+    "nameEn": "Can / bottle 450 ml",
+    "grams": 450
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бокал 400 мл",
+    "nameEn": "Glass 400 ml",
+    "grams": 400
+   }
+  ],
+  "source": "Carlsberg Azerbaijan, страница продукта на carlsbergazerbaijan.az (на 100 мл, прочитано 29.11.2026). Поля, которых нет на странице, не заполнены. Крепость 4,2%.",
+  "sourceEn": "Carlsberg Azerbaijan product page on carlsbergazerbaijan.az (per 100 ml, read 2026-11-29). Fields the page does not print are left empty. Strength 4.2%."
+ },
+ {
+  "id": "local:alco-beer-afsana-strong",
+  "name": "Пиво Afsana Strong",
+  "nameEn": "Beer, Afsana Strong",
+  "aliases": [
+   "афсана afsana стронг strong крепкое пиво pivə beer"
+  ],
+  "per100g": {
+   "kcal": 50.0,
+   "protein": 0.6,
+   "fat": 0.0,
+   "carbs": 1.8,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка / бутылка 450 мл",
+    "nameEn": "Can / bottle 450 ml",
+    "grams": 450
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бокал 400 мл",
+    "nameEn": "Glass 400 ml",
+    "grams": 400
+   }
+  ],
+  "source": "Carlsberg Azerbaijan, страница продукта на carlsbergazerbaijan.az (на 100 мл, прочитано 29.11.2026). Поля, которых нет на странице, не заполнены. Крепость 7,2%.",
+  "sourceEn": "Carlsberg Azerbaijan product page on carlsbergazerbaijan.az (per 100 ml, read 2026-11-29). Fields the page does not print are left empty. Strength 7.2%."
+ },
+ {
+  "id": "local:alco-beer-kul-ice",
+  "name": "Пиво Kul Ice",
+  "nameEn": "Beer, Kul Ice",
+  "aliases": [
+   "кул айс kul ice kulice пиво pivə beer"
+  ],
+  "per100g": {
+   "kcal": 38.0,
+   "protein": null,
+   "fat": 0.0,
+   "carbs": 4.2,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка / бутылка 450 мл",
+    "nameEn": "Can / bottle 450 ml",
+    "grams": 450
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бокал 400 мл",
+    "nameEn": "Glass 400 ml",
+    "grams": 400
+   }
+  ],
+  "source": "Carlsberg Azerbaijan, страница продукта на carlsbergazerbaijan.az (на 100 мл, прочитано 29.11.2026). Поля, которых нет на странице, не заполнены. Крепость 4,5%.",
+  "sourceEn": "Carlsberg Azerbaijan product page on carlsbergazerbaijan.az (per 100 ml, read 2026-11-29). Fields the page does not print are left empty. Strength 4.5%."
+ },
+ {
+  "id": "local:alco-beer-kul-ice-lime",
+  "name": "Пиво Kul Ice Lime",
+  "nameEn": "Beer, Kul Ice Lime",
+  "aliases": [
+   "кул айс kul ice лайм lime пиво pivə beer"
+  ],
+  "per100g": {
+   "kcal": 42.0,
+   "protein": null,
+   "fat": 0.0,
+   "carbs": 4.6,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка / бутылка 450 мл",
+    "nameEn": "Can / bottle 450 ml",
+    "grams": 450
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бокал 400 мл",
+    "nameEn": "Glass 400 ml",
+    "grams": 400
+   }
+  ],
+  "source": "Carlsberg Azerbaijan, страница продукта на carlsbergazerbaijan.az (на 100 мл, прочитано 29.11.2026). Поля, которых нет на странице, не заполнены. Крепость 4,5%.",
+  "sourceEn": "Carlsberg Azerbaijan product page on carlsbergazerbaijan.az (per 100 ml, read 2026-11-29). Fields the page does not print are left empty. Strength 4.5%."
+ },
+ {
+  "id": "local:alco-beer-1664-blanc",
+  "name": "Пиво Kronenbourg 1664 Blanc",
+  "nameEn": "Beer, Kronenbourg 1664 Blanc",
+  "aliases": [
+   "1664 бланк blanc кроненбург kronenbourg пшеничное пиво pivə beer"
+  ],
+  "per100g": {
+   "kcal": 47.2,
+   "protein": null,
+   "fat": 0.0,
+   "carbs": 4.2,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка / бутылка 450 мл",
+    "nameEn": "Can / bottle 450 ml",
+    "grams": 450
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бокал 400 мл",
+    "nameEn": "Glass 400 ml",
+    "grams": 400
+   }
+  ],
+  "source": "Carlsberg Azerbaijan, страница продукта на carlsbergazerbaijan.az (на 100 мл, прочитано 29.11.2026). Поля, которых нет на странице, не заполнены. Крепость 4,3%.",
+  "sourceEn": "Carlsberg Azerbaijan product page on carlsbergazerbaijan.az (per 100 ml, read 2026-11-29). Fields the page does not print are left empty. Strength 4.3%."
+ },
+ {
+  "id": "local:alco-wine-red-semisweet",
+  "name": "Вино красное полусладкое",
+  "nameEn": "Red wine, semi-sweet",
+  "aliases": [
+   "вино красное полусладкое şərab qırmızı yarımşirin"
+  ],
+  "per100g": {
+   "kcal": 76.8,
+   "protein": 0.1,
+   "fat": 0.0,
+   "carbs": 4.0,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Бокал 150 мл",
+    "nameEn": "Glass 150 ml",
+    "grams": 150
+   },
+   {
+    "name": "Бутылка 750 мл",
+    "nameEn": "Bottle 750 ml",
+    "grams": 750
+   }
+  ],
+  "source": "Оценка: типичная крепость 11% и сахар 4 г на 100 мл (ккал = спирт × 7 + сахар × 4). У конкретной бутылки цифры отличаются.",
+  "sourceEn": "Estimate: typical strength 11% and sugar 4 g per 100 ml (kcal = alcohol × 7 + sugar × 4). A given bottle differs."
+ },
+ {
+  "id": "local:alco-wine-white-semisweet",
+  "name": "Вино белое полусладкое",
+  "nameEn": "White wine, semi-sweet",
+  "aliases": [
+   "вино белое полусладкое şərab ağ yarımşirin"
+  ],
+  "per100g": {
+   "kcal": 76.8,
+   "protein": 0.1,
+   "fat": 0.0,
+   "carbs": 4.0,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Бокал 150 мл",
+    "nameEn": "Glass 150 ml",
+    "grams": 150
+   },
+   {
+    "name": "Бутылка 750 мл",
+    "nameEn": "Bottle 750 ml",
+    "grams": 750
+   }
+  ],
+  "source": "Оценка: типичная крепость 11% и сахар 4 г на 100 мл (ккал = спирт × 7 + сахар × 4). У конкретной бутылки цифры отличаются.",
+  "sourceEn": "Estimate: typical strength 11% and sugar 4 g per 100 ml (kcal = alcohol × 7 + sugar × 4). A given bottle differs."
+ },
+ {
+  "id": "local:alco-wine-pomegranate",
+  "name": "Гранатовое вино полусладкое",
+  "nameEn": "Pomegranate wine, semi-sweet",
+  "aliases": [
+   "гранатовое вино nar şərabı гранат pomegranate wine азербайджанское"
+  ],
+  "per100g": {
+   "kcal": 80.8,
+   "protein": 0.1,
+   "fat": 0.0,
+   "carbs": 5.0,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Бокал 150 мл",
+    "nameEn": "Glass 150 ml",
+    "grams": 150
+   },
+   {
+    "name": "Бутылка 750 мл",
+    "nameEn": "Bottle 750 ml",
+    "grams": 750
+   }
+  ],
+  "source": "Оценка: типичная крепость 11% и сахар 5 г на 100 мл (ккал = спирт × 7 + сахар × 4). У конкретной бутылки цифры отличаются.",
+  "sourceEn": "Estimate: typical strength 11% and sugar 5 g per 100 ml (kcal = alcohol × 7 + sugar × 4). A given bottle differs."
+ },
+ {
+  "id": "local:alco-sparkling-semisweet",
+  "name": "Шампанское полусладкое",
+  "nameEn": "Sparkling wine, semi-sweet",
+  "aliases": [
+   "шампанское игристое полусладкое şampan sparkling"
+  ],
+  "per100g": {
+   "kcal": 81.5,
+   "protein": 0.1,
+   "fat": 0.0,
+   "carbs": 4.5,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Бокал 150 мл",
+    "nameEn": "Glass 150 ml",
+    "grams": 150
+   },
+   {
+    "name": "Бутылка 750 мл",
+    "nameEn": "Bottle 750 ml",
+    "grams": 750
+   }
+  ],
+  "source": "Оценка: типичная крепость 11.5% и сахар 4.5 г на 100 мл (ккал = спирт × 7 + сахар × 4). У конкретной бутылки цифры отличаются.",
+  "sourceEn": "Estimate: typical strength 11.5% and sugar 4.5 g per 100 ml (kcal = alcohol × 7 + sugar × 4). A given bottle differs."
+ },
+ {
+  "id": "local:alco-rum-cola",
+  "name": "Ром с колой (Куба либре)",
+  "nameEn": "Rum and cola (Cuba Libre)",
+  "aliases": [
+   "ром кола куба либре cuba libre rum cola bacardi бакарди"
+  ],
+  "per100g": {
+   "kcal": 86.19,
+   "protein": 0.02,
+   "fat": 0.18,
+   "carbs": 7.83,
+   "fiber": 0.02
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Стакан (210 мл)",
+    "nameEn": "Glass (210 ml)",
+    "grams": 210
+   }
+  ],
+  "source": "Расчёт по стандартному рецепту из продуктов каталога (USDA): ром 50 мл, кола 150 мл, сок лайма 10 мл. В баре пропорции отличаются.",
+  "sourceEn": "Calculated from a standard recipe with catalog (USDA) ingredients: rum 50 ml, cola 150 ml, lime juice 10 ml. Bars vary the proportions."
+ },
+ {
+  "id": "local:alco-negroni",
+  "name": "Коктейль «Негрони»",
+  "nameEn": "Negroni",
+  "aliases": [
+   "негрони negroni кампари campari джин вермут"
+  ],
+  "per100g": {
+   "kcal": 165.79,
+   "protein": 0.0,
+   "fat": 0.0,
+   "carbs": 10.64,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Бокал (110 мл)",
+    "nameEn": "Glass (110 ml)",
+    "grams": 110
+   }
+  ],
+  "source": "Расчёт по стандартному рецепту из продуктов каталога (USDA): джин 30 мл, Кампари 30 мл, красный вермут 30 мл, талый лёд ≈20 мл. В баре пропорции отличаются.",
+  "sourceEn": "Calculated from a standard recipe with catalog (USDA) ingredients: gin 30 ml, Campari 30 ml, sweet vermouth 30 ml, melted ice about 20 ml. Bars vary the proportions."
+ },
+ {
+  "id": "local:alco-cosmopolitan",
+  "name": "Коктейль «Космополитен»",
+  "nameEn": "Cosmopolitan",
+  "aliases": [
+   "космополитен cosmopolitan космо водка клюква"
+  ],
+  "per100g": {
+   "kcal": 153.6,
+   "protein": 0.06,
+   "fat": 0.13,
+   "carbs": 9.9,
+   "fiber": 0.06
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Бокал (100 мл)",
+    "nameEn": "Glass (100 ml)",
+    "grams": 100
+   }
+  ],
+  "source": "Расчёт по стандартному рецепту из продуктов каталога (USDA): водка 40 мл, апельсиновый ликёр 15 мл, клюквенный морс 30 мл, сок лайма 15 мл. В баре пропорции отличаются.",
+  "sourceEn": "Calculated from a standard recipe with catalog (USDA) ingredients: vodka 40 ml, orange liqueur 15 ml, cranberry juice drink 30 ml, lime juice 15 ml. Bars vary the proportions."
+ },
+ {
+  "id": "local:alco-aperol-spritz",
+  "name": "Апероль шприц",
+  "nameEn": "Aperol Spritz",
+  "aliases": [
+   "апероль шприц спритц aperol spritz"
+  ],
+  "per100g": {
+   "kcal": 84.43,
+   "protein": 0.03,
+   "fat": 0.0,
+   "carbs": 7.82,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Бокал (180 мл)",
+    "nameEn": "Glass (180 ml)",
+    "grams": 180
+   }
+  ],
+  "source": "Расчёт по стандартному рецепту из продуктов каталога (USDA): просекко 90 мл, Апероль 60 мл, содовая 30 мл. В баре пропорции отличаются.",
+  "sourceEn": "Calculated from a standard recipe with catalog (USDA) ingredients: prosecco 90 ml, Aperol 60 ml, soda 30 ml. Bars vary the proportions."
+ },
+ {
+  "id": "local:alco-b52",
+  "name": "Шот «B-52»",
+  "nameEn": "B-52 shot",
+  "aliases": [
+   "б52 б-52 b52 b-52 шот shot"
+  ],
+  "per100g": {
+   "kcal": 303.67,
+   "protein": 0.08,
+   "fat": 1.05,
+   "carbs": 37.83,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Шот (60 мл)",
+    "nameEn": "Shot (60 ml)",
+    "grams": 60
+   }
+  ],
+  "source": "Расчёт по стандартному рецепту из продуктов каталога (USDA): кофейный ликёр 20 мл, сливочный ликёр 20 мл, апельсиновый ликёр 20 мл. В баре пропорции отличаются.",
+  "sourceEn": "Calculated from a standard recipe with catalog (USDA) ingredients: coffee liqueur 20 ml, cream liqueur 20 ml, orange liqueur 20 ml. Bars vary the proportions."
+ },
+ {
+  "id": "local:alco-sex-on-the-beach",
+  "name": "Коктейль «Секс на пляже»",
+  "nameEn": "Sex on the Beach",
+  "aliases": [
+   "секс на пляже sex on the beach водка персик"
+  ],
+  "per100g": {
+   "kcal": 134.14,
+   "protein": 0.22,
+   "fat": 0.21,
+   "carbs": 11.14,
+   "fiber": 0.09
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Стакан (140 мл)",
+    "nameEn": "Glass (140 ml)",
+    "grams": 140
+   }
+  ],
+  "source": "Расчёт по стандартному рецепту из продуктов каталога (USDA): водка 40 мл, персиковый ликёр 20 мл, апельсиновый сок 40 мл, клюквенный морс 40 мл. В баре пропорции отличаются.",
+  "sourceEn": "Calculated from a standard recipe with catalog (USDA) ingredients: vodka 40 ml, peach schnapps 20 ml, orange juice 40 ml, cranberry juice drink 40 ml. Bars vary the proportions."
+ },
+ {
+  "id": "local:alco-blue-lagoon",
+  "name": "Коктейль «Голубая лагуна»",
+  "nameEn": "Blue Lagoon",
+  "aliases": [
+   "голубая лагуна blue lagoon блю кюрасао curacao водка"
+  ],
+  "per100g": {
+   "kcal": 109.0,
+   "protein": 0.03,
+   "fat": 0.03,
+   "carbs": 10.42,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Стакан (180 мл)",
+    "nameEn": "Glass (180 ml)",
+    "grams": 180
+   }
+  ],
+  "source": "Расчёт по стандартному рецепту из продуктов каталога (USDA): водка 40 мл, ликёр блю кюрасао 20 мл, лимонад (Sprite) 120 мл. В баре пропорции отличаются.",
+  "sourceEn": "Calculated from a standard recipe with catalog (USDA) ingredients: vodka 40 ml, blue curaçao 20 ml, lemon-lime soda 120 ml. Bars vary the proportions."
+ },
+ {
+  "id": "local:alco-caipirinha",
+  "name": "Коктейль «Кайпиринья»",
+  "nameEn": "Caipirinha",
+  "aliases": [
+   "кайпиринья caipirinha кашаса cachaca"
+  ],
+  "per100g": {
+   "kcal": 134.75,
+   "protein": 0.1,
+   "fat": 0.02,
+   "carbs": 10.44,
+   "fiber": 0.1
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Стакан (120 мл)",
+    "nameEn": "Glass (120 ml)",
+    "grams": 120
+   }
+  ],
+  "source": "Расчёт по стандартному рецепту из продуктов каталога (USDA): кашаса 50 мл, сок лайма 30 мл, сахар 10 г, талый лёд ≈30 мл. В баре пропорции отличаются.",
+  "sourceEn": "Calculated from a standard recipe with catalog (USDA) ingredients: cachaça 50 ml, lime juice 30 ml, sugar 10 g, melted ice about 30 ml. Bars vary the proportions."
+ },
+ {
+  "id": "local:alco-bellini",
+  "name": "Коктейль «Беллини»",
+  "nameEn": "Bellini",
+  "aliases": [
+   "беллини bellini просекко персик"
+  ],
+  "per100g": {
+   "kcal": 66.33,
+   "protein": 0.08,
+   "fat": 0.19,
+   "carbs": 5.41,
+   "fiber": 0.03
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Бокал (150 мл)",
+    "nameEn": "Glass (150 ml)",
+    "grams": 150
+   }
+  ],
+  "source": "Расчёт по стандартному рецепту из продуктов каталога (USDA): просекко 100 мл, персиковое пюре 50 мл. В баре пропорции отличаются.",
+  "sourceEn": "Calculated from a standard recipe with catalog (USDA) ingredients: prosecco 100 ml, peach purée 50 ml. Bars vary the proportions."
+ },
+ {
+  "id": "local:alco-mulled-wine",
+  "name": "Глинтвейн",
+  "nameEn": "Mulled wine",
+  "aliases": [
+   "глинтвейн mulled wine глювайн glühwein горячее вино"
+  ],
+  "per100g": {
+   "kcal": 95.76,
+   "protein": 0.13,
+   "fat": 0.03,
+   "carbs": 7.97,
+   "fiber": 0.03
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Кружка (210 мл)",
+    "nameEn": "Mug (210 ml)",
+    "grams": 210
+   }
+  ],
+  "source": "Расчёт по стандартному рецепту из продуктов каталога (USDA): красное вино 180 мл, апельсиновый сок 20 мл, сахар 10 г; при нагреве часть спирта испаряется, поэтому калорий может быть немного меньше. В баре пропорции отличаются.",
+  "sourceEn": "Calculated from a standard recipe with catalog (USDA) ingredients: red wine 180 ml, orange juice 20 ml, sugar 10 g; heating drives off some alcohol, so the energy may be a little lower. Bars vary the proportions."
+ },
+ {
+  "id": "local:alco-irish-coffee",
+  "name": "Ирландский кофе",
+  "nameEn": "Irish coffee",
+  "aliases": [
+   "ирландский кофе irish coffee виски кофе"
+  ],
+  "per100g": {
+   "kcal": 115.33,
+   "protein": 0.36,
+   "fat": 5.07,
+   "carbs": 5.48,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Бокал (198 мл)",
+    "nameEn": "Glass (198 ml)",
+    "grams": 198
+   }
+  ],
+  "source": "Расчёт по стандартному рецепту из продуктов каталога (USDA): кофе 120 мл, виски 40 мл, сахар 8 г, взбитые сливки 30 г. В баре пропорции отличаются.",
+  "sourceEn": "Calculated from a standard recipe with catalog (USDA) ingredients: coffee 120 ml, whiskey 40 ml, sugar 8 g, whipped cream 30 g. Bars vary the proportions."
+ },
+ {
+  "id": "local:drink-virgin-mojito",
+  "name": "Мохито безалкогольный",
+  "nameEn": "Virgin mojito",
+  "aliases": [
+   "мохито безалкогольный virgin mojito alkoqolsuz мята лайм"
+  ],
+  "per100g": {
+   "kcal": 55.89,
+   "protein": 0.11,
+   "fat": 0.03,
+   "carbs": 14.57,
+   "fiber": 0.06
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Стакан (190 мл)",
+    "nameEn": "Glass (190 ml)",
+    "grams": 190
+   }
+  ],
+  "source": "Расчёт по стандартному рецепту из продуктов каталога (USDA): сок лайма 30 мл, сахар 10 г, лимонад (Sprite) 150 мл, мята. В баре пропорции отличаются.",
+  "sourceEn": "Calculated from a standard recipe with catalog (USDA) ingredients: lime juice 30 ml, sugar 10 g, lemon-lime soda 150 ml, mint. Bars vary the proportions."
+ }
+]

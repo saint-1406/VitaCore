@@ -133,7 +133,7 @@ def build_catalog(inputs, output, translations=HERE/'i18n'):
         if not foods[i]['common']:foods[i]['hidden']=True
     for f in foods.values():
         f['category']=source_category(f['_category'],f.get('nameEn') or f['name']);f.pop('_category',None)
-    for item in load_json(HERE/'extra-foods.json',[])+load_json(HERE/'sushi-foods.json',[])+load_json(HERE/'dish-foods.json',[])+load_json(HERE/'typical-foods.json',[])+load_json(HERE/'store-foods.json',[])+load_json(HERE/'kfc-foods.json',[]):
+    for item in load_json(HERE/'extra-foods.json',[])+load_json(HERE/'sushi-foods.json',[])+load_json(HERE/'dish-foods.json',[])+load_json(HERE/'typical-foods.json',[])+load_json(HERE/'store-foods.json',[])+load_json(HERE/'kfc-foods.json',[])+load_json(HERE/'drinks-foods.json',[]):
         foods[item['id']]=extra_food(item,foods)
         foods[item['id']]['category']=store_category(item['name']) if item['id'].startswith('store:') else local_category(item['id'],item.get('nameEn') or '')
     search_aliases=load_json(HERE/'search-aliases.json',{})

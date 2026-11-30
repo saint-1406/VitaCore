@@ -15,6 +15,8 @@ VitaCore is a standalone Android app for a food diary and home workouts. Android
 
 Every APK in the releases contains the whole app. There is no need to install the base version or the updates in between.
 
+**1.29.0:** 42 drinks for Azerbaijan: Xırdalan, Tuborg, Carlsberg, Afsana and Kul Ice beers from Carlsberg Azerbaijan, Pepsi, 7UP, Mirinda, Schweppes, energy drinks, semi-sweet and pomegranate wine, cocktails (rum and cola, Negroni, Aperol Spritz, B-52 and more); spirits are found by brand. [Details](docs/releases/v1.29.0.md) (in Russian).
+
 **1.28.0:** millilitres for drinks: catalog juices, soft drinks, coffee, tea and alcohol are logged in ml and open at their usual serving; "Your own food" can be a "Drink · per 100 ml". [Details](docs/releases/v1.28.0.md) (in Russian).
 
 **1.27.0:** the "Arcade" layout in Appearance: straight edges, monospace figures, its own "Your day" with a pixel workout block, a segmented bar and quick actions, a diary by time of day and the current exercise marked in a workout; colours, mode and background stay yours. [Details](docs/releases/v1.27.0.md) (in Russian).

@@ -112,6 +112,8 @@ def local_category(ident, name_en):
     """The shelf for a store product or one of the app's own foods."""
     if ident.startswith('local:kfc-'): return 'fastfood'
     if ident.startswith('local:sushi-'): return 'dishes'
+    if ident.startswith('local:alco-'): return 'alcohol'  # tools/catalog/drinks.py
+    if ident.startswith('local:drink-'): return 'drinks'
     key = ident.split(':', 1)[1]
     if key in LOCAL: return LOCAL[key]
     if ident.startswith('local:typical-'):
