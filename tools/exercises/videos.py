@@ -11,7 +11,7 @@ Run: python tools/exercises/videos.py  ->  app/src/main/assets/videos/library.js
 """
 import json, sys
 from pathlib import Path
-import channel, creators, mady
+import channel, creators, focus, mady
 
 ROOT = Path(__file__).resolve().parents[2]
 EXERCISES = ROOT / 'app/src/main/assets/exercises/exercises.json'
@@ -114,6 +114,8 @@ def build(exercises=EXERCISES, output=OUTPUT):
         assert 0 <= v['segments'][0]['start'] and v['segments'][-1]['end'] <= v['durationSec'], v['id']
         out.append(v | {'segments': [compact(s) for s in v['segments']]})
     assert len({v['id'] for v in out}) == len(out), 'a video is listed twice'
+    # What each video trains (upper body, arms, abs, legs) as shares of its work; area tags follow them.
+    focus.apply(out, catalog)
     Path(output).parent.mkdir(parents=True, exist_ok=True)
     lines = [json.dumps(v, ensure_ascii=False, separators=(',', ':')) for v in out]
     Path(output).write_text('[\n' + ',\n'.join(lines) + '\n]\n', encoding='utf-8')

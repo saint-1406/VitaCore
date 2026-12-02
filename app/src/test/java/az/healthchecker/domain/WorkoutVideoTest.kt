@@ -132,6 +132,24 @@ class WorkoutVideoTest {
         assertEquals(listOf("yt:b"),ids("",tag="full"));assertEquals(listOf("yt:a"),ids("",len=VideoLength.SHORT));assertEquals(listOf("yt:b"),ids("",len=VideoLength.LONG))
         assertEquals(listOf("video:1"),ids("",own=true));assertEquals(emptyList<String>(),ids("кошка"))
     }
+    @Test fun anAreaListsTheVideosThatWorkItMostFirstAndCaloriesNarrowTheList() {
+        // Library order: full body first, then arms & abs, then a pure arms video.
+        val full=WorkoutVideo("yt:f","FULL BODY",durationSec=1800,tags=listOf("full","upper"),focus=mapOf("upper" to 0.34,"abs" to 0.33,"legs" to 0.33,"arms" to 0.08))
+        val armsAbs=WorkoutVideo("yt:aa","ARMS & ABS",durationSec=1200,tags=listOf("upper","arms","abs"),focus=mapOf("upper" to 0.5,"abs" to 0.5,"arms" to 0.4))
+        val arms=WorkoutVideo("yt:a","TRICEP WORKOUT",durationSec=600,tags=listOf("upper","arms"),focus=mapOf("upper" to 1.0,"arms" to 0.8))
+        val all=listOf(full,armsAbs,arms)
+        val kcal=mapOf("yt:f" to 320.0,"yt:aa" to 180.0,"yt:a" to 70.0)
+        fun ids(tag:String?,energy:VideoKcal?=null)=filterVideos(all,"",tag,null,false,energy=energy,kcal={kcal[it.id]},exerciseNames={""}).map{it.id}
+        assertEquals(listOf("yt:a","yt:aa","yt:f"),ids("upper"))
+        assertEquals(listOf("yt:a","yt:aa"),ids("arms"))
+        assertEquals(listOf("yt:aa"),ids("abs"))
+        // Kinds that are not a body area keep the library's order.
+        assertEquals(listOf("yt:f"),ids("full"))
+        assertEquals(listOf("yt:a"),ids(null,VideoKcal.UP_TO_100));assertEquals(listOf("yt:aa"),ids(null,VideoKcal.TO_200));assertEquals(listOf("yt:f"),ids(null,VideoKcal.OVER_300))
+        assertEquals(listOf("yt:aa"),ids("upper",VideoKcal.TO_200))
+        // A video without an estimate is left out once a calorie range is chosen.
+        assertEquals(emptyList<String>(),filterVideos(all,"",null,null,false,energy=VideoKcal.TO_200,kcal={null},exerciseNames={""}))
+    }
     @Test fun followAlongClockJumpsAndKeepsItsState() {
         val running=Stopwatch().start(1000).seek(5000,352_000)
         assertTrue(running.running);assertEquals(353_000,running.elapsed(6000))

@@ -25,8 +25,13 @@ import kotlin.math.roundToInt
      * so its one segment is the whole video logged as one session.
      */
     val timing:String="exact",
-    /** What kind of workout it is, for the library filter: full, abs, cardio, legs, upper, dumbbells, nojump, warmup. */
-    val tags:List<String> = emptyList()) {
+    /** What kind of workout it is, for the library filter: full, abs, cardio, legs, upper, arms, dumbbells, nojump, warmup… */
+    val tags:List<String> = emptyList(),
+    /**
+     * Share of the work per body area — "upper", "arms" (part of upper), "abs", "legs" — from the timeline's exercises and
+     * the title (tools/exercises/focus.py). The library lists the videos with the most work on a chosen area first.
+     */
+    val focus:Map<String,Double> = emptyMap()) {
     val own:Boolean get() = id.startsWith("video:")
     val byChapters:Boolean get() = timing=="chapters"
     val wholeSession:Boolean get() = timing=="whole"
@@ -76,16 +81,24 @@ val WorkoutVideo.workSeconds:Int get() = segments.sumOf{it.workSeconds}
 
 /** Lengths the library filters by, in whole minutes of the video. */
 enum class VideoLength(val minutes:IntRange) { SHORT(0..12), MEDIUM(13..22), LONG(23..1440) }
+/** Energy of the whole session the library filters by, in kcal (the card's estimate at the user's weight). */
+enum class VideoKcal(val kcal:IntRange) { UP_TO_100(0..99), TO_200(100..199), TO_300(200..299), OVER_300(300..100000) }
+/** Body-area tags: picking one lists the videos with the largest share of that area first. */
+val VIDEO_AREA_TAGS=setOf("upper","arms","abs","legs")
 /**
  * The library filter: every word of [query] in the title or in an exercise of the video ([exerciseNames] gives an exercise's
  * names in both languages), a kind of workout from [tag], a length, only the user's own videos.
  */
-fun filterVideos(videos:List<WorkoutVideo>,query:String,tag:String?,length:VideoLength?,ownOnly:Boolean,channel:String?=null,exerciseNames:(String)->String):List<WorkoutVideo> {
+fun filterVideos(videos:List<WorkoutVideo>,query:String,tag:String?,length:VideoLength?,ownOnly:Boolean,channel:String?=null,
+    energy:VideoKcal?=null,kcal:(WorkoutVideo)->Double?={null},exerciseNames:(String)->String):List<WorkoutVideo> {
     val words=query.lowercase().split(' ').filter{it.isNotBlank()}
-    return videos.filter{v->
+    val found=videos.filter{v->
         (!ownOnly||v.own)&&(channel==null||v.channel==channel)&&(tag==null||tag in v.tags)&&(length==null||v.durationSec?.let{(it+30)/60 in length.minutes}==true)&&
+            (energy==null||kcal(v)?.let{it.roundToInt() in energy.kcal}==true)&&
             words.all{w->v.title.lowercase().contains(w)||v.segments.any{s->s.title.lowercase().contains(w)||exerciseNames(s.exerciseId).lowercase().contains(w)}}
     }
+    // A body area lists the videos that work it most first; equal shares keep the library's order.
+    return if(tag in VIDEO_AREA_TAGS)found.sortedByDescending{it.focus[tag]?:0.0} else found
 }
 
 /** An exercise of a video workout as it goes to the diary: its segments up to a point, added together. */

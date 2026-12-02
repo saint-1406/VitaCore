@@ -60,14 +60,18 @@ import az.healthchecker.ui.theme.rounded
     var length by rememberSaveable{mutableStateOf("")}
     var ownOnly by rememberSaveable{mutableStateOf(false)}
     var channel by rememberSaveable{mutableStateOf("")}
+    var energy by rememberSaveable{mutableStateOf("")}
     val filePicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->uri?.let{vm.attachVideoFile(it,null,open)}}
     val videos=remember(library,snapshot.videos){vm.videoList(snapshot)}
     // The card estimates are for the user's current weight; without one, for a reference 70 kg.
     val weight=remember(snapshot){snapshot.bodyWeight(java.time.LocalDate.now().toString())}
     // Channels in the order they come in the library, with how many videos each has.
     val channels=remember(videos){videos.filter{it.channel.isNotBlank()}.groupingBy{it.channel}.eachCount().toList()}
-    val shown=remember(videos,query,tag,length,ownOnly,channel){
-        filterVideos(videos,query,tag.ifBlank{null},VideoLength.entries.find{it.name==length},ownOnly,channel.ifBlank{null}){id->vm.exercise(id)?.let{it.name+" "+(it.nameEn?:"")}.orEmpty()}
+    val exercises by vm.exercises.collectAsStateWithLifecycle()
+    // The same estimate the cards show: the whole session at the user's weight (70 kg until one is entered).
+    val kcalOf=remember(videos,weight,exercises){val cache=HashMap<String,Double?>();{v:WorkoutVideo->cache.getOrPut(v.id){v.potentialKcal({vm.exercise(it)?.met},weight?:REFERENCE_WEIGHT_KG)}}}
+    val shown=remember(videos,query,tag,length,ownOnly,channel,energy,kcalOf){
+        filterVideos(videos,query,tag.ifBlank{null},VideoLength.entries.find{it.name==length},ownOnly,channel.ifBlank{null},VideoKcal.entries.find{it.name==energy},kcalOf){id->vm.exercise(id)?.let{it.name+" "+(it.nameEn?:"")}.orEmpty()}
     }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(start=8.dp,end=16.dp,top=8.dp),verticalAlignment=Alignment.CenterVertically){
@@ -95,6 +99,13 @@ import az.healthchecker.ui.theme.rounded
                 Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
                     VideoLength.entries.forEach{l->FilterChip(selected=length==l.name,onClick={length=if(length==l.name)"" else l.name},label={Text(videoLengthLabel(l))})}
                 }
+                // Energy of the whole session, by the estimate on the cards.
+                Row(Modifier.horizontalScroll(rememberScrollState()).testTag("videoKcalFilter"),horizontalArrangement=Arrangement.spacedBy(6.dp),verticalAlignment=Alignment.CenterVertically){
+                    Icon(Icons.Outlined.LocalFireDepartment,tr("Калории за занятие","Calories per session"),tint=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.size(20.dp))
+                    VideoKcal.entries.forEach{k->FilterChip(selected=energy==k.name,onClick={energy=if(energy==k.name)"" else k.name},label={Text(videoKcalLabel(k))},modifier=Modifier.testTag("videoKcal_${k.name}"))}
+                }
+                if(tag in VIDEO_AREA_TAGS)Text(tr("Сначала видео, где на эту зону приходится больше всего работы.","Videos with the most work on this area come first."),
+                    style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.primary,modifier=Modifier.testTag("videoAreaNote"))
                 Text(tr("Найдено: ","Found: ")+shown.size,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.testTag("videoCount"))
                 Text(if(weight!=null)tr("Слева — примерно сколько ккал сжигает всё занятие при вашем весе ${number(weight,1)} кг.","On the left: roughly the kcal of the whole session at your weight, ${number(weight,1)} kg.")
                     else tr("Слева — примерно сколько ккал сжигает всё занятие для веса 70 кг. Укажите свой вес в профиле — оценка станет точнее.","On the left: roughly the kcal of the whole session for 70 kg. Enter your weight in the profile for a closer estimate."),
@@ -139,10 +150,12 @@ import az.healthchecker.ui.theme.rounded
 }
 
 /** Kinds of workout the library filters by, in this order. */
-private val VIDEO_TAGS=listOf("full","abs","cardio","legs","upper","dumbbells","nojump","warmup","yoga","pilates","stretch")
+private val VIDEO_TAGS=listOf("full","abs","cardio","legs","upper","arms","dumbbells","nojump","warmup","yoga","pilates","stretch")
 private fun videoTagLabel(tag:String):String = when(tag){"full"->tr("Всё тело","Full body");"abs"->tr("Пресс","Abs");"cardio"->tr("Кардио","Cardio");"legs"->tr("Ноги","Legs")
-    "upper"->tr("Верх тела","Upper body");"dumbbells"->tr("Гантели","Dumbbells");"nojump"->tr("Без прыжков","No jumping");"warmup"->tr("Разминка","Warm-up")
+    "upper"->tr("Верх тела","Upper body");"arms"->tr("Руки","Arms");"dumbbells"->tr("Гантели","Dumbbells");"nojump"->tr("Без прыжков","No jumping");"warmup"->tr("Разминка","Warm-up")
     "yoga"->tr("Йога","Yoga");"pilates"->tr("Пилатес","Pilates");"stretch"->tr("Растяжка","Stretching");else->tag}
+private fun videoKcalLabel(k:VideoKcal):String = when(k){VideoKcal.UP_TO_100->tr("до 100 ккал","up to 100 kcal");VideoKcal.TO_200->tr("100–200 ккал","100–200 kcal")
+    VideoKcal.TO_300->tr("200–300 ккал","200–300 kcal");VideoKcal.OVER_300->tr("от 300 ккал","300 kcal and more")}
 private fun videoLengthLabel(l:VideoLength):String = when(l){VideoLength.SHORT->tr("до 12 мин","up to 12 min");VideoLength.MEDIUM->tr("13–22 мин","13–22 min");VideoLength.LONG->tr("от 23 мин","23 min and more")}
 
 /** "30 min · 34 exercises" for a video with a timeline, otherwise what kind of video it is. */

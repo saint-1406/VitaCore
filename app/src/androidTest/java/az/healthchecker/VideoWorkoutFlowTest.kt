@@ -84,6 +84,23 @@ class VideoWorkoutFlowTest {
         app.onNodeWithTag("videoTimeline").performScrollToNode(hasTestTag("chaptersNote"))
         app.onNodeWithTag("videoTimeline").performScrollToNode(hasText("Скручивание Макгилла",substring=true))
     }
+    @Test fun armsListsArmWorkoutsFirstAndCaloriesNarrowTheList() {
+        skipOnboarding()
+        openVideos()
+        val all=app.onNodeWithTag("videoCount").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString()
+        // "Arms": the first videos are mostly arms, not full-body workouts that merely include some.
+        app.onNodeWithTag("videoTag_arms").performScrollTo().performClick()
+        app.onNodeWithTag("videoAreaNote").assertExists()
+        val first=app.onAllNodesWithTag("videoCard").onFirst().fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString().lowercase()
+        org.junit.Assert.assertTrue(first,Regex("arm|bicep|tricep|arme").containsMatchIn(first))
+        org.junit.Assert.assertFalse(first,first.contains("full body"))
+        // A calorie range leaves only sessions in it.
+        app.onNodeWithTag("videoTag_arms").performScrollTo().performClick()
+        app.onNodeWithTag("videoKcal_UP_TO_100").performScrollTo().performClick()
+        app.onNodeWithTag("videoCount").assert(!hasText(all)).assert(!hasText("Найдено: 0"))
+        val kcal=app.onAllNodesWithTag("videoKcal").onFirst().fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString()
+        org.junit.Assert.assertTrue(kcal,Regex("\\d+").find(kcal)!!.value.toInt()<100)
+    }
     @Test fun channelFilterShowsOneChannelAndAListedWorkoutOpens() {
         skipOnboarding()
         openVideos()
