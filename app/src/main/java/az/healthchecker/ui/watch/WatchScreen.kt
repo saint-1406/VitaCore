@@ -102,9 +102,57 @@ fun watchLine(state:az.healthchecker.ui.WatchState):String = when(state.status) 
             }
         }
         val data=state.data
+        if(data!=null&&data.checks.isNotEmpty())HealthConnectChecks(data.checks){try{request.launch(HealthConnectSource.permissions)}catch(e:ActivityNotFoundException){start(HealthConnectSource.settingsIntent())}}
         if(data!=null&&!data.isEmpty)WatchPanels(data,state.weightsAdded) else MiFitnessSteps(data!=null)
         if(data!=null&&!data.isEmpty&&!data.fromXiaomi)MiFitnessSteps(true)
         Text(privacyText(),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+private fun hcKindName(k:HcKind):String = when(k){HcKind.STEPS->tr("Шаги","Steps");HcKind.SLEEP->tr("Сон","Sleep");HcKind.WORKOUTS->tr("Тренировки","Workouts");HcKind.HEART->tr("Пульс","Pulse");HcKind.WEIGHT->tr("Вес","Weight")}
+private fun daysWord(k:HcKind,n:Int):String = when(k){
+    HcKind.STEPS,HcKind.HEART->count(n,"день с данными","дня с данными","дней с данными","day with data","days with data")
+    HcKind.SLEEP->count(n,"ночь","ночи","ночей","night","nights")
+    HcKind.WORKOUTS->count(n,"тренировка","тренировки","тренировок","workout","workouts")
+    HcKind.WEIGHT->count(n,"взвешивание","взвешивания","взвешиваний","weigh-in","weigh-ins")
+}
+
+/**
+ * "Health Connect check": for each kind of data, whether VitaCore may read it, what came back (how many, the latest, from
+ * which apps) or the error. It answers "why is my sleep not here" on the phone itself: no permission, nothing written by
+ * the watch app, or a night dated in the future by a clock that is off.
+ */
+@Composable private fun HealthConnectChecks(checks:List<HcCheck>,askAgain:()->Unit) = Panel(Modifier.testTag("hcChecks")) {
+    Text(tr("Проверка Health Connect","Health Connect check"),style=MaterialTheme.typography.titleMedium)
+    Text(tr("Что VitaCore получил за последние 7 дней по каждому виду данных.","What VitaCore received over the last 7 days for each kind of data."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    val zone=ZoneId.systemDefault()
+    checks.forEach{c->
+        val ok=c.granted&&c.error==null&&c.records>0
+        Row(Modifier.fillMaxWidth().testTag("hcCheck-${c.kind.name}"),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            Icon(if(ok)Icons.Outlined.CheckCircle else Icons.Outlined.ErrorOutline,null,tint=if(ok)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,modifier=Modifier.size(20.dp))
+            Column(Modifier.weight(1f)) {
+                Text(hcKindName(c.kind),fontWeight=FontWeight.SemiBold)
+                Text(when{
+                    !c.granted->tr("Нет разрешения на чтение","No permission to read")
+                    c.error!=null->tr("Ошибка Health Connect: ","Health Connect error: ")+c.error
+                    c.records==0->tr("Разрешено, но записей нет","Allowed, but no records")
+                    else->daysWord(c.kind,c.records)+(c.last?.let{" · "+tr("последняя ","latest ")+shortDate(it.atZone(zone).toLocalDate().toString())+" "+clock(it)}?:"")+
+                        (if(c.sources.isNotEmpty())" · "+c.sources.joinToString(", ") else "")
+                },style=MaterialTheme.typography.bodySmall,color=if(ok)MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
+                if(c.ahead>0)Text(tr("${c.ahead} зап. заканчиваются в будущем: часы приложения, которое их записало, или его часовой пояс сбиты.","${c.ahead} records end in the future: the clock or time zone of the app that wrote them is off."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.error)
+            }
+        }
+    }
+    val sleep=checks.find{it.kind==HcKind.SLEEP}
+    when{
+        sleep!=null&&!sleep.granted->{
+            Text(tr("Сон не виден, потому что чтение сна не разрешено. Разрешите его — откроется окно Health Connect.","Sleep is not shown because reading sleep is not allowed. Allow it — Health Connect's window opens."),style=MaterialTheme.typography.bodyMedium)
+            Button(onClick=askAgain,modifier=Modifier.testTag("allowSleep")){Text(tr("Разрешить чтение сна","Allow reading sleep"))}
+        }
+        sleep!=null&&sleep.granted&&sleep.error==null&&sleep.records==0->Text(tr("Сна в Health Connect нет — Mi Fitness его туда не передал. В Mi Fitness: Профиль → Сторонние данные → Health Connect — включите «Сон». Затем синхронизируйте часы и нажмите «Обновить». В самом Health Connect → Данные и доступ → Сон видно, есть ли там ночи.",
+            "There is no sleep in Health Connect — Mi Fitness did not pass it on. In Mi Fitness: Profile → Third-party data → Health Connect, turn on Sleep. Then sync the watch and tap Refresh. Health Connect → Data and access → Sleep shows whether any nights are there."),
+            style=MaterialTheme.typography.bodyMedium,modifier=Modifier.testTag("sleepHint"))
+        else->{}
     }
 }
 

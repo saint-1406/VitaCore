@@ -196,6 +196,7 @@ import az.healthchecker.ui.theme.rounded
                     ProfileRoutes.TARGETS -> TargetsScreen(vm){route="main"}
                     ProfileRoutes.INVENTORY -> InventoryScreen(vm,date,{openDish(null,true)},{openDish(it,true)}){route="main"}
                     ProfileRoutes.HOME -> HomeSettingsScreen(vm){route="main"}
+                    ProfileRoutes.EXPORT -> az.healthchecker.ui.profile.ExportScreen(vm){route="main"}
                     ProfileRoutes.BACKUP -> BackupScreen(vm,{folderPicker.launch(null)},{restorePicker.launch(arrayOf("application/zip","application/octet-stream","application/json","text/plain"))}){route="main"}
                     ProfileRoutes.LOOK -> LookScreen(vm,{route="appearance"}){route="main"}
                     ProfileRoutes.ENERGY -> az.healthchecker.ui.profile.ExpenditureScreen(vm){route="main"}

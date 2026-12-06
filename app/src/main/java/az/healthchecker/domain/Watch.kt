@@ -16,6 +16,14 @@ data class WatchSleep(val start:Instant,val end:Instant,val asleepMinutes:Int,va
 data class HeartRange(val min:Int,val avg:Int,val max:Int)
 /** One weigh-in a smart scale's app (Mi Fitness for Xiaomi scales) wrote to Health Connect. */
 data class ScaleWeight(val time:Instant,val kg:Double,val source:String)
+/** Kinds of data read from Health Connect, for the per-kind check on the watch screen. */
+enum class HcKind { STEPS, SLEEP, WORKOUTS, HEART, WEIGHT }
+/**
+ * What reading one kind of data gave: whether VitaCore may read it, how many records came back, the latest one and from
+ * which apps, or the error Health Connect raised. [ahead] counts records that end after now (a writer's clock or time
+ * zone is off), which would otherwise be easy to miss.
+ */
+data class HcCheck(val kind:HcKind,val granted:Boolean,val records:Int=0,val last:Instant?=null,val sources:Set<String> = emptySet(),val error:String?=null,val ahead:Int=0)
 /** [steps] holds Health Connect's daily totals, which already merge overlapping sources (phone, watch, other apps). */
 data class WatchData(
     val steps:Map<String,Int> = emptyMap(), val stepSources:Set<String> = emptySet(), val sleep:List<WatchSleep> = emptyList(),
@@ -23,6 +31,8 @@ data class WatchData(
     val weights:List<ScaleWeight> = emptyList(),
     /** Average heart rate of each day (ISO date → bpm), from every source Health Connect merges. */
     val heartByDay:Map<String,Int> = emptyMap(),
+    /** One line per kind of data: permission, records found, errors (see [HcCheck]). */
+    val checks:List<HcCheck> = emptyList(),
 ) {
     val sources:Set<String> get() = stepSources+heartSources+sleep.map{it.source}+workouts.map{it.source}+weights.map{it.source}
     val fromXiaomi:Boolean get() = sources.any{it in XIAOMI_APPS||it in XIAOMI_APPS.values}

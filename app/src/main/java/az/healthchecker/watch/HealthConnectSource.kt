@@ -53,60 +53,80 @@ object HealthConnectSource {
     /** Health Connect's own screen: which apps write and read, and the permissions given to this app. */
     fun settingsIntent():Intent = Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS)
 
-    suspend fun read(context:Context,today:LocalDate=LocalDate.now(),zone:ZoneId=ZoneId.systemDefault()):WatchData {
+    /**
+     * Reads [days] days up to [today] (7 for the screens; the export asks for more, Health Connect itself allows about 30
+     * days before the first permission). Each kind is read on its own: a failure or a missing permission for one kind
+     * leaves the others, and every kind reports what it found in [WatchData.checks].
+     */
+    suspend fun read(context:Context,today:LocalDate=LocalDate.now(),zone:ZoneId=ZoneId.systemDefault(),days:Int=DAYS):WatchData {
         val client=HealthConnectClient.getOrCreate(context);val granted=granted(context)
-        val from=today.minusDays((DAYS-1).toLong());val start=from.atStartOfDay(zone).toInstant();val now=Instant.now()
+        val from=today.minusDays((days-1).toLong());val start=from.atStartOfDay(zone).toInstant();val now=Instant.now()
+        val endOfToday=today.plusDays(1).atStartOfDay(zone).toInstant()
         val labels=Labels(context.packageManager)
         var data=WatchData()
-        if(HealthPermission.getReadPermission(StepsRecord::class) in granted) {
-            val days=client.aggregateGroupByPeriod(AggregateGroupByPeriodRequest(setOf(StepsRecord.COUNT_TOTAL),
+        val checks=ArrayList<HcCheck>()
+        // One kind: skipped without its permission; an exception becomes the kind's error instead of hiding everything.
+        suspend fun kind(k:HcKind,permission:String,block:suspend ()->HcCheck) {
+            if(permission !in granted){checks+=HcCheck(k,false);return}
+            checks+=try{block()}catch(e:kotlinx.coroutines.CancellationException){throw e}catch(e:Exception){HcCheck(k,true,error=e.message?:e.javaClass.simpleName)}
+        }
+        kind(HcKind.STEPS,HealthPermission.getReadPermission(StepsRecord::class)) {
+            val perDay=client.aggregateGroupByPeriod(AggregateGroupByPeriodRequest(setOf(StepsRecord.COUNT_TOTAL),
                 TimeRangeFilter.between(from.atStartOfDay(),today.plusDays(1).atStartOfDay()),Period.ofDays(1)))
-            val totals=days.mapNotNull{d->d.result[StepsRecord.COUNT_TOTAL]?.takeIf{it>0}?.let{d.startTime.toLocalDate().toString() to it}}.toMap()
-            val sources=days.flatMap{d->d.result.dataOrigins.map{it.packageName}}.toMutableSet()
+            val totals=perDay.mapNotNull{d->d.result[StepsRecord.COUNT_TOTAL]?.takeIf{it>0}?.let{d.startTime.toLocalDate().toString() to it}}.toMap()
+            val sources=perDay.flatMap{d->d.result.dataOrigins.map{it.packageName}}.toMutableSet()
             // Health Connect's total counts only apps on its priority list for steps. An app missing from it (Mi Fitness
             // before it is ordered there) leaves the total empty, so such days fall back to the raw records — the
             // largest single source of the day, never the sum of sources.
-            val raw=if(totals.size<DAYS)readSteps(client,start,now).also{r->sources+=r.map{it.metadata.dataOrigin.packageName}} else emptyList()
+            val raw=if(totals.size<days)readAll(client,StepsRecord::class,start,now).also{r->sources+=r.map{it.metadata.dataOrigin.packageName}} else emptyList()
             val bySource=stepsBySource(raw.map{RawSteps(it.startTime.atZone(zone).toLocalDate().toString(),it.metadata.dataOrigin.packageName,it.count)})
             data=data.copy(steps=(bySource+totals).mapValues{it.value.coerceIn(0,MAX_STEPS_PER_DAY.toLong()).toInt()},stepSources=sources.map(labels).toSet())
+            HcCheck(HcKind.STEPS,true,data.steps.count{it.value>0},data.steps.filter{it.value>0}.keys.maxOrNull()?.let{LocalDate.parse(it).atStartOfDay(zone).toInstant()},data.stepSources)
         }
-        if(HealthPermission.getReadPermission(SleepSessionRecord::class) in granted) {
-            // A night that started the evening before the first day still belongs to that day.
-            val nights=client.readRecords(ReadRecordsRequest(SleepSessionRecord::class,TimeRangeFilter.between(start.minusSeconds(18*3600),now))).records
+        kind(HcKind.SLEEP,HealthPermission.getReadPermission(SleepSessionRecord::class)) {
+            // A night that started the evening before the first day still belongs to that day. The window reaches a day
+            // past now: a watch app whose clock or time zone is off can write a night that seems to end in the future,
+            // and every page is read, not only the first.
+            val nights=readAll(client,SleepSessionRecord::class,start.minusSeconds(18*3600),endOfToday.plusSeconds(24*3600))
             data=data.copy(sleep=nights.map{n->
                 val awake=n.stages.filter{it.stage in AWAKE_STAGES}.map{it.startTime to it.endTime}
                 WatchSleep(n.startTime,n.endTime,asleepMinutes(n.startTime,n.endTime,awake),labels(n.metadata.dataOrigin.packageName))
             }.filter{it.date(zone)>=from.toString()}.sortedByDescending{it.end})
+            HcCheck(HcKind.SLEEP,true,nights.size,nights.maxOfOrNull{it.endTime},nights.map{labels(it.metadata.dataOrigin.packageName)}.toSet(),ahead=nights.count{it.endTime.isAfter(now.plusSeconds(600))})
         }
         val heart=HealthPermission.getReadPermission(HeartRateRecord::class) in granted
-        if(HealthPermission.getReadPermission(ExerciseSessionRecord::class) in granted) {
-            val sessions=client.readRecords(ReadRecordsRequest(ExerciseSessionRecord::class,TimeRangeFilter.between(start,now))).records
+        kind(HcKind.WORKOUTS,HealthPermission.getReadPermission(ExerciseSessionRecord::class)) {
+            val sessions=readAll(client,ExerciseSessionRecord::class,start,endOfToday)
             data=data.copy(workouts=sessions.map{s->
                 val avg=if(heart)runCatching{client.aggregate(AggregateRequest(setOf(HeartRateRecord.BPM_AVG),TimeRangeFilter.between(s.startTime,s.endTime)))[HeartRateRecord.BPM_AVG]?.toInt()}.getOrNull() else null
                 WatchWorkout(s.startTime,s.endTime,activity(s.exerciseType),s.title?.takeIf{it.isNotBlank()},avg,labels(s.metadata.dataOrigin.packageName))
             }.sortedByDescending{it.start})
+            HcCheck(HcKind.WORKOUTS,true,sessions.size,sessions.maxOfOrNull{it.endTime},data.workouts.map{it.source}.toSet(),ahead=sessions.count{it.endTime.isAfter(now.plusSeconds(600))})
         }
-        if(heart) {
-            // The day's average for each of the week's days, for the overview of any date.
-            val days=runCatching{client.aggregateGroupByPeriod(AggregateGroupByPeriodRequest(setOf(HeartRateRecord.BPM_AVG),
-                TimeRangeFilter.between(from.atStartOfDay(),today.plusDays(1).atStartOfDay()),Period.ofDays(1)))}.getOrDefault(emptyList())
-            data=data.copy(heartByDay=days.mapNotNull{d->d.result[HeartRateRecord.BPM_AVG]?.let{d.startTime.toLocalDate().toString() to it.toInt()}}.toMap())
+        kind(HcKind.HEART,HealthPermission.getReadPermission(HeartRateRecord::class)) {
+            // The day's average for each of the days, for the overview of any date.
+            val perDay=client.aggregateGroupByPeriod(AggregateGroupByPeriodRequest(setOf(HeartRateRecord.BPM_AVG),
+                TimeRangeFilter.between(from.atStartOfDay(),today.plusDays(1).atStartOfDay()),Period.ofDays(1)))
+            data=data.copy(heartByDay=perDay.mapNotNull{d->d.result[HeartRateRecord.BPM_AVG]?.let{d.startTime.toLocalDate().toString() to it.toInt()}}.toMap())
             val r=client.aggregate(AggregateRequest(setOf(HeartRateRecord.BPM_MIN,HeartRateRecord.BPM_AVG,HeartRateRecord.BPM_MAX),TimeRangeFilter.between(today.atStartOfDay(zone).toInstant(),now)))
             val min=r[HeartRateRecord.BPM_MIN];val avg=r[HeartRateRecord.BPM_AVG];val max=r[HeartRateRecord.BPM_MAX]
             if(min!=null&&avg!=null&&max!=null)data=data.copy(heartToday=HeartRange(min.toInt(),avg.toInt(),max.toInt()),heartSources=r.dataOrigins.map{labels(it.packageName)}.toSet())
+            HcCheck(HcKind.HEART,true,data.heartByDay.size,data.heartByDay.keys.maxOrNull()?.let{LocalDate.parse(it).atStartOfDay(zone).toInstant()},data.heartSources+perDay.flatMap{d->d.result.dataOrigins.map{labels(it.packageName)}})
         }
-        if(HealthPermission.getReadPermission(WeightRecord::class) in granted) {
-            val since=today.minusDays((WEIGHT_DAYS-1).toLong()).atStartOfDay(zone).toInstant()
-            val weights=client.readRecords(ReadRecordsRequest(WeightRecord::class,TimeRangeFilter.between(since,now),pageSize=1000)).records
+        kind(HcKind.WEIGHT,HealthPermission.getReadPermission(WeightRecord::class)) {
+            val since=today.minusDays((maxOf(WEIGHT_DAYS,days)-1).toLong()).atStartOfDay(zone).toInstant()
+            val weights=readAll(client,WeightRecord::class,since,endOfToday)
             data=data.copy(weights=weights.map{ScaleWeight(it.time,it.weight.inKilograms,labels(it.metadata.dataOrigin.packageName))}.sortedByDescending{it.time})
+            HcCheck(HcKind.WEIGHT,true,weights.size,weights.maxOfOrNull{it.time},data.weights.map{it.source}.toSet())
         }
-        return data
+        return data.copy(checks=checks)
     }
 
-    private suspend fun readSteps(client:HealthConnectClient,start:Instant,end:Instant):List<StepsRecord> {
-        val out=ArrayList<StepsRecord>();var token:String?=null
-        repeat(30){ // 30 pages × 1000 records: a week of minute-by-minute records with room to spare
-            val page=client.readRecords(ReadRecordsRequest(StepsRecord::class,TimeRangeFilter.between(start,end),pageSize=1000,pageToken=token))
+    /** Every page of one kind of record in a time range (up to 30 pages of 1000). */
+    private suspend fun <T:androidx.health.connect.client.records.Record> readAll(client:HealthConnectClient,type:kotlin.reflect.KClass<T>,start:Instant,end:Instant):List<T> {
+        val out=ArrayList<T>();var token:String?=null
+        repeat(30){
+            val page=client.readRecords(ReadRecordsRequest(type,TimeRangeFilter.between(start,end),pageSize=1000,pageToken=token))
             out+=page.records;token=page.pageToken;if(token==null)return out
         }
         return out

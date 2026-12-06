@@ -209,6 +209,43 @@ class AppViewModel(application:Application):AndroidViewModel(application) {
     }
     fun delete(entry:DiaryEntry)=action { repository.deleteEntry(entry.id);offerUndo(tr("Запись удалена","Entry deleted")){repository.upsertEntry(entry)} }
     fun undo()=action { undo?.invoke();undo=null;notice.value=null }
+    /** True while an export is being written. */
+    val exporting=MutableStateFlow(false)
+    /**
+     * Writes the data export to [uri]: CSV tables for [parts] within [period], README.txt and data.json with the same
+     * records. Watch data is read from Health Connect for the period (it keeps about 30 days for an app).
+     */
+    fun exportData(uri:android.net.Uri,period:ExportPeriod,parts:Set<ExportPart>,done:(String)->kotlin.Unit) { viewModelScope.launch(Dispatchers.IO) {
+        exporting.value=true
+        val result=runCatching{
+            val snap=repository.exportSnapshot()
+            val explore=if(ExportPart.WALKS in parts)az.healthchecker.data.ExploreRepository(context).exportSnapshot() else null
+            val today=java.time.LocalDate.now()
+            val watchData=if(ExportPart.WATCH in parts)runCatching{
+                val st=az.healthchecker.watch.HealthConnectSource.status(context)
+                if(st==az.healthchecker.watch.WatchStatus.CONNECTED||st==az.healthchecker.watch.WatchStatus.PARTIAL)az.healthchecker.watch.HealthConnectSource.read(context,today,days=period.watchDays(today)) else null
+            }.getOrNull() else null
+            val tables=exportTables(snap,explore,watchData,period,parts,foodName={entryName(it)})
+            val json=kotlinx.serialization.json.Json{encodeDefaults=false;prettyPrint=true}
+            val data=kotlinx.serialization.json.buildJsonObject{
+                put("app",kotlinx.serialization.json.JsonPrimitive("VitaCore"));put("version",kotlinx.serialization.json.JsonPrimitive(appVersion))
+                put("from",kotlinx.serialization.json.JsonPrimitive(period.from));put("to",kotlinx.serialization.json.JsonPrimitive(period.to))
+                put("records",json.encodeToJsonElement(UserSnapshot.serializer(),snap.forExport(period,parts)))
+                if(explore!=null)put("explore",json.encodeToJsonElement(ExploreSnapshot.serializer(),explore.copy(walks=explore.walks.filter{period.has(java.time.Instant.ofEpochMilli(it.startedAt),java.time.ZoneId.systemDefault())})))
+            }
+            val out=context.contentResolver.openOutputStream(uri,"w")?:error(tr("Не удалось открыть файл","Could not open the file"))
+            java.util.zip.ZipOutputStream(out.buffered()).use{zip->
+                // A byte-order mark tells Excel the tables are UTF-8, so Cyrillic shows correctly.
+                tables.forEach{(name,text)->zip.putNextEntry(java.util.zip.ZipEntry(name))
+                    if(name.endsWith(".csv"))zip.write(byteArrayOf(0xEF.toByte(),0xBB.toByte(),0xBF.toByte()))
+                    zip.write(text.toByteArray(Charsets.UTF_8));zip.closeEntry()}
+                zip.putNextEntry(java.util.zip.ZipEntry("data.json"));zip.write(json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(),data).toByteArray(Charsets.UTF_8));zip.closeEntry()
+            }
+            tables.keys.count{it.endsWith(".csv")}
+        }
+        exporting.value=false
+        withContext(Dispatchers.Main){done(result.fold({n->tr("Экспорт сохранён: $n таблиц и data.json","Export saved: $n tables and data.json")},{e->tr("Экспорт не удался: ","Export failed: ")+(e.message?:e.javaClass.simpleName)}))}
+    } }
     fun dismissNotice(){notice.value=null}
     fun completeDay(date:String,value:Boolean)=action { repository.completeDay(date,value) }
     fun exercise(id:String):Exercise? = exerciseCatalog?.byId(id)

@@ -1,5 +1,7 @@
 package az.healthchecker.ui.profile
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -150,4 +152,83 @@ import az.healthchecker.ui.kit.Button
     if(sources)AlertDialog(onDismissRequest={sources=false},title={Text(tr("О данных","About the data"))},text={Text(tr(
         "USDA FoodData Central · SR Legacy, апрель 2018. Получено 18.10.2026. Данные public domain.\nfdc.nal.usda.gov\nРусские названия — перевод английских описаний USDA; значения не менялись. Клетчатка — USDA «Fiber, total dietary».\n\nПорции и пищевая ценность усреднённые. Qatıq находится через натуральный йогурт как приблизительный аналог, а не конкретный местный бренд. Ресторанные блюда Баку — расчётные оценки; как получено каждое значение, написано в карточке продукта.\n\nOpen Food Facts: полная встроенная база штрихкодов. ODbL 1.0; отдельные данные DbCL 1.0. Снимок и число карточек указаны в профиле. Копия базы и исходники импорта: github.com/saint-1406/VitaCore. Сверяйте значения с этикеткой.\n\nУпражнения: 229 домашних упражнений и разметка 143 видеотренировок канала 재호 - Fitness (по главам автора). Расход энергии — MET из 2024 Adult Compendium of Physical Activities (pacompendium.com): ккал ≈ MET × вес × время. Шаги — ходьба 3,8 MET (код 17190), длина шага ≈ 0,415 × рост. Недельные ориентиры — рекомендации ВОЗ 2020.\n\nНастройка программы: калории — Mifflin–St Jeor × активность с умеренной поправкой на цель и безопасным минимумом; это общие рекомендации, а не медицинская консультация.\n\nПриложение не имеет разрешения на доступ к интернету. Ссылки YouTube открываются внешним приложением по нажатию.",
         "USDA FoodData Central · SR Legacy, April 2018. Retrieved 18 Oct 2026. Public domain data.\nfdc.nal.usda.gov\nRussian names translate the USDA English descriptions; values are unchanged. Fibre is USDA “Fiber, total dietary”.\n\nPortions and nutrition values are averages. Qatıq is found through plain yogurt as an approximate equivalent, not a specific local brand. Baku restaurant dishes are calculated estimates; each food card says how its values were derived.\n\nOpen Food Facts: full bundled barcode database. ODbL 1.0; individual contents DbCL 1.0. The snapshot date and card count are shown in the profile. Database and importer: github.com/saint-1406/VitaCore. Verify values against the label.\n\nExercises: 229 home exercises and the timelines of 143 workout videos of the channel 재호 - Fitness (by the author's chapters). Energy — MET from the 2024 Adult Compendium of Physical Activities (pacompendium.com): kcal ≈ MET × weight × time. Steps — walking at 3.8 MET (code 17190), step length ≈ 0.415 × height. Weekly targets — WHO 2020 guidelines.\n\nProgram setup: calories are Mifflin–St Jeor × activity with a moderate goal adjustment and a safe minimum; this is general guidance, not medical advice.\n\nThe app has no internet permission. YouTube links open in an external app only when you tap."))},confirmButton={TextButton(onClick={sources=false}){Text(tr("Понятно","Got it"))}})
+}
+
+private enum class ExportSpan(val days:Int?) { ALL(null), WEEK(7), MONTH(30), QUARTER(90), YEAR(365), CUSTOM(null) }
+private fun exportSpanLabel(s:ExportSpan):String = when(s){ExportSpan.ALL->tr("Всё время","All time");ExportSpan.WEEK->tr("7 дней","7 days");ExportSpan.MONTH->tr("30 дней","30 days")
+    ExportSpan.QUARTER->tr("90 дней","90 days");ExportSpan.YEAR->tr("Год","A year");ExportSpan.CUSTOM->tr("Свой период","Custom period")}
+private fun exportPartLabel(p:ExportPart):Pair<String,String> = when(p){
+    ExportPart.FOOD->tr("Питание и вода","Food and water") to tr("каждая запись, итоги дня, свои продукты","every entry, day totals, own foods")
+    ExportPart.WEIGHT->tr("Вес","Weight") to tr("журнал взвешиваний","weigh-in log")
+    ExportPart.WORKOUTS->tr("Тренировки","Workouts") to tr("упражнения, подходы, минуты, ккал, дни отдыха","exercises, sets, minutes, kcal, rest days")
+    ExportPart.STEPS->tr("Шаги","Steps") to tr("шаги телефона и введённые вручную","phone steps and those entered by hand")
+    ExportPart.MEDS->tr("Лекарства и витамины","Medicines and vitamins") to tr("схемы приёма и каждый приём","schedules and every intake")
+    ExportPart.PROFILE->tr("Профиль и цели","Profile and targets") to tr("параметры тела, история целей","body figures, history of targets")
+    ExportPart.WALKS->tr("Прогулки, места, находки","Walks, places, finds") to tr("маршруты (без точек трека), места, товары","routes (without track points), places, products")
+    ExportPart.WATCH->tr("Данные часов","Watch data") to tr("сон, шаги, пульс, тренировки, вес из Health Connect — до 30 последних дней","sleep, steps, pulse, workouts, weight from Health Connect — up to the last 30 days")
+}
+
+/**
+ * Profile → data export: a period (all time, the last 7/30/90 days, a year or chosen dates) and what to include, saved as
+ * one ZIP with spreadsheet tables, README.txt and data.json wherever the user picks.
+ */
+@OptIn(ExperimentalMaterial3Api::class,androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable fun ExportScreen(vm:AppViewModel,back:()->Unit) {
+    val busy by vm.exporting.collectAsStateWithLifecycle()
+    var span by rememberSaveable{mutableStateOf(ExportSpan.ALL)}
+    var from by rememberSaveable{mutableStateOf<String?>(null)};var to by rememberSaveable{mutableStateOf<String?>(null)}
+    var parts by rememberSaveable{mutableStateOf(ExportPart.entries.map{it.name}.toSet())}
+    var picking by rememberSaveable{mutableStateOf(false)}
+    var result by remember{mutableStateOf<String?>(null)}
+    val today=LocalDate.now()
+    val period=when(span){
+        ExportSpan.ALL->ExportPeriod()
+        ExportSpan.CUSTOM->ExportPeriod(from,to)
+        else->ExportPeriod(today.minusDays((span.days!!-1).toLong()).toString(),today.toString())
+    }
+    val chosen=parts.map{ExportPart.valueOf(it)}.toSet()
+    val save=rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/zip")){uri->
+        if(uri!=null)vm.exportData(uri,period,chosen){result=it}
+    }
+    ProfilePage(tr("Экспорт данных","Data export"),tr("Все записи в таблицах для Excel и других программ","All records as tables for Excel and other programs"),back,"exportScreen") {
+        Panel {
+            Text(tr("Период","Period"),style=MaterialTheme.typography.titleMedium)
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                ExportSpan.entries.forEach{s->FilterChip(selected=span==s,onClick={span=s;if(s==ExportSpan.CUSTOM)picking=true},label={Text(exportSpanLabel(s))},modifier=Modifier.testTag("exportSpan-${s.name}"))}
+            }
+            Text(when{
+                span==ExportSpan.ALL->tr("Все записи с самого начала","Every record from the start")
+                span==ExportSpan.CUSTOM&&from==null->tr("Выберите даты","Choose the dates")
+                else->dayMonth(period.from!!,true)+" — "+dayMonth(period.to?:today.toString(),true)
+            },style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.primary,modifier=Modifier.testTag("exportPeriod"))
+            if(span==ExportSpan.CUSTOM)TextButton(onClick={picking=true}){Text(tr("Изменить даты","Change dates"))}
+        }
+        Panel {
+            Text(tr("Что включить","What to include"),style=MaterialTheme.typography.titleMedium)
+            ExportPart.entries.forEach{p->val (title,about)=exportPartLabel(p);val on=p.name in parts
+                Row(Modifier.fillMaxWidth().clickable{parts=if(on)parts-p.name else parts+p.name}.testTag("exportPart-${p.name}"),verticalAlignment=Alignment.CenterVertically){
+                    Checkbox(on,{parts=if(on)parts-p.name else parts+p.name})
+                    Column(Modifier.weight(1f)){Text(title,style=MaterialTheme.typography.bodyLarge);Text(about,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)}
+                }
+            }
+        }
+        Panel {
+            Text(tr("Получится один ZIP-файл: таблица CSV на каждый вид данных (открываются в Excel и Google Таблицах), README.txt с описанием и data.json со всеми записями для других программ. Восстанавливать приложение нужно из резервной копии, а не из экспорта.",
+                "You get one ZIP file: a CSV table for each kind of data (they open in Excel and Google Sheets), README.txt describing them and data.json with every record for other programs. Restore the app from a backup, not from an export."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            Button(onClick={result=null;save.launch("VitaCore-export-"+(period.from?.let{"$it-"}?:"")+(period.to?:today.toString())+".zip")},
+                enabled=!busy&&parts.isNotEmpty()&&(span!=ExportSpan.CUSTOM||from!=null),modifier=Modifier.fillMaxWidth().testTag("exportButton")){
+                Icon(Icons.Outlined.Download,null);Spacer(Modifier.width(8.dp));Text(if(busy)tr("Сохранение…","Saving…") else tr("Экспортировать","Export"))}
+            result?.let{Text(it,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.primary,modifier=Modifier.testTag("exportResult"))}
+        }
+    }
+    if(picking){
+        val state=rememberDateRangePickerState(initialSelectedStartDateMillis=from?.let{LocalDate.parse(it).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()},
+            initialSelectedEndDateMillis=to?.let{LocalDate.parse(it).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()})
+        fun day(ms:Long?)=ms?.let{Instant.ofEpochMilli(it).atZone(java.time.ZoneOffset.UTC).toLocalDate().toString()}
+        DatePickerDialog(onDismissRequest={picking=false;if(from==null)span=ExportSpan.ALL},
+            confirmButton={TextButton(onClick={from=day(state.selectedStartDateMillis);to=day(state.selectedEndDateMillis)?:from;picking=false;if(from==null)span=ExportSpan.ALL},enabled=state.selectedStartDateMillis!=null){Text(tr("Готово","Done"))}},
+            dismissButton={TextButton(onClick={picking=false;if(from==null)span=ExportSpan.ALL}){Text(tr("Отмена","Cancel"))}}){
+            DateRangePicker(state,Modifier.weight(1f),title={Text(tr("Период экспорта","Export period"),Modifier.padding(start=24.dp,top=16.dp))})
+        }
+    }
 }
