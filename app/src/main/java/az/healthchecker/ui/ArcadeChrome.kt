@@ -125,7 +125,8 @@ data class ArcadeTab(val id:Int,val label:String,val icon:ImageVector)
                     .heightIn(min=56.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                     Box(Modifier.fillMaxWidth().height(2.dp).background(if(on)c.primary else Color.Transparent))
                     Spacer(Modifier.height(8.dp))
-                    if(az.healthchecker.ui.theme.LocalAfterDark.current)az.healthchecker.ui.theme.NeonIcon(t.icon,null,tint=if(on)c.primary else c.onSurfaceVariant.copy(alpha=0.65f),size=22.dp,glow=on)
+                    if(az.healthchecker.ui.theme.LocalAnime.current)az.healthchecker.ui.theme.AnimeIcon(az.healthchecker.ui.theme.animeTabGlyph(t.id),null,tint=if(on)c.primary else az.healthchecker.ui.theme.animeIdle,size=24.dp)
+                    else if(az.healthchecker.ui.theme.LocalAfterDark.current)az.healthchecker.ui.theme.NeonIcon(t.icon,null,tint=if(on)c.primary else c.onSurfaceVariant.copy(alpha=0.65f),size=22.dp,glow=on)
                     else Icon(t.icon,null,tint=if(on)c.primary else c.onSurfaceVariant,modifier=Modifier.size(22.dp))
                     if(on||!tight)FitLabel(t.label.uppercase(Lang.locale),style=labelStyle,color=if(on)c.primary else c.onSurfaceVariant,
                         modifier=Modifier.padding(top=4.dp,bottom=8.dp,start=2.dp,end=2.dp))

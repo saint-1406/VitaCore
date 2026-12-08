@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -46,7 +47,7 @@ import az.healthchecker.ui.kit.Button
 import az.healthchecker.ui.theme.rounded
 
 fun paletteName(id:String):String = when(id){
-    "custom"->tr("Свой цвет","Own colour");AFTER_DARK->"After Dark";"halloween"->tr("Хэллоуин","Halloween");"newyear"->tr("Новый год","New Year")
+    "custom"->tr("Свой цвет","Own colour");AFTER_DARK->"After Dark";ANIME->tr("Сакура (аниме)","Sakura (anime)");"halloween"->tr("Хэллоуин","Halloween");"newyear"->tr("Новый год","New Year")
     else->PALETTES.find{it.id==id}?.let{tr(it.ru,it.en)}?:id
 }
 
@@ -84,7 +85,8 @@ fun paletteName(id:String):String = when(id){
             Panel {
                 Text(tr("Тема","Theme"),style=MaterialTheme.typography.titleMedium)
                 AfterDarkCard(active==null&&a.palette==AFTER_DARK){choose(AFTER_DARK)}
-                if(a.palette==AFTER_DARK&&active==null)Text(tr("Чтобы вернуться к обычному оформлению, выберите любой цвет ниже.","To go back to the usual look, choose any colour below."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                AnimeCard(active==null&&a.palette==ANIME,dark){choose(ANIME)}
+                if((a.palette==AFTER_DARK||a.palette==ANIME)&&active==null)Text(tr("Чтобы вернуться к обычному оформлению, выберите любой цвет ниже.","To go back to the usual look, choose any colour below."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Panel {
                 Text(tr("Цвет интерфейса","Interface colour"),style=MaterialTheme.typography.titleMedium)
@@ -116,7 +118,7 @@ fun paletteName(id:String):String = when(id){
                     HolidayCard("newyear",Icons.Outlined.AcUnit,dark,shown=="newyear",Modifier.weight(1f)){choose("newyear")}
                 }
                 Row(verticalAlignment=Alignment.CenterVertically){
-                    Column(Modifier.weight(1f)){Text(tr("Украшения и анимация","Decorations and animation"),style=MaterialTheme.typography.titleSmall);Text(tr("Снег и гирлянда на Новый год, луна, летучие мыши и тыквы на Хэллоуин","Snow and lights for New Year; moon, bats and pumpkins for Halloween"),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)}
+                    Column(Modifier.weight(1f)){Text(tr("Украшения и анимация","Decorations and animation"),style=MaterialTheme.typography.titleSmall);Text(tr("Снег и гирлянда на Новый год, луна, летучие мыши и тыквы на Хэллоуин, лепестки сакуры в аниме-теме","Snow and lights for New Year; moon, bats and pumpkins for Halloween; sakura petals in the anime theme"),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)}
                     Switch(a.decorations,{on->vm.appearance{it.copy(decorations=on)}},modifier=Modifier.testTag("decorationsSwitch"))
                 }
             }
@@ -253,6 +255,28 @@ private fun pulseColorFor(bg:Color):Color = if(bg.luminance()<0.4f)Color(0xFFFF8
                 }
             }
             if(isSelected)Box(Modifier.size(28.dp).clip(CircleShape).background(lav),contentAlignment=Alignment.Center){Icon(Icons.Outlined.Check,null,tint=Color(s.onPrimary),modifier=Modifier.size(18.dp))}
+        }
+    }
+}
+
+/**
+ * The anime theme as a card in its own colours (light or dark, as the mode is now): the mascot, four sticker icons and
+ * a few petals. Selected, it gets a thick pink frame and a check.
+ */
+@Composable private fun AnimeCard(isSelected:Boolean,dark:Boolean,onClick:()->Unit) {
+    val s=if(dark)ANIME_DARK_SCHEME else ANIME_LIGHT_SCHEME;val pink=Color(s.primary);val A=az.healthchecker.ui.theme.AnimeIcons
+    Surface(onClick=onClick,shape=rounded(18.dp),color=Color(s.background),border=BorderStroke(if(isSelected)3.dp else 1.5.dp,if(isSelected)pink else az.healthchecker.ui.theme.AnimeInk.copy(alpha=if(dark)0.0f else 0.8f).compositeOver(Color(s.outlineVariant))),
+        modifier=Modifier.fillMaxWidth().semantics{role=Role.RadioButton;selected=isSelected;contentDescription=tr("Тема Сакура (аниме)","Sakura (anime) theme")}.testTag("theme-anime")) {
+        Row(Modifier.background(Brush.verticalGradient(listOf(Color(s.primaryContainer).copy(alpha=0.6f),Color(s.secondaryContainer).copy(alpha=0.45f)))).padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            az.healthchecker.ui.theme.Mascot(happy=isSelected,modifier=Modifier.size(56.dp))
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                Text(tr("Сакура","Sakura"),color=pink,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Black)
+                Text(tr("Аниме-стиль: пастельная сакура, иконки-стикеры с мордочками, манга-панели, падающие лепестки и талисман на обзоре.","Anime style: pastel sakura, sticker icons with faces, manga panels, falling petals and a mascot on the overview."),color=Color(s.onSurfaceVariant),style=MaterialTheme.typography.bodySmall)
+                Row(horizontalArrangement=Arrangement.spacedBy(4.dp),modifier=Modifier.padding(top=4.dp)){
+                    listOf(A.Nutrition to pink,A.Water to Color(s.secondary),A.Heart to pink,A.Sleep to Color(s.secondary),A.Workouts to Color(s.tertiary)).forEach{(g,tint)->az.healthchecker.ui.theme.AnimeIcon(g,null,tint=tint,size=26.dp)}
+                }
+            }
+            if(isSelected)Box(Modifier.size(28.dp).clip(CircleShape).background(pink),contentAlignment=Alignment.Center){Icon(Icons.Outlined.Check,null,tint=Color(s.onPrimary),modifier=Modifier.size(18.dp))}
         }
     }
 }

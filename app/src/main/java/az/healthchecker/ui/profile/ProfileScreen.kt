@@ -1,5 +1,8 @@
 package az.healthchecker.ui.profile
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -127,7 +130,10 @@ fun goalsLine(g:DailyGoals?):String = if(g==null||listOf(g.kcal,g.protein,g.fat,
 @Composable fun ProfileRow(icon:ImageVector,title:String,subtitle:String,tag:String,badge:String?=null,warning:Boolean=false,onClick:()->Unit) {
     Surface(onClick=onClick,shape=rounded(20.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().heightIn(min=64.dp).testTag(tag)) {
         Row(Modifier.padding(horizontal=16.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)) {
-            Icon(icon,null,tint=MaterialTheme.colorScheme.primary)
+            // Anime: the icon sits on a round pastel sticker with an ink outline.
+            if(az.healthchecker.ui.theme.anime)Box(Modifier.size(38.dp).clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
+                .border(1.5.dp,az.healthchecker.ui.theme.animeLine,androidx.compose.foundation.shape.CircleShape),contentAlignment=Alignment.Center){Icon(icon,null,tint=MaterialTheme.colorScheme.onPrimaryContainer,modifier=Modifier.size(22.dp))}
+            else Icon(icon,null,tint=MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f)){Text(title,style=MaterialTheme.typography.titleMedium);Text(subtitle,style=MaterialTheme.typography.bodySmall,color=if(warning)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)}
             badge?.let{Badge(containerColor=MaterialTheme.colorScheme.secondaryContainer,contentColor=MaterialTheme.colorScheme.onSecondaryContainer){Text(it)}}
             Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight,null,tint=MaterialTheme.colorScheme.onSurfaceVariant)

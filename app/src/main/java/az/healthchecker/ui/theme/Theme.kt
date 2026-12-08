@@ -47,7 +47,7 @@ fun colorSchemeFor(palette:String,customHue:Float,dark:Boolean):ColorScheme {
  * background picture the cards become slightly see-through, so the picture shows between and behind them.
  */
 @Composable fun HealthTheme(appearance:Appearance,today:LocalDate,content:@Composable ()->Unit) {
-    val neon=appearance.afterDark(today)
+    val neon=appearance.afterDark(today);val sakura=appearance.anime(today)
     val dark=neon||isDark(appearance.mode,isSystemInDarkTheme())
     val scheme=colorSchemeFor(appearance.effectivePalette(today),appearance.customHue,dark)
     // Status and navigation bar icons follow the app's own light or dark look, not the phone's.
@@ -57,8 +57,8 @@ fun colorSchemeFor(palette:String,customHue:Float,dark:Boolean):ColorScheme {
         (context as? Activity)?.window?.let{WindowCompat.getInsetsController(it,view).apply{isAppearanceLightStatusBars=!dark;isAppearanceLightNavigationBars=!dark}}
     }
     // The layout changes shapes and type only; the colours stay the user's in both layouts.
-    androidx.compose.runtime.CompositionLocalProvider(LocalArcade provides appearance.arcade,LocalAfterDark provides neon) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalArcade provides appearance.arcade,LocalAfterDark provides neon,LocalAnime provides sakura) {
         MaterialTheme(colorScheme=if(appearance.hasBackground)scheme.copy(surface=scheme.surface.copy(alpha=appearance.cardAlpha)) else scheme,
-            shapes=if(appearance.arcade)ArcadeShapes else MaterialTheme.shapes,typography=if(appearance.arcade)arcadeTypography() else MaterialTheme.typography,content=content)
+            shapes=if(appearance.arcade)ArcadeShapes else if(sakura)AnimeShapes else MaterialTheme.shapes,typography=if(appearance.arcade)arcadeTypography() else MaterialTheme.typography,content=content)
     }
 }

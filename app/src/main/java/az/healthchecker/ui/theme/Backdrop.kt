@@ -34,6 +34,8 @@ import kotlin.random.Random
             Box(Modifier.fillMaxSize().background(bg.copy(alpha=dim)))
         } else if(LocalAfterDark.current&&season==null) {
             AfterDarkGlow()
+        } else if(LocalAnime.current&&season==null) {
+            SakuraSky(decorations)
         } else if(season!=null) {
             // A soft glow of the holiday colour at the bottom of the plain background.
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent,1f to MaterialTheme.colorScheme.primary.copy(alpha=0.1f))))

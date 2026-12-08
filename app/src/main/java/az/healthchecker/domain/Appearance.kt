@@ -147,9 +147,37 @@ val AFTER_DARK_SCHEME=SchemeColors(
     surfaceLowest=0xFF0B0711.toInt(),surfaceLow=0xFF150F1E.toInt(),surfaceContainer=0xFF1D152A.toInt(),surfaceHigh=0xFF241A33.toInt(),surfaceHighest=0xFF2D223D.toInt(),
     outline=0xFF85759A.toInt(),outlineVariant=0xFF3B2E4E.toInt())
 
+/**
+ * "Сакура" (anime): a whole theme like After Dark — pastel sakura pink and sky blue, sticker icons with ink outlines and
+ * faces, manga-panel cards, falling petals and a mascot on the overview. Light by day, a night-sky indigo in dark mode.
+ */
+const val ANIME="anime"
+/** The theme on screen today is the anime one. */
+fun Appearance.anime(today:LocalDate):Boolean = effectivePalette(today)==ANIME
+
+/** Sakura by day: cherry pink actions, sky blue sleep, lilac extras on a blush-white page with ink-dark text. */
+val ANIME_LIGHT_SCHEME=SchemeColors(
+    primary=0xFFC2255C.toInt(),onPrimary=0xFFFFFFFF.toInt(),primaryContainer=0xFFFFD9E6.toInt(),onPrimaryContainer=0xFF5C0F2E.toInt(),
+    secondary=0xFF2F64A8.toInt(),onSecondary=0xFFFFFFFF.toInt(),secondaryContainer=0xFFD8E6FF.toInt(),onSecondaryContainer=0xFF0E2A52.toInt(),
+    tertiary=0xFF7448C2.toInt(),onTertiary=0xFFFFFFFF.toInt(),tertiaryContainer=0xFFEBDDFF.toInt(),onTertiaryContainer=0xFF2E1061.toInt(),
+    background=0xFFFFF4F7.toInt(),onBackground=0xFF2A2238.toInt(),surface=0xFFFFFFFF.toInt(),onSurface=0xFF2A2238.toInt(),
+    surfaceVariant=0xFFF8E6EE.toInt(),onSurfaceVariant=0xFF64546A.toInt(),
+    surfaceLowest=0xFFFFFFFF.toInt(),surfaceLow=0xFFFFF8FA.toInt(),surfaceContainer=0xFFFCEEF3.toInt(),surfaceHigh=0xFFF8E6EE.toInt(),surfaceHighest=0xFFF3DDE7.toInt(),
+    outline=0xFF8E7688.toInt(),outlineVariant=0xFFEBCFDC.toInt())
+/** Sakura at night: glowing pink and sky blue on a deep indigo sky. */
+val ANIME_DARK_SCHEME=SchemeColors(
+    primary=0xFFFF8FB8.toInt(),onPrimary=0xFF4A0A26.toInt(),primaryContainer=0xFF6B2147.toInt(),onPrimaryContainer=0xFFFFD9E6.toInt(),
+    secondary=0xFF9CC3FF.toInt(),onSecondary=0xFF0D2A55.toInt(),secondaryContainer=0xFF24406B.toInt(),onSecondaryContainer=0xFFD8E6FF.toInt(),
+    tertiary=0xFFCDB4FF.toInt(),onTertiary=0xFF35176B.toInt(),tertiaryContainer=0xFF4C3585.toInt(),onTertiaryContainer=0xFFEBDDFF.toInt(),
+    background=0xFF1A1426.toInt(),onBackground=0xFFF6EEF5.toInt(),surface=0xFF241C33.toInt(),onSurface=0xFFF6EEF5.toInt(),
+    surfaceVariant=0xFF33284A.toInt(),onSurfaceVariant=0xFFCBBBD3.toInt(),
+    surfaceLowest=0xFF120D1B.toInt(),surfaceLow=0xFF1F182C.toInt(),surfaceContainer=0xFF271F37.toInt(),surfaceHigh=0xFF2F2640.toInt(),surfaceHighest=0xFF382E4B.toInt(),
+    outline=0xFF9A8AAD.toInt(),outlineVariant=0xFF45395B.toInt())
+
 /** Colours of a palette id; null for "mint", which keeps the app's hand-tuned original scheme. */
 fun paletteScheme(id:String,customHue:Float,dark:Boolean):SchemeColors? = when(id) {
     "mint"->null
+    ANIME->if(dark)ANIME_DARK_SCHEME else ANIME_LIGHT_SCHEME
     // Only dark: After Dark ignores the light mode.
     AFTER_DARK->AFTER_DARK_SCHEME
     "custom"->generateScheme(customHue,0.55f,dark)

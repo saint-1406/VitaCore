@@ -15,6 +15,8 @@ VitaCore is a standalone Android app for a food diary and home workouts. Android
 
 Every APK in the releases contains the whole app. There is no need to install the base version or the updates in between.
 
+**1.33.0:** a new anime-style "Sakura" theme: pastel colours, sticker icons with faces, manga panels, falling petals and a mascot with lines on the overview. [Details](docs/releases/v1.33.0.md) (in Russian).
+
 **1.32.0:** export of all data for all time or a chosen period (ZIP: CSV tables for Excel, README and data.json); sleep and other Health Connect data are read kind by kind and in full, and a "Health Connect check" shows each kind's permission, records and errors. [Details](docs/releases/v1.32.0.md) (in Russian).
 
 **1.31.0:** workout videos: "Upper body", "Abs" and "Legs" follow the share of work on the area (from the exercises and the title), and picking an area lists the videos with most of it first; a new "Arms" filter and a filter by session calories (up to 100, 100–200, 200–300, 300+ kcal). [Details](docs/releases/v1.31.0.md) (in Russian).

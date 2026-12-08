@@ -118,16 +118,17 @@ import az.healthchecker.ui.theme.rounded
         // After Dark swaps every tab icon for its neon tube; the active tab glows, the others stay dim.
         val neonOn=az.healthchecker.ui.theme.LocalAfterDark.current
         val N=az.healthchecker.ui.theme.NeonIcons
+        val animeOn=az.healthchecker.ui.theme.LocalAnime.current
         val tabs=listOf(ArcadeTab(0,tr("Обзор","Overview"),if(neonOn)N.Home else Icons.Outlined.SpaceDashboard),ArcadeTab(1,tr("Дневник","Diary"),if(neonOn)N.Diary else Icons.AutoMirrored.Outlined.MenuBook),ArcadeTab(2,tr("Тренировки","Training"),if(neonOn)N.Workouts else Icons.Outlined.FitnessCenter),ArcadeTab(4,tr("Находки","Findings"),if(neonOn)N.Explore else Icons.Outlined.Explore),ArcadeTab(3,tr("Профиль","Profile"),if(neonOn)N.Profile else Icons.Outlined.PersonOutline))
         Scaffold(containerColor=Color.Transparent,contentColor=MaterialTheme.colorScheme.onBackground,
             bottomBar={if(ready && snapshot.onboarded && route=="main" && arcadeOn)ArcadeNavBar(tabs,tab,tight){tab=it}
-                else if(ready && snapshot.onboarded && route=="main")NavigationBar(containerColor=MaterialTheme.colorScheme.surface,modifier=if(neonOn)Modifier.drawBehind{drawLine(Color(0xFF3B2E4E),androidx.compose.ui.geometry.Offset(0f,0f),androidx.compose.ui.geometry.Offset(size.width,0f),1.dp.toPx())} else Modifier){
+                else if(ready && snapshot.onboarded && route=="main")NavigationBar(containerColor=MaterialTheme.colorScheme.surface,modifier=if(animeOn)Modifier.drawBehind{drawLine(az.healthchecker.ui.theme.AnimeInk.copy(alpha=0.5f),androidx.compose.ui.geometry.Offset(0f,0f),androidx.compose.ui.geometry.Offset(size.width,0f),1.5.dp.toPx())} else if(neonOn)Modifier.drawBehind{drawLine(Color(0xFF3B2E4E),androidx.compose.ui.geometry.Offset(0f,0f),androidx.compose.ui.geometry.Offset(size.width,0f),1.dp.toPx())} else Modifier){
                 val c=MaterialTheme.colorScheme
-                val colors=if(neonOn)NavigationBarItemDefaults.colors(selectedIconColor=c.primary,selectedTextColor=c.primary,indicatorColor=c.primary.copy(alpha=0.16f),unselectedIconColor=c.onSurfaceVariant.copy(alpha=0.65f),unselectedTextColor=c.onSurfaceVariant.copy(alpha=0.8f)) else NavigationBarItemDefaults.colors()
+                val colors=if(animeOn)NavigationBarItemDefaults.colors(selectedIconColor=c.primary,selectedTextColor=c.primary,indicatorColor=c.primaryContainer,unselectedTextColor=c.onSurfaceVariant) else if(neonOn)NavigationBarItemDefaults.colors(selectedIconColor=c.primary,selectedTextColor=c.primary,indicatorColor=c.primary.copy(alpha=0.16f),unselectedIconColor=c.onSurfaceVariant.copy(alpha=0.65f),unselectedTextColor=c.onSurfaceVariant.copy(alpha=0.8f)) else NavigationBarItemDefaults.colors()
                 val labelStyle=tabLabelStyle(tabs.map{it.label},MaterialTheme.typography.labelMedium)
                 tabs.forEach{t->val on=tab==t.id
                     NavigationBarItem(selected=on,onClick={tab=t.id},colors=colors,
-                        icon={if(neonOn)az.healthchecker.ui.theme.NeonIcon(t.icon,t.label,glow=on) else Icon(t.icon,t.label)},label={FitLabel(t.label,style=labelStyle)},alwaysShowLabel=!tight)}
+                        icon={if(animeOn)az.healthchecker.ui.theme.AnimeIcon(az.healthchecker.ui.theme.animeTabGlyph(t.id),t.label,tint=if(on)c.primary else az.healthchecker.ui.theme.animeIdle,size=26.dp) else if(neonOn)az.healthchecker.ui.theme.NeonIcon(t.icon,t.label,glow=on) else Icon(t.icon,t.label)},label={FitLabel(t.label,style=labelStyle)},alwaysShowLabel=!tight)}
             }},
             // One compact row: the screen title, then the day switcher as a pill (◀ day ▶) and the calendar.
             // Little room per line: the title gets its own line above the day switcher.
