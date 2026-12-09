@@ -47,7 +47,7 @@ import az.healthchecker.ui.kit.Button
 import az.healthchecker.ui.theme.rounded
 
 fun paletteName(id:String):String = when(id){
-    "custom"->tr("Свой цвет","Own colour");AFTER_DARK->"After Dark";ANIME->tr("Сакура (аниме)","Sakura (anime)");"halloween"->tr("Хэллоуин","Halloween");"newyear"->tr("Новый год","New Year")
+    "custom"->tr("Свой цвет","Own colour");AFTER_DARK->"After Dark";SAKURA->tr("Сакура","Sakura");"halloween"->tr("Хэллоуин","Halloween");"newyear"->tr("Новый год","New Year")
     else->PALETTES.find{it.id==id}?.let{tr(it.ru,it.en)}?:id
 }
 
@@ -72,7 +72,7 @@ fun paletteName(id:String):String = when(id){
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp).testTag("appearanceList"),verticalArrangement=Arrangement.spacedBy(14.dp)) {
             Preview()
-            LayoutPicker(a.layout){id->vm.appearance{it.copy(layout=id)}}
+            LayoutPicker(a.layout){id->vm.appearance{it.withLayout(id)}}
             Panel {
                 Text(tr("Режим","Mode"),style=MaterialTheme.typography.titleMedium)
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){
@@ -85,14 +85,13 @@ fun paletteName(id:String):String = when(id){
             Panel {
                 Text(tr("Тема","Theme"),style=MaterialTheme.typography.titleMedium)
                 AfterDarkCard(active==null&&a.palette==AFTER_DARK){choose(AFTER_DARK)}
-                AnimeCard(active==null&&a.palette==ANIME,dark){choose(ANIME)}
-                if((a.palette==AFTER_DARK||a.palette==ANIME)&&active==null)Text(tr("Чтобы вернуться к обычному оформлению, выберите любой цвет ниже.","To go back to the usual look, choose any colour below."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                if(a.palette==AFTER_DARK&&active==null)Text(tr("Чтобы вернуться к обычному оформлению, выберите любой цвет ниже.","To go back to the usual look, choose any colour below."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Panel {
                 Text(tr("Цвет интерфейса","Interface colour"),style=MaterialTheme.typography.titleMedium)
                 Text(tr("Кнопки, переключатели, графики и фон экранов подбираются под выбранный цвет с проверкой контраста текста.","Buttons, switches, charts and screen backgrounds follow the chosen colour, with text contrast checked."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-                    (PALETTES.map{it.id}+"custom").forEach{id->Swatch(id,a.customHue,dark,isSelected=active==null&&a.palette==id){choose(id)}}
+                    (PALETTES.map{it.id}+SAKURA+"custom").forEach{id->Swatch(id,a.customHue,dark,isSelected=active==null&&a.palette==id){choose(id)}}
                 }
                 if(a.palette=="custom"&&active==null){
                     var hue by remember(a.customHue){mutableFloatStateOf(a.customHue)}
@@ -149,7 +148,7 @@ fun paletteName(id:String):String = when(id){
     }
 }
 
-fun layoutName(id:String):String = if(id==LAYOUT_ARCADE)tr("Аркада","Arcade") else tr("Стандартная","Standard")
+fun layoutName(id:String):String = when(id){LAYOUT_ARCADE->tr("Аркада","Arcade");LAYOUT_ANIME->tr("Аниме","Anime");else->tr("Стандартная","Standard")}
 
 /**
  * "Interface layout": the two layouts side by side, each with a small sketch of how it lays out a screen, the active one
@@ -158,14 +157,14 @@ fun layoutName(id:String):String = if(id==LAYOUT_ARCADE)tr("Аркада","Arcad
 @Composable private fun LayoutPicker(current:String,choose:(String)->Unit) {
     Panel(Modifier.testTag("layoutPicker")) {
         Text(tr("Компоновка интерфейса","Interface layout"),style=MaterialTheme.typography.titleMedium)
-        Text(tr("Меняет устройство экранов, плотность блоков и нижние панели. Цвета, режим и фон остаются вашими.","Changes how screens are built, how dense blocks are and the bottom bars. Colours, mode and background stay yours."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(tr("Меняет устройство экранов, иконки, кнопки, карточки и нижние панели. Цвета, режим и фон остаются вашими; «Аниме» при первом выборе предлагает цвет «Сакура».","Changes how screens are built, icons, buttons, cards and the bottom bars. Colours, mode and background stay yours; Anime brings the Sakura colour the first time."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
             LAYOUTS.forEach{id->
                 val on=current==id
                 Column(Modifier.weight(1f).clip(rounded(16.dp)).border(BorderStroke(if(on)2.dp else 1.dp,if(on)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),rounded(16.dp))
                     .clickable{choose(id)}.semantics{role=Role.RadioButton;selected=on;contentDescription=tr("Компоновка: ","Layout: ")+layoutName(id)}.padding(10.dp).testTag("layout-$id"),
                     verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                    LayoutSketch(id==LAYOUT_ARCADE,Modifier.fillMaxWidth().height(128.dp))
+                    if(id==LAYOUT_ANIME)AnimeSketch(Modifier.fillMaxWidth().height(128.dp)) else LayoutSketch(id==LAYOUT_ARCADE,Modifier.fillMaxWidth().height(128.dp))
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
                         RadioButton(on,null,modifier=Modifier.size(20.dp))
                         Text(layoutName(id),style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.SemiBold,maxLines=1)
@@ -259,25 +258,17 @@ private fun pulseColorFor(bg:Color):Color = if(bg.luminance()<0.4f)Color(0xFFFF8
     }
 }
 
-/**
- * The anime theme as a card in its own colours (light or dark, as the mode is now): the mascot, four sticker icons and
- * a few petals. Selected, it gets a thick pink frame and a check.
- */
-@Composable private fun AnimeCard(isSelected:Boolean,dark:Boolean,onClick:()->Unit) {
-    val s=if(dark)ANIME_DARK_SCHEME else ANIME_LIGHT_SCHEME;val pink=Color(s.primary);val A=az.healthchecker.ui.theme.AnimeIcons
-    Surface(onClick=onClick,shape=rounded(18.dp),color=Color(s.background),border=BorderStroke(if(isSelected)3.dp else 1.5.dp,if(isSelected)pink else az.healthchecker.ui.theme.AnimeInk.copy(alpha=if(dark)0.0f else 0.8f).compositeOver(Color(s.outlineVariant))),
-        modifier=Modifier.fillMaxWidth().semantics{role=Role.RadioButton;selected=isSelected;contentDescription=tr("Тема Сакура (аниме)","Sakura (anime) theme")}.testTag("theme-anime")) {
-        Row(Modifier.background(Brush.verticalGradient(listOf(Color(s.primaryContainer).copy(alpha=0.6f),Color(s.secondaryContainer).copy(alpha=0.45f)))).padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-            az.healthchecker.ui.theme.Mascot(happy=isSelected,modifier=Modifier.size(56.dp))
-            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                Text(tr("Сакура","Sakura"),color=pink,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Black)
-                Text(tr("Аниме-стиль: пастельная сакура, иконки-стикеры с мордочками, манга-панели, падающие лепестки и талисман на обзоре.","Anime style: pastel sakura, sticker icons with faces, manga panels, falling petals and a mascot on the overview."),color=Color(s.onSurfaceVariant),style=MaterialTheme.typography.bodySmall)
-                Row(horizontalArrangement=Arrangement.spacedBy(4.dp),modifier=Modifier.padding(top=4.dp)){
-                    listOf(A.Nutrition to pink,A.Water to Color(s.secondary),A.Heart to pink,A.Sleep to Color(s.secondary),A.Workouts to Color(s.tertiary)).forEach{(g,tint)->az.healthchecker.ui.theme.AnimeIcon(g,null,tint=tint,size=26.dp)}
-                }
-            }
-            if(isSelected)Box(Modifier.size(28.dp).clip(CircleShape).background(pink),contentAlignment=Alignment.Center){Icon(Icons.Outlined.Check,null,tint=Color(s.onPrimary),modifier=Modifier.size(18.dp))}
+/** The anime layout in miniature: the mascot by a speech bubble, two ink-outlined panels and a row of sticker icons. */
+@Composable private fun AnimeSketch(modifier:Modifier) {
+    val c=MaterialTheme.colorScheme;val A=az.healthchecker.ui.theme.AnimeIcons
+    Column(modifier.background(Brush.verticalGradient(listOf(c.primaryContainer.copy(alpha=0.6f),c.background))).padding(6.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+            az.healthchecker.ui.theme.Mascot(happy=true,modifier=Modifier.size(30.dp))
+            Box(Modifier.weight(1f).height(16.dp).clip(RoundedCornerShape(8.dp)).background(c.surface).border(1.dp,az.healthchecker.ui.theme.animeLine,RoundedCornerShape(8.dp)))
         }
+        repeat(2){Box(Modifier.fillMaxWidth().height(22.dp).clip(RoundedCornerShape(10.dp)).background(c.surface).border(1.dp,az.healthchecker.ui.theme.animeLine,RoundedCornerShape(10.dp)),contentAlignment=Alignment.CenterStart){
+            az.healthchecker.ui.theme.AnimeIcon(if(it==0)A.Nutrition else A.Heart,null,size=18.dp,modifier=Modifier.padding(start=4.dp))}}
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly){listOf(A.Home,A.Diary,A.Workouts,A.Profile).forEach{az.healthchecker.ui.theme.AnimeIcon(it,null,size=16.dp)}}
     }
 }
 

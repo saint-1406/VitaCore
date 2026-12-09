@@ -10,7 +10,8 @@ import kotlin.math.*
 @Serializable enum class PlaceKind { SHOP,INTEREST,OTHER }
 @Serializable enum class WalkStatus { ACTIVE,PAUSED,FINISHED,INTERRUPTED }
 @Serializable data class FindOffer(val placeId:String,val price:String="",val note:String="")
-@Serializable data class Finding(val id:String,val name:String,val barcode:String?=null,val category:FindingCategory=FindingCategory.OTHER,val brand:String="",val notes:String="",val favorite:Boolean=false,val photoFile:String?=null,val offers:List<FindOffer> = emptyList(),val createdAt:Long=0,val updatedAt:Long=0)
+@Serializable data class Finding(val id:String,val name:String,val barcode:String?=null,val category:FindingCategory=FindingCategory.OTHER,val brand:String="",val notes:String="",val favorite:Boolean=false,val photoFile:String?=null,val offers:List<FindOffer> = emptyList(),val createdAt:Long=0,val updatedAt:Long=0,
+    /** Taken with "Quick photo": only the picture so far, the description comes later. */ val pending:Boolean=false)
 @Serializable data class SavedPlace(val id:String,val name:String,val point:GeoPoint,val kind:PlaceKind=PlaceKind.SHOP,val note:String="",val createdAt:Long=0)
 @Serializable data class Walk(val id:String,val name:String,val startedAt:Long,val endedAt:Long?=null,val durationMs:Long=0,val distanceMeters:Double=0.0,val pointCount:Int=0,val status:WalkStatus=WalkStatus.ACTIVE,val lastPoint:TrackPoint?=null)
 @Serializable data class ExploreSnapshot(val findings:List<Finding> = emptyList(),val places:List<SavedPlace> = emptyList(),val walks:List<Walk> = emptyList())

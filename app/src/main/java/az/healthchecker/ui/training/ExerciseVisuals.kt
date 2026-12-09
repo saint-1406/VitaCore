@@ -31,6 +31,8 @@ import az.healthchecker.ui.kit.FilledTonalButton
 import az.healthchecker.ui.kit.OutlinedButton
 import az.healthchecker.ui.kit.Button
 import az.healthchecker.ui.theme.rounded
+import az.healthchecker.ui.theme.LocalAnime
+import androidx.compose.ui.graphics.Color
 
 @Composable private fun rememberExerciseImage(vm:AppViewModel,id:String,maxSize:Dp):ImageBitmap? {
     val versions by vm.imageVersions.collectAsStateWithLifecycle()
@@ -40,17 +42,22 @@ import az.healthchecker.ui.theme.rounded
 
 /** Small square picture for lists: the user's own picture, otherwise a still of the app's motion scheme. */
 @Composable fun ExerciseThumb(vm:AppViewModel,id:String,size:Dp=52.dp) {
-    val image=rememberExerciseImage(vm,id,size)
+    val own=rememberExerciseImage(vm,id,size)
+    val art=if(own==null&&LocalAnime.current)rememberAnimeArt(id,size) else null
+    val image=own?:art
     if(image!=null)Image(image,null,Modifier.size(size).clip(rounded(12.dp)),contentScale=ContentScale.Crop)
     else vm.figure(id)?.let{m->ExerciseFigure(m,vm.exercise(id)?.equipment==Equipment.DUMBBELLS,null,Modifier.size(size).clip(rounded(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(3.dp),animate=false)}
 }
 
 /** Large picture of an exercise: the user's own picture (tap for full screen) or else the animated motion scheme. */
 @Composable fun ExerciseIllustration(vm:AppViewModel,exercise:Exercise,modifier:Modifier=Modifier,height:Dp=200.dp) {
-    val image=rememberExerciseImage(vm,exercise.id,360.dp)
+    val own=rememberExerciseImage(vm,exercise.id,360.dp)
+    // In the Anime layout a bundled anime picture of the exercise replaces the motion scheme.
+    val art=if(own==null&&LocalAnime.current)rememberAnimeArt(exercise.id,360.dp) else null
+    val image=own?:art
     var full by remember{mutableStateOf(false)}
     if(image!=null){
-        Image(image,tr("Картинка к упражнению ","Picture for ")+exercise.displayName,modifier.fillMaxWidth().height(height).clip(rounded(18.dp)).clickable{full=true},contentScale=ContentScale.Crop)
+        Image(image,tr("Картинка к упражнению ","Picture for ")+exercise.displayName,modifier.fillMaxWidth().height(height).clip(rounded(18.dp)).then(if(art!=null)Modifier.background(Color.White).testTag("animeExerciseArt") else Modifier).clickable{full=true},contentScale=if(art!=null)ContentScale.Fit else ContentScale.Crop)
         if(full)Dialog(onDismissRequest={full=false}){Image(image,null,Modifier.fillMaxWidth().clip(rounded(18.dp)).clickable{full=false},contentScale=ContentScale.Fit)}
     } else vm.figure(exercise.id)?.let{m->
         ExerciseFigure(m,exercise.equipment==Equipment.DUMBBELLS,tr("Схема движения: ","Movement: ")+exercise.displayName,

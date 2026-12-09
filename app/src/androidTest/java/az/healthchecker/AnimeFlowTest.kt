@@ -9,7 +9,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-/** The anime theme: chosen in Appearance, its own overview with the mascot, kept after a restart, gone with a colour. */
+/** The anime layout: chosen in Appearance, its own overview with the mascot, kept after a restart, gone with a colour. */
 class AnimeFlowTest {
     @get:Rule val app=createEmptyComposeRule()
     private var scenario:ActivityScenario<MainActivity>?=null
@@ -24,19 +24,20 @@ class AnimeFlowTest {
         app.onNodeWithText("Профиль").performClick()
         app.onNodeWithTag("open-profile-look").performScrollTo().performClick()
         app.onNodeWithTag("openAppearance").performScrollTo().performClick()
-        waitTag("theme-anime")
+        waitTag("layout-anime")
     }
     private fun backToOverview(){app.onNodeWithContentDescription("Назад").performClick();app.onNodeWithContentDescription("Назад").performClick();app.onNodeWithText("Обзор").performClick()}
 
-    @Test fun animeIsChosenShowsTheMascotSurvivesARestartAndAColourTakesItAway() {
+    @Test fun animeLayoutShowsTheMascotSurvivesARestartAndStandardTakesItAway() {
         launch();waitText("Начать без расчёта");app.onNodeWithText("Начать без расчёта").performClick();waitText("Обзор")
         app.onAllNodesWithTag("animeTitle").assertCountEquals(0)
         openAppearance()
-        app.onNodeWithTag("theme-anime").performScrollTo().assertIsNotSelected().performClick()
-        app.waitUntil(10000){runCatching{app.onNodeWithTag("theme-anime").assertIsSelected()}.isSuccess}
-        app.onNodeWithTag("theme-afterdark").assertIsNotSelected()
+        app.onNodeWithTag("layout-anime").performScrollTo().assertIsNotSelected().performClick()
+        app.waitUntil(10000){runCatching{app.onNodeWithTag("layout-anime").assertIsSelected()}.isSuccess}
+        // The default mint gives way to the Sakura colour.
         app.onNodeWithTag("appearanceNow").assertTextContains("Сакура",substring=true)
-        backToOverview()
+        app.onNodeWithContentDescription("Назад").performClick();app.onNodeWithContentDescription("Назад").performClick()
+        app.onNodeWithTag("animeTab-0").performClick()
         // The manga title, the mascot greeting the empty day, the candy bar and the four sticker tiles.
         waitTag("animeTitle")
         app.onNodeWithTag("mascotMessage").assertTextContains("Охаё",substring=true)
@@ -51,9 +52,10 @@ class AnimeFlowTest {
         // A new start keeps the theme.
         launch();waitTag("animeTitle")
         openAppearance()
-        app.onNodeWithTag("palette-ocean").performScrollTo().performClick()
-        app.waitUntil(10000){runCatching{app.onNodeWithTag("theme-anime").assertIsNotSelected()}.isSuccess}
+        app.onNodeWithTag("layout-standard").performScrollTo().performClick()
+        app.waitUntil(10000){runCatching{app.onNodeWithTag("layout-anime").assertIsNotSelected()}.isSuccess}
         backToOverview()
+        app.onAllNodesWithTag("animeNavBar").assertCountEquals(0)
         waitTag("watchCard")
         app.onAllNodesWithTag("animeTitle").assertCountEquals(0)
         app.onAllNodesWithTag("mascotBubble").assertCountEquals(0)

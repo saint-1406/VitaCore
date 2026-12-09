@@ -23,13 +23,17 @@ import az.healthchecker.ui.theme.LocalArcade
  */
 
 private val arcadeShape:Shape get() = RectangleShape
+/** Anime: every button is a fat pill with an ink outline, like a sticker. */
+private val animePill:Shape get() = androidx.compose.foundation.shape.RoundedCornerShape(50)
+@Composable private fun animeEdge(enabled:Boolean):BorderStroke = BorderStroke(1.5.dp,if(enabled)az.healthchecker.ui.theme.animeLine else MaterialTheme.colorScheme.outlineVariant)
 
 @Composable fun Button(onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=true,shape:Shape?=null,colors:ButtonColors=ButtonDefaults.buttonColors(),
     elevation:ButtonElevation?=null,border:BorderStroke?=null,contentPadding:PaddingValues=ButtonDefaults.ContentPadding,
     interactionSource:MutableInteractionSource?=null,content:@Composable RowScope.()->Unit) {
     val a=LocalArcade.current
-    androidx.compose.material3.Button(onClick,modifier,enabled,shape?:if(a)arcadeShape else ButtonDefaults.shape,colors,
-        elevation?:if(a)ButtonDefaults.buttonElevation(0.dp,0.dp,0.dp,0.dp,0.dp) else ButtonDefaults.buttonElevation(),border,contentPadding,interactionSource,content)
+    val k=az.healthchecker.ui.theme.LocalAnime.current
+    androidx.compose.material3.Button(onClick,modifier,enabled,shape?:if(a)arcadeShape else if(k)animePill else ButtonDefaults.shape,colors,
+        elevation?:if(a||k)ButtonDefaults.buttonElevation(0.dp,0.dp,0.dp,0.dp,0.dp) else ButtonDefaults.buttonElevation(),border?:if(k)animeEdge(enabled) else null,contentPadding,interactionSource,content)
 }
 
 @Composable fun OutlinedButton(onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=true,shape:Shape?=null,colors:ButtonColors=ButtonDefaults.outlinedButtonColors(),
@@ -37,7 +41,7 @@ private val arcadeShape:Shape get() = RectangleShape
     interactionSource:MutableInteractionSource?=null,content:@Composable RowScope.()->Unit) {
     val a=LocalArcade.current
     androidx.compose.material3.OutlinedButton(onClick,modifier,enabled,shape?:if(a)arcadeShape else ButtonDefaults.outlinedShape,colors,elevation,
-        border?:if(a)BorderStroke(1.dp,if(enabled)MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.outlineVariant) else ButtonDefaults.outlinedButtonBorder(enabled),contentPadding,interactionSource,content)
+        border?:if(a)BorderStroke(1.dp,if(enabled)MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.outlineVariant) else if(az.healthchecker.ui.theme.LocalAnime.current)animeEdge(enabled) else ButtonDefaults.outlinedButtonBorder(enabled),contentPadding,interactionSource,content)
 }
 
 /** Tonal in the standard layout; in Arcade an outlined square, so the filled main action stays the only solid one. */
@@ -47,8 +51,11 @@ private val arcadeShape:Shape get() = RectangleShape
     val a=LocalArcade.current
     if(a)androidx.compose.material3.OutlinedButton(onClick,modifier,enabled,shape?:arcadeShape,colors?:ButtonDefaults.outlinedButtonColors(contentColor=MaterialTheme.colorScheme.onSurface),elevation,
         border?:BorderStroke(1.dp,if(enabled)MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.outlineVariant),contentPadding,interactionSource,content)
-    else androidx.compose.material3.FilledTonalButton(onClick,modifier,enabled,shape?:ButtonDefaults.filledTonalShape,colors?:ButtonDefaults.filledTonalButtonColors(),
-        elevation?:ButtonDefaults.filledTonalButtonElevation(),border,contentPadding,interactionSource,content)
+    else {
+        val k=az.healthchecker.ui.theme.LocalAnime.current
+        androidx.compose.material3.FilledTonalButton(onClick,modifier,enabled,shape?:if(k)animePill else ButtonDefaults.filledTonalShape,colors?:ButtonDefaults.filledTonalButtonColors(),
+            elevation?:ButtonDefaults.filledTonalButtonElevation(),border?:if(k)animeEdge(enabled) else null,contentPadding,interactionSource,content)
+    }
 }
 
 @Composable fun TextButton(onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=true,shape:Shape?=null,colors:ButtonColors=ButtonDefaults.textButtonColors(),

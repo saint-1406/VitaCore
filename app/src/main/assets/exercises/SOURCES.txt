@@ -6,3 +6,6 @@ Herrmann SD, Willis EA, Ainsworth BE, et al. 2024 Adult Compendium of Physical A
 Второй набор (разминка, аэробика, выносливость, HIIT, баланс, йога, растяжка и упражнения из видеотренировки пользователя) — tools/exercises/additions.py; дополнительно коды 02002, 12020, 17138.
 Воспроизведение: python tools/exercises/build_exercises.py
 Разметка видеотренировок: tools/exercises/videos.py (две тренировки, размеченные по кадрам видео) и tools/exercises/channel.py — главы из описаний видео канала «재호 - Fitness» (jaeho_channel.json, прочитано 28.10.2026 со страниц YouTube; сами видео не скачивались).
+
+Anime pictures (assets/exercises/anime, map in anime.json): generated for the owner's earlier QuestFit prototype and
+reused with the owner's permission; resized to 640 px WebP by tools/exercises/anime_art.py. Shown only in the Anime layout.

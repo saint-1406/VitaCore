@@ -35,11 +35,19 @@ data class Appearance(val mode:String="system",val palette:String="mint",val cus
     val hasBackground:Boolean get() = background>0
     /** The "Arcade" layout: straight edges, monospace figures and its own overview and bars; colours stay the user's. */
     val arcade:Boolean get() = layout==LAYOUT_ARCADE
+    /** The "Anime" layout: sticker icons with faces, manga-panel cards and buttons, a sakura sky and a mascot. */
+    val anime:Boolean get() = layout==LAYOUT_ANIME
 }
 /** Interface layouts: how screens are built, independent of the colours, the mode and the background. */
 const val LAYOUT_STANDARD="standard"
 const val LAYOUT_ARCADE="arcade"
-val LAYOUTS=listOf(LAYOUT_STANDARD,LAYOUT_ARCADE)
+const val LAYOUT_ANIME="anime"
+val LAYOUTS=listOf(LAYOUT_STANDARD,LAYOUT_ARCADE,LAYOUT_ANIME)
+/**
+ * Picking a layout. The anime layout is drawn around sakura pink, so the first time it is picked over the default mint
+ * the colour becomes Sakura too; any colour can be chosen afterwards and stays.
+ */
+fun Appearance.withLayout(id:String):Appearance = if(id==LAYOUT_ANIME&&palette=="mint")copy(layout=id,palette=SAKURA) else copy(layout=id)
 
 /** The holiday whose theme is on today, if any. */
 fun Appearance.activeSeason(today:LocalDate):Season? = seasonOn(today)?.takeIf{seasonal&&seasonSkipped!=seasonKey(it,today)}
@@ -147,13 +155,8 @@ val AFTER_DARK_SCHEME=SchemeColors(
     surfaceLowest=0xFF0B0711.toInt(),surfaceLow=0xFF150F1E.toInt(),surfaceContainer=0xFF1D152A.toInt(),surfaceHigh=0xFF241A33.toInt(),surfaceHighest=0xFF2D223D.toInt(),
     outline=0xFF85759A.toInt(),outlineVariant=0xFF3B2E4E.toInt())
 
-/**
- * "Сакура" (anime): a whole theme like After Dark — pastel sakura pink and sky blue, sticker icons with ink outlines and
- * faces, manga-panel cards, falling petals and a mascot on the overview. Light by day, a night-sky indigo in dark mode.
- */
-const val ANIME="anime"
-/** The theme on screen today is the anime one. */
-fun Appearance.anime(today:LocalDate):Boolean = effectivePalette(today)==ANIME
+/** "Сакура": a hand-tuned colour for the anime layout (any layout may use it) — sakura pink, sky blue and lilac. */
+const val SAKURA="sakura"
 
 /** Sakura by day: cherry pink actions, sky blue sleep, lilac extras on a blush-white page with ink-dark text. */
 val ANIME_LIGHT_SCHEME=SchemeColors(
@@ -177,7 +180,7 @@ val ANIME_DARK_SCHEME=SchemeColors(
 /** Colours of a palette id; null for "mint", which keeps the app's hand-tuned original scheme. */
 fun paletteScheme(id:String,customHue:Float,dark:Boolean):SchemeColors? = when(id) {
     "mint"->null
-    ANIME->if(dark)ANIME_DARK_SCHEME else ANIME_LIGHT_SCHEME
+    SAKURA->if(dark)ANIME_DARK_SCHEME else ANIME_LIGHT_SCHEME
     // Only dark: After Dark ignores the light mode.
     AFTER_DARK->AFTER_DARK_SCHEME
     "custom"->generateScheme(customHue,0.55f,dark)

@@ -44,6 +44,13 @@ class ExploreViewModel(app:Application):AndroidViewModel(app) {
         val saved=repository.saveFinding(f,photo?.let{Base64.getDecoder().decode(it)},remove)
         snapshot.value=repository.exportSnapshot();withContext(Dispatchers.Main){done(saved)}
     }
+    /** "Quick photo": a finding with only the picture and a dated placeholder name, to be described later. */
+    fun quickPhoto(photo:String,done:(Finding)->Unit={})=action {
+        val now=System.currentTimeMillis()
+        val stamp=java.time.format.DateTimeFormatter.ofPattern("dd.MM HH:mm").format(java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneId.systemDefault()))
+        val saved=repository.saveFinding(Finding(UUID.randomUUID().toString(),tr("Фото ","Photo ")+stamp,pending=true,createdAt=now,updatedAt=now),Base64.getDecoder().decode(photo))
+        snapshot.value=repository.exportSnapshot();withContext(Dispatchers.Main){done(saved)}
+    }
     fun favorite(f:Finding)=action{repository.saveFinding(f.copy(favorite=!f.favorite,updatedAt=System.currentTimeMillis()));snapshot.value=repository.exportSnapshot()}
     fun deleteFinding(f:Finding,done:()->Unit)=action{repository.deleteFinding(f.id);snapshot.value=repository.exportSnapshot();withContext(Dispatchers.Main){done()}}
     fun savePlace(p:SavedPlace,done:(SavedPlace)->Unit)=action{repository.savePlace(p);snapshot.value=repository.exportSnapshot();withContext(Dispatchers.Main){done(p)}}

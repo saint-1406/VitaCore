@@ -20,7 +20,9 @@ import kotlinx.serialization.EncodeDefault
     @EncodeDefault(EncodeDefault.Mode.NEVER) val setup:ProgramSetup? = null,
     /** Starred exercises (catalog ids) and workout videos (video ids), shown on Training → Favorites (schema 12). */
     @EncodeDefault(EncodeDefault.Mode.NEVER) val favoriteExercises:Set<String> = emptySet(),
-    @EncodeDefault(EncodeDefault.Mode.NEVER) val favoriteVideos:Set<String> = emptySet())
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val favoriteVideos:Set<String> = emptySet(),
+    /** Purchases from shop receipts, for the Shopping tab (schema 13). */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val purchases:List<Purchase> = emptyList())
 data class DayState(val date: String, val entries: List<DiaryEntry>, val summary: DaySummary, val goals: DailyGoals?, val completed: Boolean)
 fun UserSnapshot.day(date: String): DayState {
     java.time.LocalDate.parse(date)

@@ -35,7 +35,7 @@ class AppearanceTest {
         assertEquals(0xFFFFFFFF.toInt(),hsl(77f,0f,1f));assertEquals(21.0,contrast(0xFF000000.toInt(),0xFFFFFFFF.toInt()),0.01)
     }
     @Test fun everyPaletteAndHueKeepsTextReadableInLightAndDark() {
-        val ids=PALETTES.map{it.id}.filter{it!="mint"}+listOf("halloween","newyear",AFTER_DARK,ANIME)
+        val ids=PALETTES.map{it.id}.filter{it!="mint"}+listOf("halloween","newyear",AFTER_DARK,SAKURA)
         val schemes=ids.flatMap{id->listOf(false,true).map{"$id/$it" to paletteScheme(id,0f,it)!!}}+
             (0 until 360 step 15).flatMap{h->listOf(false,true).map{"custom $h/$it" to paletteScheme("custom",h.toFloat(),it)!!}}
         for((name,s) in schemes){
@@ -66,18 +66,17 @@ class AppearanceTest {
         assertFalse(Appearance(palette=AFTER_DARK).afterDark(java.time.LocalDate.parse("2026-10-30")))
     }
 
-    @Test fun animeFollowsTheModeKeepsContrastAndIsChosenLikeAColour() {
-        assertEquals(ANIME_LIGHT_SCHEME,paletteScheme(ANIME,0f,false));assertEquals(ANIME_DARK_SCHEME,paletteScheme(ANIME,0f,true))
+    @Test fun animeIsALayoutWithItsSakuraColourThatKeepsContrast() {
+        assertEquals(ANIME_LIGHT_SCHEME,paletteScheme(SAKURA,0f,false));assertEquals(ANIME_DARK_SCHEME,paletteScheme(SAKURA,0f,true))
         for(s in listOf(ANIME_LIGHT_SCHEME,ANIME_DARK_SCHEME)){
-            // Pink actions, sky-blue sleep and lilac extras read on the cards and on the page; text is crisp.
             assertTrue(contrast(s.surface,s.primary)>=4.5&&contrast(s.surface,s.secondary)>=4.5&&contrast(s.surface,s.tertiary)>=4.5)
             assertTrue(contrast(s.background,s.primary)>=4.5)
             assertTrue(contrast(s.surface,s.onSurface)>=12&&contrast(s.surface,s.onSurfaceVariant)>=4.5)
         }
-        val today=java.time.LocalDate.parse("2026-06-01")
-        assertFalse(Appearance().anime(today))
-        val a=Appearance(palette="ocean").choose(ANIME,today);assertTrue(a.anime(today));assertFalse(a.afterDark(today))
-        assertFalse(a.choose(AFTER_DARK,today).anime(today))
-        assertFalse(Appearance(palette=ANIME).anime(java.time.LocalDate.parse("2026-12-30")))
+        assertTrue(LAYOUT_ANIME in LAYOUTS);assertFalse(Appearance().anime)
+        // The first pick over the default mint brings Sakura; a colour the user chose stays.
+        val a=Appearance().withLayout(LAYOUT_ANIME);assertTrue(a.anime);assertFalse(a.arcade);assertEquals(SAKURA,a.palette)
+        assertEquals("ocean",Appearance(palette="ocean").withLayout(LAYOUT_ANIME).palette)
+        assertEquals(SAKURA,a.withLayout(LAYOUT_STANDARD).palette);assertFalse(a.withLayout(LAYOUT_ARCADE).anime)
     }
 }

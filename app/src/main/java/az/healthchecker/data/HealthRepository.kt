@@ -61,7 +61,8 @@ class HealthRepository(context: Context, name: String = "healthchecker.db") {
         videos=records("video").map{json.decodeFromString<WorkoutVideo>(it.payload)}.sortedBy{it.addedAt},
         favoriteFoods=records("favorite").map{it.payload}.toSet(),savedMeals=records("meal").map{json.decodeFromString<SavedMeal>(it.payload)},
         setup=records("setup").firstOrNull()?.let{json.decodeFromString<ProgramSetup>(it.payload)},
-        favoriteExercises=records(FAVORITE_EXERCISE).map{it.payload}.toSet(),favoriteVideos=records(FAVORITE_VIDEO).map{it.payload}.toSet())
+        favoriteExercises=records(FAVORITE_EXERCISE).map{it.payload}.toSet(),favoriteVideos=records(FAVORITE_VIDEO).map{it.payload}.toSet(),
+        purchases=records("purchase").map{json.decodeFromString<Purchase>(it.payload)})
     }
     private suspend fun changed() { val r=dao.revision()?:Revision();dao.putRevision(r.copy(current=r.current+1)) }
     suspend fun exportSnapshot():UserSnapshot = db.withTransaction{recoverImages();decode(dao.all())}
@@ -90,6 +91,13 @@ class HealthRepository(context: Context, name: String = "healthchecker.db") {
     suspend fun saveExerciseImage(id:String,jpeg:ByteArray) { db.withTransaction{recoverImages();images.write(id,jpeg);changed()} }
     suspend fun deleteExerciseImage(id:String) { db.withTransaction{recoverImages();images.delete(id);changed()} }
     /** A newer weigh-in also becomes the profile's current weight; the initial weight never changes. */
+    /** Saves a purchase; a receipt already saved (same fiscal ID under another id) is refused. */
+    suspend fun savePurchase(p:Purchase) { validatePurchase(p);db.withTransaction{
+        val fiscal=p.fiscalId
+        if(fiscal!=null)require(dao.all().none{it.kind=="purchase"&&it.key!="purchase:${p.id}"&&json.decodeFromString<Purchase>(it.payload).fiscalId==fiscal}){tr("Этот чек уже сохранён","This receipt is already saved")}
+        dao.put(StoredRecord("purchase:${p.id}","purchase",json.encodeToString(p)));changed()
+    } }
+    suspend fun deletePurchase(id:String) { db.withTransaction{dao.delete("purchase:$id");changed()} }
     suspend fun saveWeight(entry:WeightEntry) { validateSnapshot(UserSnapshot(weights=listOf(entry)));db.withTransaction{
         dao.put(StoredRecord("weight:${entry.date}","weight",json.encodeToString(entry)))
         val newest=dao.all().filter{it.kind=="weight"}.maxOf{it.key.removePrefix("weight:")}==entry.date
@@ -210,6 +218,7 @@ class HealthRepository(context: Context, name: String = "healthchecker.db") {
             snapshot.setup?.let{dao.put(StoredRecord("setup","setup",json.encodeToString(it)))}
             snapshot.favoriteExercises.forEach{dao.put(StoredRecord("$FAVORITE_EXERCISE:$it",FAVORITE_EXERCISE,it))}
             snapshot.favoriteVideos.forEach{dao.put(StoredRecord("$FAVORITE_VIDEO:$it",FAVORITE_VIDEO,it))}
+            snapshot.purchases.forEach{dao.put(StoredRecord("purchase:${it.id}","purchase",json.encodeToString(it)))}
             explore.replace(snapshot.explore?:ExploreSnapshot())
             explore.replacement.activate()
             dao.put(StoredRecord("explore-generation","internal",exploreGeneration))

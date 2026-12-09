@@ -37,8 +37,30 @@ def regional(ru, en):
     return (f'Этикетка: {ru} Рецептура в разных странах отличается — точнее отсканировать штрихкод своей банки.',
             f'Label: {en} The recipe differs between countries; scanning your can\'s barcode is more precise.')
 
+def cci_az(ru, en):
+    return (f'Coca-Cola Азербайджан, coca-cola.com/az (на 100 мл, прочитано 09.12.2026): {ru}',
+            f'Coca-Cola Azerbaijan, coca-cola.com/az (per 100 ml, read 2026-12-09): {en}')
+SODA = portions(CAN, BOTTLE, ('Бутылка 1 л', 'Bottle 1 l', 1000))
+
 # (id, Russian, English, search words, per 100 ml, portions, (source ru, en))
 LABELLED = [
+    # Coca-Cola Azerbaijan: Coca-Cola, Fanta and Sprite with the figures printed on coca-cola.com/az
+    ('drink-coca-cola', 'Газировка Coca-Cola', 'Coca-Cola', 'кока-кола кока кола coca cola coca-cola кокакола coke кола cola qazlı içki', per(42.0, 10.6, 0.0),
+     SODA, cci_az('Coca-Cola.', 'Coca-Cola.')),
+    ('drink-coca-cola-zero', 'Газировка Coca-Cola Zero без сахара', 'Coca-Cola Zero Sugar', 'кока-кола кока кола зеро без сахара coca cola zero şəkərsiz coke zero кола cola', per(0.2, 0.0, 0.0),
+     SODA, cci_az('Coca-Cola Şəkərsiz (без сахара), энергия на странице 0,2.', 'Coca-Cola Şəkərsiz (zero sugar); the page prints energy as 0.2.')),
+    ('drink-fanta-orange', 'Газировка Fanta апельсин', 'Fanta Orange', 'фанта fanta апельсин апельсиновая portağal orange', per(32.3, 7.8, 0.0),
+     SODA, cci_az('Fanta Portağal.', 'Fanta Portağal (orange).')),
+    ('drink-fanta-exotic', 'Газировка Fanta Экзотик', 'Fanta Exotic', 'фанта fanta экзотик exotic ekzotik тропик', per(26.0, 6.4, 0.0),
+     SODA, cci_az('Fanta Ekzotik.', 'Fanta Ekzotik (exotic).')),
+    ('drink-fanta-duchess', 'Газировка Fanta Дюшес', 'Fanta Duchess (pear)', 'фанта fanta дюшес düşes duchess груша armud', per(49.0, 12.3, 0.0),
+     SODA, cci_az('Fanta Düşes.', 'Fanta Düşes (duchess pear).')),
+    ('drink-fanta-pomegranate', 'Газировка Fanta гранат', 'Fanta Pomegranate', 'фанта fanta гранат nar pomegranate', per(41.1, 10.1, 0.0),
+     SODA, cci_az('Fanta Nar.', 'Fanta Nar (pomegranate).')),
+    ('drink-fanta-apple', 'Газировка Fanta яблоко', 'Fanta Apple', 'фанта fanta яблоко alma apple', per(52.0, 12.9, 0.0),
+     SODA, cci_az('Fanta Alma.', 'Fanta Alma (apple).')),
+    ('drink-sprite', 'Газировка Sprite лимон и лайм', 'Sprite Lemon-Lime', 'спрайт sprite лимон лайм limon laym лимонад', per(40.0, 10.0, 0.0),
+     SODA, cci_az('Sprite Limon və Laym.', 'Sprite Limon və Laym (lemon and lime).')),
     # Soft and energy drinks
     ('drink-pepsi', 'Газировка Pepsi', 'Pepsi', 'пепси pepsi кола cola qazlı içki', per(43.0, 10.9, 0.0),
      portions(CAN, ('Бутылка 1 л', 'Bottle 1 l', 1000)), regional('Pepsi, классическая (≈43 ккал на 100 мл). В Турции продаётся версия со сниженным сахаром — 28 ккал.', 'Pepsi, classic (about 43 kcal per 100 ml). Türkiye sells a reduced-sugar version with 28 kcal.')),

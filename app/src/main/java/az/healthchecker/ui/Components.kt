@@ -44,6 +44,10 @@ fun workoutLabel(w:WorkoutEntry):String = listOfNotNull(
 /** A section heading; in Arcade a monospace caps label, as section headers are there. */
 @Composable fun SectionTitle(title:String,subtitle:String?=null) {
     if(az.healthchecker.ui.theme.arcade)ArcadeLabel(title)
+    // Anime: a sakura sticker before the heading.
+    else if(az.healthchecker.ui.theme.anime)Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+        az.healthchecker.ui.theme.AnimeIcon(az.healthchecker.ui.theme.AnimeIcons.Sakura,null,size=22.dp)
+        Text(title,style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.ExtraBold)}
     else Text(title,style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.SemiBold)
     subtitle?.let{Text(it,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)}
 }
@@ -54,6 +58,9 @@ fun workoutLabel(w:WorkoutEntry):String = listOfNotNull(
 @Composable fun Panel(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit) {
     if(az.healthchecker.ui.theme.arcade)Surface(modifier=modifier.fillMaxWidth(),shape=androidx.compose.ui.graphics.RectangleShape,color=MaterialTheme.colorScheme.surface,
         border=androidx.compose.foundation.BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant)){Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp),content=content)}
+    // Anime: a manga panel — ink outline and a hard offset shadow.
+    else if(az.healthchecker.ui.theme.anime)Surface(modifier=with(az.healthchecker.ui.theme.AnimePanelScope){modifier.panelShadow(24.dp)}.fillMaxWidth(),shape=rounded(24.dp),color=MaterialTheme.colorScheme.surface,
+        border=androidx.compose.foundation.BorderStroke(1.5.dp,az.healthchecker.ui.theme.animeLine)){Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)}
     else Surface(modifier=modifier.fillMaxWidth(),shape=rounded(24.dp),color=MaterialTheme.colorScheme.surface) {Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)}
 }
 

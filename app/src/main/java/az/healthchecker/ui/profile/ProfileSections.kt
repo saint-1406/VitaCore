@@ -75,8 +75,8 @@ import az.healthchecker.ui.kit.Button
     ProfilePage(tr("Главный экран и вода","Home screen and water"),null,back,"homeScreen") {
         Panel {
             SectionTitle(tr("Карточки обзора","Overview cards"),tr("Оставьте на главном экране то, чем пользуетесь. Карточки можно вернуть здесь.","Keep the cards you use on the main screen. You can bring them back here."))
-            listOf(Triple("weight",tr("Вес","Weight"),settings.overviewCards.weight),Triple("steps",tr("Шаги","Steps"),settings.overviewCards.steps),Triple("training",tr("Тренировки","Training"),settings.overviewCards.training)).forEach{(key,label,checked)->
-                val tag=when(key){"weight"->"showWeight";"steps"->"showSteps";else->"showTraining"}
+            listOf(Triple("weight",tr("Вес","Weight"),settings.overviewCards.weight),Triple("steps",tr("Шаги","Steps"),settings.overviewCards.steps),Triple("training",tr("Тренировки","Training"),settings.overviewCards.training),Triple("streak",tr("Серия дней","Day streak"),settings.overviewCards.streak)).forEach{(key,label,checked)->
+                val tag=when(key){"weight"->"showWeight";"steps"->"showSteps";"streak"->"showStreak";else->"showTraining"}
                 Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=checked,role=Role.Switch,onValueChange={vm.showOverviewCard(key,it)}).testTag(tag),verticalAlignment=Alignment.CenterVertically){Text(label,modifier=Modifier.weight(1f));Switch(checked=checked,onCheckedChange=null)}
             }
         }

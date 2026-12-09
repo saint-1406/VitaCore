@@ -32,6 +32,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.role
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -157,6 +163,10 @@ object AnimeIcons {
     /** A water drop with a face. */
     val Water=g("AnimeWater",GlyphPaint.BODY to "M12 3.4C9.2 7 6.4 10.2 6.4 14A5.6 5.6 0 0 0 17.6 14C17.6 10.2 14.8 7 12 3.4Z",
         GlyphPaint.SHINE to oval(9.2f,11f,0.7f,1.3f),*face(10.2f,13.8f,14.4f,eye=0.8f,mouth="M11.4 16.1Q12 16.7 12.6 16.1",blushDy=1.5f,blushDx=1.3f))
+    /** A shopping bag with handles and a happy face. */
+    val Shopping=g("AnimeShopping",GlyphPaint.LINE to "M9 8.2V6.6A3 3 0 0 1 15 6.6V8.2",
+        GlyphPaint.BODY to "M5.6 8.2H18.4L17.5 19.2A1.6 1.6 0 0 1 15.9 20.6H8.1A1.6 1.6 0 0 1 6.5 19.2Z",
+        GlyphPaint.SHINE to oval(8.2f,11f,0.6f,1.2f),*face(9.8f,14.2f,13.6f,eye=0.8f,mouth="M11.4 15.9Q12 16.5 12.6 15.9",blushDy=1.5f,blushDx=1.3f))
     /** A bathroom scale with a dial and a face. */
     val Weight=g("AnimeWeight",GlyphPaint.BODY to "M7 4H17A3 3 0 0 1 20 7V17A3 3 0 0 1 17 20H7A3 3 0 0 1 4 17V7A3 3 0 0 1 7 4Z",
         GlyphPaint.PAPER to "M8 10.6A4 4 0 0 1 16 10.6Z",GlyphPaint.FACE to "M12 10.6L13.7 8.3",
@@ -180,7 +190,7 @@ object AnimeIcons {
 }
 
 /** The sticker icon of a bottom tab. */
-fun animeTabGlyph(id:Int):Glyph = when(id){0->AnimeIcons.Home;1->AnimeIcons.Diary;2->AnimeIcons.Workouts;4->AnimeIcons.Explore;else->AnimeIcons.Profile}
+fun animeTabGlyph(id:Int):Glyph = when(id){0->AnimeIcons.Home;1->AnimeIcons.Diary;2->AnimeIcons.Workouts;4->AnimeIcons.Explore;5->AnimeIcons.Shopping;else->AnimeIcons.Profile}
 
 /** An anime sticker icon painted in [tint]'s pastel with ink lines; [size] is the 24-unit grid's size. */
 @Composable fun AnimeIcon(glyph:Glyph,description:String?,tint:Color=MaterialTheme.colorScheme.primary,size:Dp=24.dp,modifier:Modifier=Modifier) {
@@ -338,6 +348,58 @@ private fun petalShape(s:Float):Path = Path().apply {
         if(w>0f)withTransform({translate((w-r).coerceAtLeast(r),size.height/2);scale(size.height*0.55f,size.height*0.55f,Offset.Zero)}){
             drawPath(sparkle,Color(0xFFFFD45C),style=Fill)
             drawPath(sparkle,AnimeInk,style=Stroke(stroke/(size.height*0.55f)*1.6f))
+        }
+    }
+}
+
+/** Lets non-composable-receiver call sites reach [animePanel] (it reads the theme, so it stays @Composable). */
+object AnimePanelScope { @Composable fun Modifier.panelShadow(radius:Dp):Modifier = animePanel(radius) }
+
+/** Anime type: extra-bold, slightly airy headings over the usual readable body text. */
+fun animeTypography(base:androidx.compose.material3.Typography=androidx.compose.material3.Typography()):androidx.compose.material3.Typography {
+    fun androidx.compose.ui.text.TextStyle.head(w:FontWeight=FontWeight.ExtraBold)=copy(fontWeight=w,letterSpacing=(fontSize.value*0.01f).sp)
+    return base.copy(displayLarge=base.displayLarge.head(FontWeight.Black),displayMedium=base.displayMedium.head(FontWeight.Black),displaySmall=base.displaySmall.head(FontWeight.Black),
+        headlineLarge=base.headlineLarge.head(),headlineMedium=base.headlineMedium.head(),headlineSmall=base.headlineSmall.head(),
+        titleLarge=base.titleLarge.head(FontWeight.Bold),titleMedium=base.titleMedium.head(FontWeight.Bold),titleSmall=base.titleSmall.head(FontWeight.Bold),
+        labelLarge=base.labelLarge.copy(fontWeight=FontWeight.Bold),labelMedium=base.labelMedium.copy(fontWeight=FontWeight.Bold))
+}
+
+/**
+ * The anime tab bar: a floating ink-outlined pill above the screen edge. Each tab is a sticker; the open one sits on a
+ * pink bubble with its name, the others show the name small underneath (only the open one when space is tight).
+ */
+@Composable fun AnimeNavBar(tabs:List<Pair<Int,String>>,current:Int,tight:Boolean,open:(Int)->Unit) {
+    val c=MaterialTheme.colorScheme
+    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal=12.dp,vertical=8.dp)) {
+        Surface(shape=RoundedCornerShape(28.dp),color=c.surface,border=BorderStroke(1.5.dp,animeLine),modifier=Modifier.fillMaxWidth().animePanel(28.dp).testTag("animeNavBar")) {
+            Row(Modifier.fillMaxWidth().padding(horizontal=6.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
+                tabs.forEach{(id,label)->
+                    val on=id==current
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(if(on)c.primaryContainer else Color.Transparent)
+                        .clickableTab(on,label){open(id)}.padding(vertical=6.dp).testTag("animeTab-$id"),horizontalAlignment=Alignment.CenterHorizontally) {
+                        AnimeIcon(animeTabGlyph(id),null,tint=if(on)c.primary else animeIdle,size=if(on)28.dp else 26.dp)
+                        if(on||!tight)Text(label,style=MaterialTheme.typography.labelSmall,fontWeight=if(on)FontWeight.ExtraBold else FontWeight.Medium,color=if(on)c.onPrimaryContainer else c.onSurfaceVariant,maxLines=1,
+                            softWrap=false,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+    }
+}
+private fun Modifier.clickableTab(on:Boolean,label:String,click:()->Unit):Modifier =
+    semantics{role=androidx.compose.ui.semantics.Role.Tab;selected=on;contentDescription=label}.clickable(onClick=click)
+
+/** An anime notice: the mascot's speech bubble — white, ink-outlined, with the undo as a pink pill. */
+@Composable fun AnimeSnackbar(text:String,undo:(()->Unit)?,close:()->Unit) {
+    val c=MaterialTheme.colorScheme
+    Row(Modifier.padding(16.dp).fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+        Mascot(happy=true,modifier=Modifier.size(44.dp))
+        Surface(shape=RoundedCornerShape(20.dp),color=c.surface,contentColor=c.onSurface,border=BorderStroke(1.5.dp,animeLine),modifier=Modifier.weight(1f).animePanel(20.dp)) {
+            Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.padding(start=14.dp)) {
+                Text(text,style=MaterialTheme.typography.bodyMedium,fontWeight=FontWeight.SemiBold,maxLines=3,modifier=Modifier.weight(1f).padding(vertical=12.dp).testTag("noticeText"))
+                if(undo!=null)androidx.compose.material3.TextButton(onClick=undo,colors=androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor=c.primary),modifier=Modifier.testTag("undoNotice")){Text(az.healthchecker.domain.tr("Отменить","Undo"),fontWeight=FontWeight.ExtraBold)}
+                androidx.compose.material3.IconButton(onClick=close){Icon(androidx.compose.material.icons.Icons.Outlined.Close,az.healthchecker.domain.tr("Закрыть","Close"))}
+            }
         }
     }
 }

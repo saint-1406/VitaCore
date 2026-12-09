@@ -386,6 +386,30 @@ class AppViewModel(application:Application):AndroidViewModel(application) {
         repository.upsertWorkout(w);offerUndo(tr("Записано: ","Logged: ")+e.displayName){repository.deleteWorkout(w.id)}
     }
     fun saveWeight(date:String,kg:Double,done:()->kotlin.Unit)=action(done) { repository.saveWeight(makeWeight(date,kg,Instant.now(),ZoneId.systemDefault())) }
+    // ── Shopping ──
+    /** The receipt being read from e-kassa, or null. */
+    val receipt=MutableStateFlow<ReceiptState?>(null)
+    /** A receipt link scanned elsewhere (the diary scanner) for the Shopping tab to open. */
+    val pendingReceipt=MutableStateFlow<String?>(null)
+    private var receiptJob:kotlinx.coroutines.Job?=null
+    fun loadReceipt(raw:String) {
+        val id=receiptFiscalId(raw)
+        if(id==null){receipt.value=ReceiptState.Failed(raw.take(40),tr("Это не чек e-kassa: нужен QR-код с чека или фискальный ID","This is not an e-kassa receipt: scan the receipt QR code or type the fiscal ID"));return}
+        if(snapshot.value.purchases.any{it.fiscalId==id}){receipt.value=ReceiptState.Failed(id,tr("Этот чек уже сохранён","This receipt is already saved"));return}
+        receiptJob?.cancel()
+        receipt.value=ReceiptState.Loading(id)
+        receiptJob=viewModelScope.launch {
+            receipt.value=try{
+                val (parsed,bytes)=withContext(Dispatchers.IO){az.healthchecker.data.ReceiptReader.read(id)}
+                if(parsed.items.isEmpty())ReceiptState.Failed(id,tr("На картинке чека не нашлось товаров. Откройте чек в браузере или добавьте покупку вручную","No items were found on the receipt picture. Open it in a browser or add the purchase by hand"),bytes)
+                else ReceiptState.Ready(id,parsed,bytes)
+            } catch(e:CancellationException){throw e} catch(e:Exception){ReceiptState.Failed(id,e.message?:tr("Не удалось прочитать чек","Could not read the receipt"))}
+        }
+    }
+    fun closeReceipt(){receiptJob?.cancel();receipt.value=null}
+    fun savePurchase(p:Purchase,done:()->kotlin.Unit={})=action(done) { repository.savePurchase(p);if(receipt.value?.fiscalId==p.fiscalId)receipt.value=null }
+    fun deletePurchase(p:Purchase)=action { repository.deletePurchase(p.id);offerUndo(tr("Покупка удалена","Purchase deleted")){repository.savePurchase(p)} }
+    fun foodBudget(value:Double)=action { preferences.foodBudget(value) }
     fun deleteWeight(entry:WeightEntry)=action { repository.deleteWeight(entry.date);offerUndo(tr("Вес удалён","Weight deleted")){repository.saveWeight(entry)} }
     fun deleteWorkout(workout:WorkoutEntry)=action { repository.deleteWorkout(workout.id);offerUndo(tr("Упражнение удалено","Exercise deleted")){repository.upsertWorkout(workout)} }
     fun markTraining(date:String,trained:Boolean?)=action { repository.markTraining(date,trained) }

@@ -24,13 +24,13 @@ import az.healthchecker.ui.kit.TextButton
 import az.healthchecker.ui.kit.OutlinedButton
 import az.healthchecker.ui.kit.Button
 
-/** Opens a QR link in another app; this app itself has no internet access. */
+/** Opens a QR link in another app (the browser). */
 fun openQrLink(context:Context,url:String):String? = try {
     context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));null
 } catch(_:ActivityNotFoundException) { tr("Нет приложения, чтобы открыть ссылку","No app can open this link") }
 
-const val RECEIPT_NOTE_RU="Это ссылка на кассовый чек e-kassa. Список покупок хранится на сервере, а у приложения нет доступа в интернет — откройте чек в браузере."
-const val RECEIPT_NOTE_EN="This is an e-kassa receipt link. The purchased items are stored on the server and this app has no internet access — open the receipt in a browser."
+const val RECEIPT_NOTE_RU="Это кассовый чек e-kassa. «В покупки» загрузит его картинку из e-kassa и разберёт товары, цены и количество на телефоне."
+const val RECEIPT_NOTE_EN="This is an e-kassa receipt. To Shopping loads its picture from e-kassa and reads the items, prices and quantities on the phone."
 
 /** Diary result for a QR code without a product code: a list matched to the food catalog, or text/link actions. */
 @Composable fun QrResultPanel(vm:AppViewModel,raw:String,select:(Food)->Unit,close:()->Unit) {
@@ -65,7 +65,8 @@ const val RECEIPT_NOTE_EN="This is an e-kassa receipt link. The purchased items 
                 SelectionContainer{Text(content.text,maxLines=8,overflow=TextOverflow.Ellipsis,modifier=Modifier.testTag("qrText"))}
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick={clipboard.setText(AnnotatedString(content.text))},modifier=Modifier.heightIn(min=48.dp)){Text(tr("Копировать","Copy"))}
-                    content.url?.let{url->Button(onClick={linkError=openQrLink(context,url)},modifier=Modifier.heightIn(min=48.dp)){Text(tr("Открыть ссылку","Open link"))}}
+                    if(content.receipt&&receiptFiscalId(content.text)!=null)Button(onClick={vm.pendingReceipt.value=content.text;close()},modifier=Modifier.heightIn(min=48.dp).testTag("qrToShopping")){Text(tr("В покупки","To Shopping"))}
+                    else content.url?.let{url->Button(onClick={linkError=openQrLink(context,url)},modifier=Modifier.heightIn(min=48.dp)){Text(tr("Открыть ссылку","Open link"))}}
                 }
                 linkError?.let{Text(it,color=MaterialTheme.colorScheme.error)}
             }

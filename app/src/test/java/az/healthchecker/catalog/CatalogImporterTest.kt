@@ -40,6 +40,7 @@ class CatalogImporterTest {
         assertTrue("local:alco-beer-xirdalan-original" in ids("хырдалан"));assertTrue("local:alco-beer-tuborg-green" in ids("tuborg"))
         assertTrue("fndds:2710699" in ids("hennessy"));assertTrue("fndds:2710700" in ids("jameson"));assertTrue("fndds:2710704" in ids("absolut"))
         assertTrue("local:alco-rum-cola" in ids("куба либре"));assertTrue("local:drink-pepsi" in ids("пепси"))
+        assertTrue("local:drink-coca-cola" in ids("кока-кола"));assertTrue("local:drink-fanta-orange" in ids("фанта"));assertTrue("local:drink-sprite" in ids("спрайт"));assertTrue("local:drink-fanta-duchess" in ids("дюшес"))
         // Drinks open in millilitres: the catalog gives them a density of 1 g/ml.
         assertEquals(1.0,catalog.byId("local:alco-beer-xirdalan-original")!!.density!!,0.0)
     }

@@ -1,22 +1,22 @@
 {
   "retrieved": "2026-10-18",
-  "count": 12796,
+  "count": 12804,
   "localized": 130,
   "translated": 11752,
-  "estimated_dishes": 324,
+  "estimated_dishes": 332,
   "hidden_from_search": 2220,
-  "with_fiber": 12015,
+  "with_fiber": 12023,
   "excluded_missing_or_invalid_data": 0,
   "sources": {
     "usda": 7793,
     "fndds": 4062,
     "off": 0,
-    "local": 324,
+    "local": 332,
     "store": 617
   },
   "input_sha256": {
     "usda-slim.json": "fba25a717026bb6e0705a8049800b37c6b2b1fc0deb84ee59bca8ec60b43a708",
     "fndds-slim.json": "cead222e12a277ab728af63730c1bd79852783ad64b1caa6692812bd84fd0b82"
   },
-  "catalog_sha256": "ddf6562e758225deb6f9fbeccb26e0fe5c3c8abd0649164bdc5ff7719d6e433e"
+  "catalog_sha256": "50e4da50c1afc0073bbed34629885ae7097b741e4f4fde5a3b65bf66a5bca0f4"
 }

@@ -6,6 +6,11 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarBorder
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -75,7 +80,8 @@ fun PlaceKind.title()=when(this){PlaceKind.SHOP->tr("Магазин","Shop");Pla
 @OptIn(ExperimentalLayoutApi::class)
 @Composable fun FindingEditor(vm:ExploreViewModel,initial:Finding,initialPhoto:String?,state:ExploreSnapshot,back:()->Unit,saved:(Finding)->Unit) {
     val busy by vm.busy.collectAsState()
-    var name by rememberSaveable(initial.id){mutableStateOf(initial.name)}
+    // A quick photo starts with an empty name: the placeholder date is not a description.
+    var name by rememberSaveable(initial.id){mutableStateOf(if(initial.pending)"" else initial.name)}
     var brand by rememberSaveable(initial.id){mutableStateOf(initial.brand)}
     var barcode by rememberSaveable(initial.id){mutableStateOf(initial.barcode.orEmpty())}
     var category by rememberSaveable(initial.id){mutableStateOf(initial.category.name)}
@@ -88,7 +94,7 @@ fun PlaceKind.title()=when(this){PlaceKind.SHOP->tr("Магазин","Shop");Pla
     var newPlace by rememberSaveable{mutableStateOf(false)}
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         IconButton(onClick=back){Icon(Icons.AutoMirrored.Outlined.ArrowBack,tr("Назад","Back"))}
-        SectionTitle(tr("Карточка находки","Finding card"),tr("Сохраняется отдельно от питания","Saved separately from nutrition"))
+        SectionTitle(tr("Карточка находки","Finding card"),if(initial.pending)tr("Опишите, что на фото: название, бренд, заметка","Describe what is in the photo: name, brand, notes") else tr("Сохраняется отдельно от питания","Saved separately from nutrition"))
         OutlinedTextField(name,{name=it.take(200)},label={Text(tr("Название","Name"))},modifier=Modifier.fillMaxWidth().testTag("findingName"))
         FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){FindingCategory.entries.forEach{c->FilterChip(category==c.name,{category=c.name},label={Text(c.title())},modifier=Modifier.heightIn(min=48.dp).testTag("findingCategory${c.name}"))}}
         OutlinedTextField(brand,{brand=it.take(500)},label={Text(tr("Бренд","Brand"))},modifier=Modifier.fillMaxWidth())
@@ -114,7 +120,7 @@ fun PlaceKind.title()=when(this){PlaceKind.SHOP->tr("Магазин","Shop");Pla
         Button(onClick={runCatching{
             require(name.isNotBlank()){tr("Введите название","Enter a name")}
             initial.copy(name=name.trim(),brand=brand.trim(),barcode=barcode.takeIf{it.isNotBlank()}?.let(::normalizeBarcode),category=FindingCategory.valueOf(category),notes=notes,
-                offers=offers.filter{offer->state.places.any{it.id==offer.placeId}},updatedAt=System.currentTimeMillis())
+                offers=offers.filter{offer->state.places.any{it.id==offer.placeId}},updatedAt=System.currentTimeMillis(),pending=false)
         }.onSuccess{vm.saveFinding(it,photo,remove,saved)}.onFailure{error=it.message}},enabled=!busy&&!photoBusy,modifier=Modifier.fillMaxWidth().heightIn(min=54.dp).testTag("findingSave")){Text(tr("Сохранить находку","Save finding"))}
     }
     if(newPlace)PlaceEditor(vm,null,null,{newPlace=false}){p->offers=offers.filterNot{it.placeId==p.id}+FindOffer(p.id);newPlace=false}
@@ -152,6 +158,49 @@ fun PlaceKind.title()=when(this){PlaceKind.SHOP->tr("Магазин","Shop");Pla
                     SavedPlace(id,name.trim(),p,PlaceKind.valueOf(kind),note,initial?.createdAt?:System.currentTimeMillis())
                 }.onSuccess{vm.savePlace(it,saved)}.onFailure{error=tr("Проверьте название и координаты","Check the name and coordinates")}},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=54.dp).testTag("placeSave")){Text(tr("Сохранить место","Save place"))}
             }
+        }
+    }
+}
+
+/**
+ * "Quick photo": opens the camera straight away and keeps the shot as a finding waiting for a description, so several
+ * things can be photographed in a row in a shop and described later at home.
+ */
+@Composable fun QuickPhotoButton(vm:ExploreViewModel,enabled:Boolean,modifier:Modifier=Modifier) {
+    val context=LocalContext.current
+    val scope=rememberCoroutineScope()
+    var working by remember{mutableStateOf(false)}
+    val cameraFile=remember{java.io.File(context.cacheDir,"camera/finding.jpg")}
+    fun cameraUri():android.net.Uri{cameraFile.parentFile?.mkdirs();return androidx.core.content.FileProvider.getUriForFile(context,"${context.packageName}.photos",cameraFile)}
+    val camera=rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()){ok->
+        if(!ok){cameraFile.delete();return@rememberLauncherForActivityResult}
+        working=true
+        scope.launch {
+            try{val photo=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){az.healthchecker.data.encodeProductPhoto(context,cameraUri())};vm.quickPhoto(photo)}
+            catch(e:kotlinx.coroutines.CancellationException){throw e}
+            catch(e:Exception){vm.error.value=tr("Не удалось сохранить фото","Could not save the photo")}
+            finally{cameraFile.delete();working=false}
+        }
+    }
+    fun shoot(){runCatching{camera.launch(cameraUri())}.onFailure{vm.error.value=tr("Камера недоступна","Camera unavailable")}}
+    val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){granted->if(granted)shoot() else vm.error.value=tr("Доступ к камере не разрешён","Camera permission denied")}
+    az.healthchecker.ui.kit.Button(onClick={if(context.checkSelfPermission(Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED)shoot() else permission.launch(Manifest.permission.CAMERA)},
+        enabled=enabled&&!working,modifier=modifier.heightIn(min=52.dp).testTag("findingQuickPhoto")) {
+        Icon(Icons.Outlined.PhotoCamera,null,Modifier.size(20.dp));Spacer(Modifier.width(8.dp));Text(if(working)tr("Сохраняю…","Saving…") else tr("Быстрое фото","Quick photo"))
+    }
+}
+
+/** A finding as a list row: a small square thumbnail, the name and category (or "add a description"), and the star. */
+@Composable fun FindingRow(vm:ExploreViewModel,f:Finding,busy:Boolean,open:()->Unit) {
+    Surface(onClick=open,shape=az.healthchecker.ui.theme.rounded(16.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().testTag(if(f.pending)"findingPending" else "findingCard")) {
+        Row(Modifier.padding(8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+            FindingPicture(vm.repository,f,Modifier.size(64.dp).clip(az.healthchecker.ui.theme.rounded(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant))
+            Column(Modifier.weight(1f)) {
+                Text(f.name,style=MaterialTheme.typography.titleMedium,maxLines=2)
+                if(f.pending)Text(tr("Без описания — нажмите, чтобы описать","No description — tap to describe"),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.primary)
+                else Text(listOf(f.category.title(),f.brand).filter{it.isNotBlank()}.joinToString(" · "),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,maxLines=1)
+            }
+            IconButton(onClick={vm.favorite(f)},enabled=!busy){Icon(if(f.favorite)Icons.Outlined.Star else Icons.Outlined.StarBorder,tr("Избранное","Favorite"))}
         }
     }
 }

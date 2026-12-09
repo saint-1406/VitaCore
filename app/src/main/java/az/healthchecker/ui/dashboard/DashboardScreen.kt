@@ -48,7 +48,7 @@ import androidx.compose.ui.graphics.SolidColor
  * "Your day": the VitaCore workout, food and water, weight, the watch's day, then the last 7 days with the day's balance.
  * The date header and the bottom bar stay put (HealthApp's scaffold); the cards scroll between them.
  */
-@Composable fun DashboardScreen(vm:AppViewModel,snapshot:UserSnapshot,date:String,backupError:String?,add:()->Unit,water:()->Unit,edit:(DiaryEntry)->Unit,openProfile:()->Unit,openTraining:()->Unit,openSteps:()->Unit,openProtein:()->Unit,openDiary:()->Unit,openDraft:()->Unit,chooseFolder:()->Unit,openExpenditure:()->Unit={},openWatch:()->Unit={}) {
+@Composable fun DashboardScreen(vm:AppViewModel,snapshot:UserSnapshot,date:String,backupError:String?,add:()->Unit,water:()->Unit,edit:(DiaryEntry)->Unit,openProfile:()->Unit,openTraining:()->Unit,openSteps:()->Unit,openProtein:()->Unit,openDiary:()->Unit,openDraft:()->Unit,chooseFolder:()->Unit,openExpenditure:()->Unit={},openWatch:()->Unit={},openStreaks:()->Unit={}) {
     val day=snapshot.day(date)
     val settings by vm.settings.collectAsStateWithLifecycle()
     val draft by vm.mealDraft.collectAsStateWithLifecycle()
@@ -74,6 +74,7 @@ import androidx.compose.ui.graphics.SolidColor
         else if(settings.overviewCards.training)ActivityCard(snapshot.training(date),openTraining)
         NutritionCard(day,settings.waterMl,{details=true},add,water,openProtein)
         draft?.let{MealDraftCard(it,openDraft)}
+        if(settings.overviewCards.streak)StreakCard(snapshot,openStreaks)
         if(photos.isNotEmpty())OverviewCard(Modifier.clickable(onClick=openDiary).testTag("photosWaiting")){
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
                 Icon(Icons.Outlined.PhotoCamera,null,tint=MaterialTheme.colorScheme.primary)

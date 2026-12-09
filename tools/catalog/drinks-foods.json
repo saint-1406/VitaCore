@@ -1,5 +1,285 @@
 [
  {
+  "id": "local:drink-coca-cola",
+  "name": "Газировка Coca-Cola",
+  "nameEn": "Coca-Cola",
+  "aliases": [
+   "кока-кола кока кола coca cola coca-cola кокакола coke кола cola qazlı içki"
+  ],
+  "per100g": {
+   "kcal": 42.0,
+   "protein": 0.0,
+   "fat": 0.0,
+   "carbs": 10.6,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка 330 мл",
+    "nameEn": "Can 330 ml",
+    "grams": 330
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бутылка 1 л",
+    "nameEn": "Bottle 1 l",
+    "grams": 1000
+   }
+  ],
+  "source": "Coca-Cola Азербайджан, coca-cola.com/az (на 100 мл, прочитано 09.12.2026): Coca-Cola.",
+  "sourceEn": "Coca-Cola Azerbaijan, coca-cola.com/az (per 100 ml, read 2026-12-09): Coca-Cola."
+ },
+ {
+  "id": "local:drink-coca-cola-zero",
+  "name": "Газировка Coca-Cola Zero без сахара",
+  "nameEn": "Coca-Cola Zero Sugar",
+  "aliases": [
+   "кока-кола кока кола зеро без сахара coca cola zero şəkərsiz coke zero кола cola"
+  ],
+  "per100g": {
+   "kcal": 0.2,
+   "protein": 0.0,
+   "fat": 0.0,
+   "carbs": 0.0,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка 330 мл",
+    "nameEn": "Can 330 ml",
+    "grams": 330
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бутылка 1 л",
+    "nameEn": "Bottle 1 l",
+    "grams": 1000
+   }
+  ],
+  "source": "Coca-Cola Азербайджан, coca-cola.com/az (на 100 мл, прочитано 09.12.2026): Coca-Cola Şəkərsiz (без сахара), энергия на странице 0,2.",
+  "sourceEn": "Coca-Cola Azerbaijan, coca-cola.com/az (per 100 ml, read 2026-12-09): Coca-Cola Şəkərsiz (zero sugar); the page prints energy as 0.2."
+ },
+ {
+  "id": "local:drink-fanta-orange",
+  "name": "Газировка Fanta апельсин",
+  "nameEn": "Fanta Orange",
+  "aliases": [
+   "фанта fanta апельсин апельсиновая portağal orange"
+  ],
+  "per100g": {
+   "kcal": 32.3,
+   "protein": 0.0,
+   "fat": 0.0,
+   "carbs": 7.8,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка 330 мл",
+    "nameEn": "Can 330 ml",
+    "grams": 330
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бутылка 1 л",
+    "nameEn": "Bottle 1 l",
+    "grams": 1000
+   }
+  ],
+  "source": "Coca-Cola Азербайджан, coca-cola.com/az (на 100 мл, прочитано 09.12.2026): Fanta Portağal.",
+  "sourceEn": "Coca-Cola Azerbaijan, coca-cola.com/az (per 100 ml, read 2026-12-09): Fanta Portağal (orange)."
+ },
+ {
+  "id": "local:drink-fanta-exotic",
+  "name": "Газировка Fanta Экзотик",
+  "nameEn": "Fanta Exotic",
+  "aliases": [
+   "фанта fanta экзотик exotic ekzotik тропик"
+  ],
+  "per100g": {
+   "kcal": 26.0,
+   "protein": 0.0,
+   "fat": 0.0,
+   "carbs": 6.4,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка 330 мл",
+    "nameEn": "Can 330 ml",
+    "grams": 330
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бутылка 1 л",
+    "nameEn": "Bottle 1 l",
+    "grams": 1000
+   }
+  ],
+  "source": "Coca-Cola Азербайджан, coca-cola.com/az (на 100 мл, прочитано 09.12.2026): Fanta Ekzotik.",
+  "sourceEn": "Coca-Cola Azerbaijan, coca-cola.com/az (per 100 ml, read 2026-12-09): Fanta Ekzotik (exotic)."
+ },
+ {
+  "id": "local:drink-fanta-duchess",
+  "name": "Газировка Fanta Дюшес",
+  "nameEn": "Fanta Duchess (pear)",
+  "aliases": [
+   "фанта fanta дюшес düşes duchess груша armud"
+  ],
+  "per100g": {
+   "kcal": 49.0,
+   "protein": 0.0,
+   "fat": 0.0,
+   "carbs": 12.3,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка 330 мл",
+    "nameEn": "Can 330 ml",
+    "grams": 330
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бутылка 1 л",
+    "nameEn": "Bottle 1 l",
+    "grams": 1000
+   }
+  ],
+  "source": "Coca-Cola Азербайджан, coca-cola.com/az (на 100 мл, прочитано 09.12.2026): Fanta Düşes.",
+  "sourceEn": "Coca-Cola Azerbaijan, coca-cola.com/az (per 100 ml, read 2026-12-09): Fanta Düşes (duchess pear)."
+ },
+ {
+  "id": "local:drink-fanta-pomegranate",
+  "name": "Газировка Fanta гранат",
+  "nameEn": "Fanta Pomegranate",
+  "aliases": [
+   "фанта fanta гранат nar pomegranate"
+  ],
+  "per100g": {
+   "kcal": 41.1,
+   "protein": 0.0,
+   "fat": 0.0,
+   "carbs": 10.1,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка 330 мл",
+    "nameEn": "Can 330 ml",
+    "grams": 330
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бутылка 1 л",
+    "nameEn": "Bottle 1 l",
+    "grams": 1000
+   }
+  ],
+  "source": "Coca-Cola Азербайджан, coca-cola.com/az (на 100 мл, прочитано 09.12.2026): Fanta Nar.",
+  "sourceEn": "Coca-Cola Azerbaijan, coca-cola.com/az (per 100 ml, read 2026-12-09): Fanta Nar (pomegranate)."
+ },
+ {
+  "id": "local:drink-fanta-apple",
+  "name": "Газировка Fanta яблоко",
+  "nameEn": "Fanta Apple",
+  "aliases": [
+   "фанта fanta яблоко alma apple"
+  ],
+  "per100g": {
+   "kcal": 52.0,
+   "protein": 0.0,
+   "fat": 0.0,
+   "carbs": 12.9,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка 330 мл",
+    "nameEn": "Can 330 ml",
+    "grams": 330
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бутылка 1 л",
+    "nameEn": "Bottle 1 l",
+    "grams": 1000
+   }
+  ],
+  "source": "Coca-Cola Азербайджан, coca-cola.com/az (на 100 мл, прочитано 09.12.2026): Fanta Alma.",
+  "sourceEn": "Coca-Cola Azerbaijan, coca-cola.com/az (per 100 ml, read 2026-12-09): Fanta Alma (apple)."
+ },
+ {
+  "id": "local:drink-sprite",
+  "name": "Газировка Sprite лимон и лайм",
+  "nameEn": "Sprite Lemon-Lime",
+  "aliases": [
+   "спрайт sprite лимон лайм limon laym лимонад"
+  ],
+  "per100g": {
+   "kcal": 40.0,
+   "protein": 0.0,
+   "fat": 0.0,
+   "carbs": 10.0,
+   "fiber": 0.0
+  },
+  "density": 1.0,
+  "portions": [
+   {
+    "name": "Банка 330 мл",
+    "nameEn": "Can 330 ml",
+    "grams": 330
+   },
+   {
+    "name": "Бутылка 500 мл",
+    "nameEn": "Bottle 500 ml",
+    "grams": 500
+   },
+   {
+    "name": "Бутылка 1 л",
+    "nameEn": "Bottle 1 l",
+    "grams": 1000
+   }
+  ],
+  "source": "Coca-Cola Азербайджан, coca-cola.com/az (на 100 мл, прочитано 09.12.2026): Sprite Limon və Laym.",
+  "sourceEn": "Coca-Cola Azerbaijan, coca-cola.com/az (per 100 ml, read 2026-12-09): Sprite Limon və Laym (lemon and lime)."
+ },
+ {
   "id": "local:drink-pepsi",
   "name": "Газировка Pepsi",
   "nameEn": "Pepsi",

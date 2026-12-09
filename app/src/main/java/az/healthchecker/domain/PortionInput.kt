@@ -33,4 +33,4 @@ fun foodPreparations(food:Food):Set<FoodPreparation> {
     }
 }
 enum class FoodFilter { ALL, FAVORITES, OWN }
-@kotlinx.serialization.Serializable data class OverviewCards(val weight:Boolean=true,val steps:Boolean=true,val training:Boolean=true)
+@kotlinx.serialization.Serializable data class OverviewCards(val weight:Boolean=true,val steps:Boolean=true,val training:Boolean=true,val streak:Boolean=true)

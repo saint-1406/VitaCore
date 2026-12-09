@@ -67,6 +67,7 @@ import az.healthchecker.ui.kit.Button
     var search by rememberSaveable{mutableStateOf("")}
     var category by rememberSaveable{mutableStateOf("")}
     var favorites by rememberSaveable{mutableStateOf(false)}
+    var undescribed by rememberSaveable{mutableStateOf(false)}
     var manualPosition by remember{mutableStateOf<TrackPoint?>(null)}
     val finding=state.findings.find{it.id==findingId}
     val place=state.places.find{it.id==placeId}
@@ -103,20 +104,20 @@ import az.healthchecker.ui.kit.Button
                     OutlinedTextField(search,{search=it.take(200)},label={Text(tr("Поиск находок","Search findings"))},singleLine=true,modifier=Modifier.fillMaxWidth())
                     FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){
                         FilterChip(favorites,{favorites=!favorites},label={Text(tr("Избранное","Favorites"))})
+                        if(state.findings.any{it.pending})FilterChip(undescribed,{undescribed=!undescribed},label={Text(tr("Без описания · ","Undescribed · ")+state.findings.count{it.pending})},modifier=Modifier.testTag("findingUndescribed"))
                         FindingCategory.entries.forEach{c->FilterChip(category==c.name,{category=if(category==c.name)""else c.name},label={Text(c.title())})}
                     }
+                    QuickPhotoButton(vm,!busy,Modifier.fillMaxWidth())
                     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                        Button(onClick={newFinding()},enabled=!busy,modifier=Modifier.weight(1f).heightIn(min=48.dp).testTag("findingAdd")){Text(tr("Добавить","Add"))}
+                        OutlinedButton(onClick={newFinding()},enabled=!busy,modifier=Modifier.weight(1f).heightIn(min=48.dp).testTag("findingAdd")){Text(tr("Добавить","Add"))}
                         OutlinedButton(onClick={scan=true},enabled=!busy,modifier=Modifier.weight(1f).heightIn(min=48.dp).testTag("findingScan")){Icon(Icons.Outlined.QrCodeScanner,null);Text(tr("Сканировать","Scan"))}
                     }
                 }
-                val matches=remember(state.findings,search,category,favorites){state.findings.filter{(!favorites||it.favorite)&&(category.isEmpty()||it.category.name==category)&&(it.name.contains(search,true)||it.brand.contains(search,true)||it.barcode?.contains(search)==true||it.notes.contains(search,true))}.sortedByDescending{it.updatedAt}}
+                val matches=remember(state.findings,search,category,favorites,undescribed){state.findings.filter{(!favorites||it.favorite)&&(!undescribed||it.pending)&&(category.isEmpty()||it.category.name==category)&&(it.name.contains(search,true)||it.brand.contains(search,true)||it.barcode?.contains(search)==true||it.notes.contains(search,true))}.sortedByDescending{it.updatedAt}}
                 if(matches.isEmpty())Column(Modifier.padding(24.dp)){Text(tr("Сохраните интересный товар, фото и место покупки.","Save an interesting product, a photo and a place to buy it."));Text(tr("Находки не добавляются в дневник питания.","Findings are saved separately from your food diary."),style=MaterialTheme.typography.bodySmall)}
-                LazyVerticalGrid(GridCells.Adaptive(155.dp),contentPadding=PaddingValues(16.dp),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(12.dp),modifier=Modifier.weight(1f)) {
-                    items(matches,key={it.id}){f->Card(onClick={findingId=f.id},modifier=Modifier.testTag("findingCard")){
-                        FindingPicture(vm.repository,f,Modifier.fillMaxWidth().height(140.dp))
-                        Row(Modifier.padding(10.dp),verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text(f.name,style=MaterialTheme.typography.titleMedium,maxLines=3);Text(f.category.title(),style=MaterialTheme.typography.bodySmall)};IconButton(onClick={vm.favorite(f)},enabled=!busy){Icon(if(f.favorite)Icons.Outlined.Star else Icons.Outlined.StarBorder,tr("Избранное","Favorite"))}}
-                    }}
+                // A compact list: small thumbnails; a quick photo without a description opens straight in the editor.
+                androidx.compose.foundation.lazy.LazyColumn(contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.weight(1f).testTag("findingList")) {
+                    items(matches,key={it.id}){f->FindingRow(vm,f,busy){if(f.pending){draft=Json.encodeToString(f);draftPhoto=null} else findingId=f.id}}
                 }
             }
             1->{
