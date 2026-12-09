@@ -15,6 +15,8 @@ VitaCore is a standalone Android app for a food diary and home workouts. Android
 
 Every APK in the releases contains the whole app. There is no need to install the base version or the updates in between.
 
+**1.33.1:** the installer is 23 MB smaller: the receipt-reading library is kept for phones (ARM) only, without the x86 emulator versions. [Details](docs/releases/v1.33.1.md) (in Russian).
+
 **1.33.0:** a Shopping tab: an e-kassa receipt QR code becomes a list of items with prices and quantities, food spending by category, a budget and a trend; a day streak and achievements; an "Anime" layout with sticker icons, a mascot and anime exercise pictures; Coca-Cola, Fanta and Sprite in the catalog; a quick photo in Findings. [Details](docs/releases/v1.33.0.md) (in Russian).
 
 **1.32.0:** export of all data for all time or a chosen period (ZIP: CSV tables for Excel, README and data.json); sleep and other Health Connect data are read kind by kind and in full, and a "Health Connect check" shows each kind's permission, records and errors. [Details](docs/releases/v1.32.0.md) (in Russian).

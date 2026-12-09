@@ -26,6 +26,11 @@ android {
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     testOptions { unitTests.isIncludeAndroidResources = true }
 }
+// Phones are ARM: release builds leave out ML Kit's x86 receipt-reading library (~23 MB), which only emulators use.
+// The app still installs on an x86 emulator; reading a receipt there reports that the device is not supported.
+androidComponents { onVariants(selector().withBuildType("release")) { v ->
+    v.packaging.jniLibs.excludes.addAll(listOf("lib/x86/libmlkit_google_ocr_pipeline.so", "lib/x86_64/libmlkit_google_ocr_pipeline.so"))
+} }
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 dependencies {
     implementation(platform(libs.compose.bom))
