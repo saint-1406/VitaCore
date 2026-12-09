@@ -84,4 +84,31 @@ class ShoppingTest {
         assertTrue(b.under);assertEquals(23,b.daysLeft);assertEquals(84.0/23,b.perDay,1e-9)
         assertFalse(budgetState(10.0,16.0,LocalDate.of(2026,12,9),YearMonth.of(2026,12)).under)
     }
+
+    @Test fun packSizeAndGrams() {
+        assertEquals(70.0 to false,packSize("LAYS CIPS 70 Q PAPRIKA"))
+        assertEquals(500.0 to true,packSize("COCA-COLA 0.5 L"))
+        assertEquals(1000.0 to true,packSize("SUD 3.2% 1 L"))
+        assertEquals(500.0 to false,packSize("CORAK 500QR"))
+        assertEquals(1500.0 to false,packSize("UN 1,5 KQ"))
+        assertNull(packSize("SIRAB SU 1.5"));assertNull(packSize("TORBASI 28X50 SM"))
+        val chips=PurchaseItem("LAYS CIPS 70 Q PAPRIKA",2.0,1.59,3.18,ShopCategory.SWEETS,"(pc)")
+        assertEquals(140.0,purchaseGrams(chips,null)!!,1e-9)
+        assertEquals(1250.0,purchaseGrams(PurchaseItem("ALMA QIRMIZI",1.25,2.4,3.0,ShopCategory.FRUIT_VEG,"(kg)"),null)!!,1e-9)
+        assertEquals(520.0,purchaseGrams(PurchaseItem("COCA-COLA 0.5 L",1.0,1.0,1.0,ShopCategory.DRINKS),1.04)!!,1e-9)
+        assertNull(purchaseGrams(PurchaseItem("CORAK TENDIR",1.0,1.0,1.0,ShopCategory.BAKERY),null))
+    }
+
+    @Test fun linkedFoodGivesCalories() {
+        val chips=Food("store:1","Чипсы Lay's паприка",per100g=Nutrients(kcal=536.0))
+        val item=PurchaseItem("LAYS CIPS 70 Q PAPRIKA",2.0,1.59,3.18,ShopCategory.SWEETS,"(pc)").withFood(chips)
+        assertEquals("store:1",item.foodId);assertEquals(140.0,item.grams!!,1e-9);assertEquals(750.4,item.kcal!!,1e-9)
+        val bread=PurchaseItem("CORAK TENDIR",1.0,0.6,0.6,ShopCategory.BAKERY).withFood(Food("b","Хлеб",per100g=Nutrients(kcal=250.0)))
+        assertNull(bread.kcal);assertEquals(250.0,bread.kcal100!!,1e-9)
+        val bag=PurchaseItem("TORBASI",1.0,0.05,0.05,ShopCategory.NON_FOOD)
+        val e=purchaseEnergy(listOf(item,bread,bag))
+        assertEquals(750.4,e.kcal,1e-9);assertEquals(1,e.counted);assertEquals(2,e.foodItems)
+        val unlinked=item.withFood(null);assertNull(unlinked.foodId);assertNull(unlinked.kcal)
+        validatePurchase(Purchase("p","s","2026-12-09",listOf(item,bread),3.78,instant="2026-12-09T10:00:00Z",zoneId="Asia/Baku"))
+    }
 }

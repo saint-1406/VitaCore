@@ -23,6 +23,7 @@ val PRODUCT_SCAN_FORMATS=listOf(ScanOptions.EAN_13,ScanOptions.EAN_8,ScanOptions
 fun scanOptions(kind:ScanKind,prompt:String=when(kind){ScanKind.BARCODE->tr("Наведите камеру на штрихкод упаковки","Point the camera at the product barcode");ScanKind.QR->tr("Наведите камеру на QR-код","Point the camera at the QR code")}):ScanOptions =
     ScanOptions().setDesiredBarcodeFormats(if(kind==ScanKind.QR)listOf(ScanOptions.QR_CODE)else PRODUCT_SCAN_FORMATS)
         .setPrompt(prompt).setBeepEnabled(false).setOrientationLocked(false).setTimeout(60000)
+        .apply{if(kind==ScanKind.QR)setCaptureActivity(QrCaptureActivity::class.java)}
 
 /** Same formats as the camera; images and codes never leave this device. */
 fun decodeBarcodeImage(image:Bitmap,kind:ScanKind=ScanKind.BARCODE):String {

@@ -22,6 +22,10 @@ class CatalogImporter(context:Context) {
         val pool=own+(if(filter==FoodFilter.OWN)emptyList()else if(category==null)index else byCategory[category.id].orEmpty())
         return rankSearch(query,pool.shelf(),limit)
     }
+    /** The food a receipt line most likely is, among the user's own foods and the catalog; null when nothing fits well. */
+    fun matchReceipt(name:String,custom:List<Food>):Food? =
+        matchReceiptFood(name,custom.mapIndexed{i,f->ReceiptEntry(f,i-custom.size,true)}+receiptIndex){id->ids[id]?.takeUnless{it.hidden}}
+    private val receiptIndex by lazy{index.map{ReceiptEntry(it.food,it.order,it.preferred)}}
     /** Each shelf's entries, so tapping a category does not scan the whole catalog. */
     private val byCategory:Map<String,List<SearchEntry>> = index.groupBy{it.food.category.orEmpty()}
     companion object {

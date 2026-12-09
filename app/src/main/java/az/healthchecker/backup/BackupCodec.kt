@@ -10,12 +10,13 @@ import java.io.ByteArrayOutputStream
 // medications with their intakes and steps; schema 4 added the weight log and exercise pictures; schema 5 added the
 // user's workout videos; schema 6 their changes to the built-in videos; schema 8 barcodes;
 // schema 9 private product photos; schema 11 the program setup answers and fat/carb goals (older files simply have none);
-// schema 12 favourite exercises and videos; schema 13 shop purchases.
+// schema 12 favourite exercises and videos; schema 13 shop purchases;
+// schema 14 the food, calories and weight of purchase lines.
 // Older files still decode.
 @Serializable private data class BackupEnvelope(val format:String="healthchecker-backup",val schemaVersion:Int=BackupCodec.SCHEMA_VERSION,val snapshot:UserSnapshot)
 object BackupCodec {
     const val MAX_BYTES=25*1024*1024
-    const val SCHEMA_VERSION=13
+    const val SCHEMA_VERSION=14
     private val json=Json{encodeDefaults=true}
     fun encode(snapshot:UserSnapshot):ByteArray {
         validateSnapshot(snapshot)

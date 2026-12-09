@@ -57,6 +57,7 @@ import az.healthchecker.ui.kit.FilledTonalButton
 import az.healthchecker.ui.kit.OutlinedButton
 import az.healthchecker.ui.kit.TextButton
 import com.journeyapps.barcodescanner.ScanContract
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -87,6 +88,12 @@ private fun monthName(m:YearMonth):String = m.month.getDisplayName(TextStyle.FUL
     var typeId by rememberSaveable{mutableStateOf(false)}
     var scanError by remember{mutableStateOf<String?>(null)}
     val scanner=rememberLauncherForActivityResult(ScanContract()){r->r.contents?.let{scanError=null;vm.loadReceipt(it)}}
+    val scope=rememberCoroutineScope()
+    val photo=rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()){uri->if(uri!=null)scope.launch{
+        try{val code=az.healthchecker.barcode.readBarcodePhoto(context,uri,ScanKind.QR);scanError=null;vm.loadReceipt(code)}
+        catch(e:kotlinx.coroutines.CancellationException){throw e}
+        catch(e:Exception){scanError=tr("QR-код на фото не найден. Выберите чёткое фото QR-кода чека.","No QR code found on the photo. Choose a clear photo of the receipt QR code.")}
+    }}
     LaunchedEffect(pending){pending?.let{vm.pendingReceipt.value=null;vm.loadReceipt(it)}}
     val r=receipt
     if(r!=null){ReceiptReview(vm,r);return}
@@ -114,10 +121,13 @@ private fun monthName(m:YearMonth):String = m.month.getDisplayName(TextStyle.FUL
                     Text(manat(spending.food),fontSize=36.sp,fontWeight=FontWeight.Bold,modifier=Modifier.testTag("shoppingFood"))
                     Text(count(spending.purchases.size,"покупка","покупки","покупок","purchase","purchases")+(if(spending.other>0)tr(" · не еда ",", non-food ")+manat(spending.other) else ""),style=MaterialTheme.typography.bodySmall)
                     Row(Modifier.padding(top=8.dp),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
-                        Surface(onClick={runCatching{scanner.launch(scanOptions(ScanKind.QR))}.onFailure{scanError=tr("Не удалось открыть камеру","Could not open the camera")}},shape=RoundedCornerShape(50),color=c.onPrimary,contentColor=c.primary,modifier=Modifier.testTag("scanReceipt")) {
+                        Surface(onClick={runCatching{scanner.launch(scanOptions(ScanKind.QR,tr("Наведите камеру на QR-код чека","Point the camera at the receipt QR code")))}.onFailure{scanError=tr("Не удалось открыть камеру","Could not open the camera")}},shape=RoundedCornerShape(50),color=c.onPrimary,contentColor=c.primary,modifier=Modifier.testTag("scanReceipt")) {
                             Row(Modifier.padding(horizontal=14.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){Icon(Icons.Outlined.QrCodeScanner,null,Modifier.size(18.dp));Text(tr("Сканировать чек","Scan receipt"),fontWeight=FontWeight.SemiBold)}
                         }
-                        // Round icon buttons: type the fiscal ID, add a purchase by hand.
+                        // Round icon buttons: a QR photo from the gallery, type the fiscal ID, add a purchase by hand.
+                        Surface(onClick={photo.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))},shape=CircleShape,color=c.onPrimary.copy(alpha=0.18f),contentColor=c.onPrimary,modifier=Modifier.size(42.dp).testTag("receiptPhoto")) {
+                            Box(contentAlignment=Alignment.Center){Icon(Icons.Outlined.PhotoLibrary,tr("QR-код чека с фото","Receipt QR code from a photo"),Modifier.size(20.dp))}
+                        }
                         Surface(onClick={typeId=true},shape=CircleShape,color=c.onPrimary.copy(alpha=0.18f),contentColor=c.onPrimary,modifier=Modifier.size(42.dp).testTag("typeFiscalId")) {
                             Box(contentAlignment=Alignment.Center){Icon(Icons.Outlined.Keyboard,tr("Ввести фискальный ID","Type the fiscal ID"),Modifier.size(20.dp))}
                         }
@@ -261,17 +271,80 @@ private fun monthName(m:YearMonth):String = m.month.getDisplayName(TextStyle.FUL
     }
 }
 
-@Composable private fun ItemRow(item:PurchaseItem,change:(ShopCategory)->Unit,remove:(()->Unit)?) {
+@Composable private fun ItemRow(item:PurchaseItem,change:(ShopCategory)->Unit,remove:(()->Unit)?,pick:()->Unit) {
     val c=MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().testTag("receiptItem"),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
             Text(item.name,style=MaterialTheme.typography.bodyMedium,fontWeight=FontWeight.SemiBold)
             Text(number(item.quantity)+(item.unit?.let{" $it"}?:"")+" × "+manat(item.price),style=MaterialTheme.typography.bodySmall,color=c.onSurfaceVariant)
+            if(item.category.food)FoodLine(item,pick)
             CategoryChip(item.category,change)
         }
         Text(manat(item.total),style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold)
         if(remove!=null)IconButton(onClick=remove){Icon(Icons.Outlined.Close,tr("Убрать позицию","Remove item"))}
     }
+}
+
+/** The catalog food a line is linked to and its calories; tapping it changes the food or the weight. */
+@Composable private fun FoodLine(item:PurchaseItem,pick:()->Unit) {
+    val c=MaterialTheme.colorScheme
+    val text=when {
+        item.foodId==null->tr("Подобрать продукт для калорий","Pick a food for calories")
+        item.kcal!=null->(item.foodName?:"")+" · ≈ "+number(item.kcal)+tr(" ккал"," kcal")+" ("+number(item.grams)+tr(" г)"," g)")
+        item.kcal100!=null->(item.foodName?:"")+" · "+number(item.kcal100)+tr(" ккал/100 г — укажите вес"," kcal/100 g — enter the weight")
+        else->(item.foodName?:"")+tr(" · калорийность неизвестна"," · calories unknown")
+    }
+    Row(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick=pick).padding(vertical=4.dp).testTag("itemFood"),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+        Icon(if(item.foodId==null)Icons.Outlined.Search else Icons.Outlined.LocalFireDepartment,null,Modifier.size(16.dp),tint=if(item.foodId==null)c.onSurfaceVariant else c.primary)
+        Text(text,style=MaterialTheme.typography.bodySmall,color=if(item.foodId==null)c.onSurfaceVariant else c.primary,fontWeight=if(item.kcal!=null)FontWeight.SemiBold else null,maxLines=2,overflow=TextOverflow.Ellipsis)
+    }
+}
+
+/** Food energy of a purchase, or a hint when no line is linked to a food yet. */
+@Composable private fun EnergyLine(items:List<PurchaseItem>) {
+    val c=MaterialTheme.colorScheme
+    val e=remember(items){purchaseEnergy(items)}
+    if(e.foodItems==0)return
+    if(e.counted>0) {
+        Row(verticalAlignment=Alignment.CenterVertically){
+            Text(tr("Калорийность еды","Food energy"),modifier=Modifier.weight(1f))
+            Text("≈ "+number(e.kcal)+tr(" ккал"," kcal"),fontWeight=FontWeight.Bold,color=c.primary,modifier=Modifier.testTag("purchaseKcal"))
+        }
+        if(e.counted<e.foodItems)Text(tr("Посчитано для ${e.counted} из ${e.foodItems} продуктов — остальные можно подобрать вручную","Counted for ${e.counted} of ${e.foodItems} foods — pick the rest by hand"),style=MaterialTheme.typography.bodySmall,color=c.onSurfaceVariant)
+    } else Text(tr("Калорийность: нажмите «Подобрать продукт» у товара, чтобы посчитать её по базе продуктов","Calories: tap “Pick a food” on an item to count them from the food database"),style=MaterialTheme.typography.bodySmall,color=c.onSurfaceVariant,modifier=Modifier.testTag("purchaseKcal"))
+}
+
+/** Choose the catalog food for a receipt line and the weight bought; the calories follow from them. */
+@Composable private fun FoodPickDialog(vm:AppViewModel,item:PurchaseItem,close:()->Unit,done:(PurchaseItem)->Unit) {
+    var query by remember{mutableStateOf(az.healthchecker.catalog.receiptWords(item.name).take(2).joinToString(" "))}
+    var chosen by remember{mutableStateOf(item.foodId?.let(vm::food))}
+    var grams by remember{mutableStateOf(item.grams?.let{number(it)}?:"")}
+    var found by remember{mutableStateOf<List<Food>>(emptyList())}
+    LaunchedEffect(query){kotlinx.coroutines.delay(250);found=vm.search(query).take(30)}
+    val typed=grams.replace(',','.').toDoubleOrNull()?.takeIf{it>0&&it<=10_000_000}
+    AlertDialog(onDismissRequest=close,
+        title={Text(tr("Продукт и вес","Food and weight"))},
+        text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            Text(item.name,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedTextField(query,{query=it.take(100)},label={Text(tr("Поиск в базе","Search the database"))},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("pickFoodQuery"))
+            Column(Modifier.heightIn(max=240.dp).verticalScroll(rememberScrollState())) {
+                found.forEach{f->
+                    val on=f.id==chosen?.id
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(if(on)MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                        .clickable{chosen=f;if(grams.isBlank())purchaseGrams(item,f.density)?.let{grams=number(it)}}.padding(8.dp).testTag("pickFood"),verticalAlignment=Alignment.CenterVertically) {
+                        Text(f.displayName,style=MaterialTheme.typography.bodyMedium,modifier=Modifier.weight(1f),maxLines=2,overflow=TextOverflow.Ellipsis)
+                        Text(number(f.per100g.kcal)+tr(" ккал"," kcal"),style=MaterialTheme.typography.bodySmall)
+                    }
+                }
+                if(found.isEmpty())Text(tr("Ничего не найдено — сократите запрос","Nothing found — shorten the search"),style=MaterialTheme.typography.bodySmall)
+            }
+            OutlinedTextField(grams,{grams=it.take(10)},label={Text(tr("Куплено, г","Bought, g"))},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),modifier=Modifier.fillMaxWidth().testTag("pickFoodGrams"))
+        }},
+        confirmButton={TextButton(onClick={chosen?.let{f->done(item.withFood(f,f.displayName).let{if(typed!=null)it.copy(grams=typed) else it})}},enabled=chosen!=null,modifier=Modifier.testTag("pickFoodSave")){Text(tr("Готово","Done"))}},
+        dismissButton={Row{
+            if(item.foodId!=null)TextButton(onClick={done(item.withFood(null))}){Text(tr("Отвязать","Unlink"))}
+            TextButton(onClick=close){Text(tr("Отмена","Cancel"))}
+        }})
 }
 
 /** The read receipt before saving: shop, date, items with categories, and a check against the printed total. */
@@ -305,6 +378,7 @@ private fun monthName(m:YearMonth):String = m.month.getDisplayName(TextStyle.FUL
             is ReceiptState.Ready->{
                 var items by remember(state){mutableStateOf(state.parsed.items)}
                 var store by remember(state){mutableStateOf(state.parsed.store?:"")}
+                var picking by remember(state){mutableStateOf<Int?>(null)}
                 val total=state.parsed.total
                 val sum=items.sumOf{it.total}
                 LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("receiptReview"),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
@@ -319,11 +393,12 @@ private fun monthName(m:YearMonth):String = m.month.getDisplayName(TextStyle.FUL
                         Text(if(ok)tr("✓ Сумма позиций совпадает с итогом чека","✓ The items add up to the receipt total")
                             else tr("Сумма позиций ","The items add up to ")+manat(sum)+(total?.let{tr(" — не совпадает с итогом ",", not the total ")+manat(it)+tr(". Сверьте с картинкой чека.",". Check against the receipt picture.")}?:""),
                             style=MaterialTheme.typography.bodySmall,color=if(ok)c.primary else c.error,modifier=Modifier.testTag("receiptCheck"))
+                        EnergyLine(items)
                         TextButton(onClick={full=true}){Icon(Icons.Outlined.Receipt,null);Spacer(Modifier.width(6.dp));Text(tr("Картинка чека","Receipt picture"))}
                     }}
                     item{SectionTitle(count(items.size,"товар","товара","товаров","item","items"),tr("Категорию можно поменять — «Не еда» не входит в траты на еду","Change a category if needed — Non-food is left out of food spending"))}
                     items(items.indices.toList()){i->
-                        ItemRow(items[i],{k->items=items.toMutableList().also{l->l[i]=l[i].copy(category=k)}},{items=items.filterIndexed{j,_->j!=i}})
+                        ItemRow(items[i],{k->items=items.toMutableList().also{l->l[i]=l[i].copy(category=k)}},{items=items.filterIndexed{j,_->j!=i}}){picking=i}
                         HorizontalDivider(Modifier.padding(top=6.dp),color=c.outlineVariant.copy(alpha=0.5f))
                     }
                 }
@@ -334,6 +409,7 @@ private fun monthName(m:YearMonth):String = m.month.getDisplayName(TextStyle.FUL
                         vm.savePurchase(Purchase(UUID.randomUUID().toString(),store.trim(),state.parsed.date?:LocalDate.now().toString(),items,total?:sum,state.fiscalId,state.parsed.time,now.toString(),zone.id))
                     },enabled=items.isNotEmpty()&&!busy,modifier=Modifier.weight(1f).testTag("savePurchase")){Text(tr("Сохранить","Save"))}
                 }
+                picking?.let{i->items.getOrNull(i)?.let{item->FoodPickDialog(vm,item,{picking=null}){x->items=items.toMutableList().also{l->l[i]=x};picking=null}}}
             }
         }
     }
@@ -347,6 +423,8 @@ private fun monthName(m:YearMonth):String = m.month.getDisplayName(TextStyle.FUL
     val c=MaterialTheme.colorScheme
     val context=LocalContext.current
     BackHandler(onBack=back)
+    var picking by remember(p.id){mutableStateOf<Int?>(null)}
+    picking?.let{i->p.items.getOrNull(i)?.let{item->FoodPickDialog(vm,item,{picking=null}){x->vm.savePurchase(p.copy(items=p.items.toMutableList().also{l->l[i]=x}));picking=null}}}
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(start=8.dp,end=8.dp,top=8.dp),verticalAlignment=Alignment.CenterVertically){
             IconButton(onClick=back){Icon(Icons.AutoMirrored.Outlined.ArrowBack,tr("Назад","Back"))}
@@ -357,10 +435,11 @@ private fun monthName(m:YearMonth):String = m.month.getDisplayName(TextStyle.FUL
             item{Panel {
                 Row{Text(tr("Итого","Total"),modifier=Modifier.weight(1f));Text(manat(p.total),fontWeight=FontWeight.Bold)}
                 Row{Text(tr("Из них еда","Of it food"),modifier=Modifier.weight(1f));Text(manat(p.foodTotal),color=c.primary,fontWeight=FontWeight.SemiBold)}
+                EnergyLine(p.items)
                 p.fiscalId?.let{id->TextButton(onClick={openQrLink(context,receiptPageUrl(id))}){Icon(Icons.Outlined.OpenInNew,null);Spacer(Modifier.width(6.dp));Text(tr("Чек в e-kassa","Receipt on e-kassa"))}}
             }}
             items(p.items.indices.toList()){i->
-                ItemRow(p.items[i],{k->vm.savePurchase(p.copy(items=p.items.toMutableList().also{l->l[i]=l[i].copy(category=k)}))},null)
+                ItemRow(p.items[i],{k->vm.savePurchase(p.copy(items=p.items.toMutableList().also{l->l[i]=l[i].copy(category=k)}))},null){picking=i}
                 HorizontalDivider(Modifier.padding(top=6.dp),color=c.outlineVariant.copy(alpha=0.5f))
             }
         }
