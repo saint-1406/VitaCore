@@ -39,6 +39,7 @@ object ReceiptReader {
             return out.toByteArray()
         } catch(e:IOException){throw Failure(offline())} finally{c.disconnect()}
     }
+    private val ocrAvailable:Boolean by lazy { try{System.loadLibrary("mlkit_google_ocr_pipeline");true}catch(e:Throwable){false} }
     private fun unsupported()=tr("На этом устройстве распознавание чеков недоступно — откройте чек в браузере","Receipt reading is not available on this device — open the receipt in a browser")
     private fun offline()=tr("Нет связи с сервисом e-kassa. Проверьте интернет и повторите","Cannot reach the e-kassa service. Check the internet and try again")
 
@@ -47,14 +48,16 @@ object ReceiptReader {
         val src=BitmapFactory.decodeByteArray(bytes,0,bytes.size)?:throw Failure(tr("Не удалось открыть картинку чека","Could not open the receipt picture"))
         val k=if(src.width<900)3 else 1
         val bmp=if(k>1)Bitmap.createScaledBitmap(src,src.width*k,src.height*k,true) else src
-        // Release builds carry the recognition library for ARM phones only; elsewhere loading it fails.
+        // Release builds carry the recognition library for ARM phones only. ML Kit loads it on its own
+        // worker thread, where a missing library crashes the app, so it is loaded here first.
+        if(!ocrAvailable) throw Failure(unsupported())
         val recognizer=try{TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)}catch(e:Throwable){throw Failure(unsupported())}
         try {
-            val text:com.google.mlkit.vision.text.Text=try{suspendCancellableCoroutine{cont->
+            val text=suspendCancellableCoroutine{cont->
                 recognizer.process(InputImage.fromBitmap(bmp,0))
                     .addOnSuccessListener{cont.resume(it)}
                     .addOnFailureListener{cont.resumeWithException(Failure(tr("Не удалось распознать чек","Could not read the receipt")))}
-            }}catch(e:UnsatisfiedLinkError){throw Failure(unsupported())}
+            }
             val words=text.textBlocks.flatMap{b->b.lines.flatMap{l->l.elements.mapNotNull{e->e.boundingBox?.let{r->OcrWord(e.text,r.left,r.top,r.right,r.bottom)}}}}
             return words to bmp.width
         } finally { recognizer.close() }
