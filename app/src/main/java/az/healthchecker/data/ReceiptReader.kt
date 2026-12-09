@@ -32,6 +32,8 @@ object ReceiptReader {
             c.setRequestProperty("Accept","image/*")
             val code=try{c.responseCode}catch(e:IOException){throw Failure(offline())}
             if(code==404||code==400)throw Failure(tr("Чек с таким фискальным ID не найден","No receipt with this fiscal ID"))
+            // 209: e-kassa does not have the receipt (yet) and sends a "Receipt is not found" picture instead.
+            if(code==209)throw Failure(notYet())
             if(code!=200)throw Failure(tr("Сервис e-kassa ответил ошибкой ","The e-kassa service answered with error ")+code)
             if(c.contentType?.startsWith("image/")!=true)throw Failure(tr("Сервис e-kassa не вернул картинку чека — возможно, чек ещё не дошёл до налоговой","The e-kassa service sent no receipt picture — the receipt may not have reached the tax service yet"))
             val out=ByteArrayOutputStream();val buf=ByteArray(32*1024)
@@ -41,6 +43,8 @@ object ReceiptReader {
     }
     private val ocrAvailable:Boolean by lazy { try{System.loadLibrary("mlkit_google_ocr_pipeline");true}catch(e:Throwable){false} }
     private fun unsupported()=tr("На этом устройстве распознавание чеков недоступно — откройте чек в браузере","Receipt reading is not available on this device — open the receipt in a browser")
+    private fun notYet()=tr("Этого чека пока нет в e-kassa. Магазины передают чеки в налоговую с задержкой — обычно за несколько часов, иногда до 7 дней. Сохраните чек и отсканируйте его позже",
+        "This receipt is not on e-kassa yet. Shops send receipts to the tax service with a delay — usually within hours, sometimes up to 7 days. Keep the receipt and scan it later")
     private fun offline()=tr("Нет связи с сервисом e-kassa. Проверьте интернет и повторите","Cannot reach the e-kassa service. Check the internet and try again")
 
     /** Recognised words with boxes; the narrow receipt picture is enlarged first so small print reads reliably. */
