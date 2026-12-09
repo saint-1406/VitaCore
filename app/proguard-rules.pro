@@ -29,3 +29,13 @@
 # Readable stack traces from logcat; retrace them with app/build/outputs/mapping/release/mapping.txt of the same build.
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+
+# ML Kit text recognition (e-kassa receipts): its bundled pipeline reads protobuf-lite messages by field name and
+# loads components by reflection; R8 renaming them breaks recognition in release builds.
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_text_common.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_text_bundled_common.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_common.** { *; }
+-keep class com.google.android.gms.internal.mlkit_common.** { *; }
+-keep class com.google.android.libraries.vision.** { *; }
+-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }

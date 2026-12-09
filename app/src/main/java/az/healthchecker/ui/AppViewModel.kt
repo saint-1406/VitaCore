@@ -403,7 +403,10 @@ class AppViewModel(application:Application):AndroidViewModel(application) {
                 val (parsed,bytes)=withContext(Dispatchers.IO){az.healthchecker.data.ReceiptReader.read(id)}
                 if(parsed.items.isEmpty())ReceiptState.Failed(id,tr("На картинке чека не нашлось товаров. Откройте чек в браузере или добавьте покупку вручную","No items were found on the receipt picture. Open it in a browser or add the purchase by hand"),bytes)
                 else ReceiptState.Ready(id,parsed,bytes)
-            } catch(e:CancellationException){throw e} catch(e:Exception){ReceiptState.Failed(id,e.message?:tr("Не удалось прочитать чек","Could not read the receipt"))}
+            } catch(e:CancellationException){throw e} catch(e:Exception){
+                android.util.Log.w("Receipt","reading failed",e)
+                ReceiptState.Failed(id,(e as? az.healthchecker.data.ReceiptReader.Failure)?.message?:tr("Не удалось распознать чек. Повторите или откройте его в браузере","Could not read the receipt. Retry or open it in a browser"))
+            }
         }
     }
     fun closeReceipt(){receiptJob?.cancel();receipt.value=null}
