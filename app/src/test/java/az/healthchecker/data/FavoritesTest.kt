@@ -24,7 +24,7 @@ class FavoritesTest {
         val s=r.exportSnapshot()
         assertEquals(setOf("pushup"),s.favoriteExercises);assertEquals(setOf("yt:abc"),s.favoriteVideos);assertEquals(setOf("food-1"),s.favoriteFoods)
         val text=BackupCodec.encode(s).toString(Charsets.UTF_8)
-        assertTrue(text.contains("\"schemaVersion\":12"));assertTrue(text.contains("\"favoriteVideos\":[\"yt:abc\"]"))
+        assertTrue(text.contains("\"schemaVersion\":${BackupCodec.SCHEMA_VERSION}"));assertTrue(text.contains("\"favoriteVideos\":[\"yt:abc\"]"))
         val restored=repository();restored.replaceSnapshot(BackupCodec.decode(text.toByteArray()))
         assertEquals(s,restored.exportSnapshot())
     }
