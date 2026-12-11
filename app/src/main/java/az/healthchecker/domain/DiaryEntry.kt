@@ -1,9 +1,13 @@
+@file:OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
 package az.healthchecker.domain
+import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.Serializable
+/** [supplement] is a snapshot of the pill's label when a vitamin or supplement was taken; null for food and drinks. */
 @Serializable data class DiaryEntry(
     val id: String, val foodId: String, val name: String, val quantity: Quantity,
     val grams: Double, val nutrients: Nutrients, val waterMl: Double = 0.0,
-    val instant: String, val zoneId: String, val localDate: String
+    val instant: String, val zoneId: String, val localDate: String,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val supplement: Supplement? = null
 )
 data class NutrientTotal(val value: Double, val complete: Boolean)
 data class DaySummary(val kcal: NutrientTotal, val protein: NutrientTotal, val fat: NutrientTotal, val carbs: NutrientTotal, val waterMl: Double, val fiber: NutrientTotal = NutrientTotal(0.0,true))

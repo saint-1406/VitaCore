@@ -4,13 +4,14 @@ import java.time.ZoneId
 
 /**
  * Parts of the day the Arcade diary groups entries into. Entries carry no meal of their own, so the group comes from
- * the local time the entry was logged at; water is a group of its own whatever the time.
+ * the local time the entry was logged at; water and vitamins are groups of their own whatever the time.
  */
-enum class MealSlot { BREAKFAST, LUNCH, DINNER, LATE, WATER }
+enum class MealSlot { BREAKFAST, LUNCH, DINNER, LATE, WATER, PILLS }
 
 /** 04:00–10:59 breakfast, 11:00–15:59 lunch, 16:00–21:59 dinner, otherwise a late snack. */
 fun mealSlot(e:DiaryEntry):MealSlot {
     if(e.waterMl>0)return MealSlot.WATER
+    if(e.supplement!=null)return MealSlot.PILLS
     val hour=runCatching{Instant.parse(e.instant).atZone(ZoneId.of(e.zoneId)).hour}.getOrDefault(12)
     return when(hour){in 4..10->MealSlot.BREAKFAST;in 11..15->MealSlot.LUNCH;in 16..21->MealSlot.DINNER;else->MealSlot.LATE}
 }

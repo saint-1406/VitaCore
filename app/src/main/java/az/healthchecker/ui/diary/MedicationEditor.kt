@@ -38,10 +38,6 @@ fun medicationSummary(m:Medication):String = listOfNotNull(medKindLabel(m.kind),
     m.timing.takeIf{it!=FoodTiming.ANY}?.let{timingLabel(it).lowercase(Lang.locale)},m.times.takeIf{it.isNotEmpty()}?.joinToString(", "),
     m.endDate?.let{tr("до ","until ")+dayMonth(it)}).joinToString(" · ")
 
-// Substance rows survive rotation as one string: name, amount and unit per row.
-private fun packSubstances(list:List<Triple<String,String,StrengthUnit>>)=list.joinToString("\u0002"){"${it.first}\u0001${it.second}\u0001${it.third.name}"}
-private fun unpackSubstances(s:String)=s.split("\u0002").filter{it.isNotEmpty()}.map{r->r.split("\u0001").let{Triple(it[0],it.getOrElse(1){""},StrengthUnit.entries.find{u->u.name==it.getOrNull(2)}?:StrengthUnit.MG)}}
-
 /** The full card of a medicine, vitamin or supplement; [existing] is null for a new one. */
 @OptIn(ExperimentalLayoutApi::class,ExperimentalMaterial3Api::class)
 @Composable fun MedicationEditor(vm:AppViewModel,existing:Medication?,date:String,back:()->Unit) {
@@ -66,7 +62,7 @@ private fun unpackSubstances(s:String)=s.split("\u0002").filter{it.isNotEmpty()}
     val rows=unpackSubstances(substances)
     val result=runCatching{
         Medication(existing?.id?:"med:"+UUID.randomUUID(),name.trim(),MedKind.valueOf(kind),medForm,
-            rows.filter{it.first.isNotBlank()}.map{(n,a,u)->ActiveSubstance(n.trim(),a.takeIf{it.isNotBlank()}?.let(::parseQuantity),u)},
+            substancesFrom(rows),
             parseQuantity(dose),perDay.trim().toIntOrNull()?:throw IllegalArgumentException(tr("Сколько раз в день — целое число","Doses per day must be a whole number")),
             times.split(',',' ',';').map{it.trim()}.filter{it.isNotEmpty()}.map{t->if(t.length==4&&t[1]==':')"0$t" else t},
             FoodTiming.valueOf(timing),start.ifBlank{null},end.ifBlank{null},purpose.trim(),doctor.trim(),notes.trim(),existing?.archived?:false).also(::validateMedication)
@@ -80,18 +76,7 @@ private fun unpackSubstances(s:String)=s.split("\u0002").filter{it.isNotEmpty()}
         FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)){MedForm.entries.forEach{f->FilterChip(selected=form==f.name,onClick={form=f.name},label={Text(formLabel(f))})}}
         Text(tr("Действующие вещества","Active substances"),style=MaterialTheme.typography.titleSmall)
         Text(tr("Сколько вещества в одной единице формы — например, витамин D3 2000 МЕ в капсуле.","How much is in one unit of the form — e.g. vitamin D3 2000 IU per capsule."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-        rows.forEachIndexed{i,(n,a,u)->
-            fun update(row:Triple<String,String,StrengthUnit>){substances=packSubstances(rows.toMutableList().also{it[i]=row})}
-            Panel {
-                Row(verticalAlignment=Alignment.CenterVertically){
-                    OutlinedTextField(n,{update(Triple(it.take(200),a,u))},label={Text(tr("Вещество","Substance"))},singleLine=true,modifier=Modifier.weight(1f))
-                    IconButton(onClick={substances=packSubstances(rows.filterIndexed{j,_->j!=i})}){Icon(Icons.Outlined.DeleteOutline,tr("Убрать вещество","Remove the substance"))}
-                }
-                OutlinedTextField(a,{update(Triple(n,it.take(12),u))},label={Text(tr("Количество (необязательно)","Amount (optional)"))},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),modifier=Modifier.fillMaxWidth())
-                FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)){StrengthUnit.entries.forEach{s->FilterChip(selected=u==s,onClick={update(Triple(n,a,s))},label={Text(strengthLabel(s))})}}
-            }
-        }
-        if(rows.size<10)TextButton(onClick={substances=packSubstances(rows+Triple("","",StrengthUnit.MG))}){Icon(Icons.Outlined.Add,null);Spacer(Modifier.width(6.dp));Text(tr("Добавить вещество","Add a substance"))}
+        SubstanceFields(substances){substances=it}
         Text(tr("Как принимать","How to take"),style=MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement=Arrangement.spacedBy(12.dp)){
             OutlinedTextField(dose,{dose=it.take(8)},label={Text(tr("За раз","Per dose")+", ${doseUnit(medForm)}")},singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),modifier=Modifier.weight(1f).testTag("medDose"))

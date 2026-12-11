@@ -22,6 +22,7 @@ fun validateSnapshot(s:UserSnapshot) {
     s.goals.forEach { g -> LocalDate.parse(g.effectiveFrom);listOf(g.kcal,g.protein,g.waterMl,g.fat,g.carbs).forEach { require(it==null || it.isFinite() && it>0 && it<=100000) } }
     s.completedDays.forEach{LocalDate.parse(it)}
     s.customFoods.forEach{ f -> require(f.id.startsWith("custom:") && f.name.isNotBlank() && f.name.length<=200 && f.aliases.size<=30);nutrient(f.per100g,1000.0);require(f.per100g.kcal!=null);require(f.density==null || f.density.isFinite() && f.density>0 && f.density<=20);f.portions.forEach{require(it.grams.isFinite() && it.grams>0 && it.grams<=200000)}
+        f.supplement?.let{validateSupplement(it);require(f.portions.isNotEmpty())}
         f.recipe?.let{r->
             require(r.ingredients.size in 1..100 && (r.cookedGrams==null || r.cookedGrams.isFinite() && r.cookedGrams>0 && r.cookedGrams<=200000) && (r.servings==null || r.servings in 1..100) && r.icon.length in 1..20)
             r.ingredients.forEach{i->require(i.name.isNotBlank() && i.name.length<=500 && i.foodId.length<=200 && i.grams.isFinite() && i.grams>0 && i.grams<=100000 && i.quantity.value.isFinite() && i.quantity.value>0 && i.quantity.value<=100000);nutrient(i.nutrients,1000000.0)}
@@ -31,6 +32,7 @@ fun validateSnapshot(s:UserSnapshot) {
         require(e.grams.isFinite() && e.grams>0 && e.grams<=100000 && e.waterMl.isFinite() && e.waterMl in 0.0..100000.0)
         require(e.quantity.value.isFinite() && e.quantity.value>0 && e.quantity.value<=100000)
         if(e.quantity.unit==Measure.PIECES)require(e.quantity.portionGrams!=null && e.quantity.portionGrams.isFinite() && e.quantity.portionGrams>0)
+        e.supplement?.let(::validateSupplement)
         nutrient(e.nutrients,1000000.0);Instant.parse(e.instant);ZoneId.of(e.zoneId);LocalDate.parse(e.localDate)
     }
     s.workouts.forEach { w ->

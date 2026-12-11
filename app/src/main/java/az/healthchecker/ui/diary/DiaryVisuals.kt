@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.RestaurantMenu
 import androidx.compose.material.icons.outlined.WaterDrop
+import androidx.compose.material.icons.outlined.Medication
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -91,9 +92,10 @@ data class MacroColors(val protein:Color,val fat:Color,val carbs:Color)
 }
 
 /** Round badge before an entry: a drop for water, a plate for the user's dishes, otherwise the food's first letter. */
-@Composable fun EntryBadge(name:String,water:Boolean,dish:Boolean,size:androidx.compose.ui.unit.Dp=40.dp) {
+@Composable fun EntryBadge(name:String,water:Boolean,dish:Boolean,size:androidx.compose.ui.unit.Dp=40.dp,pill:Boolean=false) {
     Box(Modifier.size(size).clip(if(az.healthchecker.ui.theme.LocalArcade.current)androidx.compose.ui.graphics.RectangleShape else CircleShape).background(MaterialTheme.colorScheme.primaryContainer),contentAlignment=Alignment.Center) {
         when {
+            pill->Icon(Icons.Outlined.Medication,null,tint=MaterialTheme.colorScheme.onPrimaryContainer,modifier=Modifier.size(20.dp))
             water->Icon(Icons.Outlined.WaterDrop,null,tint=MaterialTheme.colorScheme.onPrimaryContainer,modifier=Modifier.size(20.dp))
             dish->Icon(Icons.Outlined.RestaurantMenu,null,tint=MaterialTheme.colorScheme.onPrimaryContainer,modifier=Modifier.size(20.dp))
             else->Text(name.trim().take(1).uppercase(Lang.locale),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.onPrimaryContainer)

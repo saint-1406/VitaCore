@@ -4,7 +4,7 @@ import java.time.ZoneId
 fun makeEntry(id:String,food:Food,q:Quantity,date:String,old:DiaryEntry?,now:Instant,zone:ZoneId):DiaryEntry {
     val c=calculate(food,q)
     // An edit keeps the entry on its original calendar day, even if the selected date moved past midnight.
-    return DiaryEntry(id,food.id,food.name,q,c.grams,c.nutrients,if(food.isWater)c.grams else 0.0,old?.instant?:now.toString(),old?.zoneId?:zone.id,old?.localDate?:date)
+    return DiaryEntry(id,food.id,food.name,q,c.grams,c.nutrients,if(food.isWater)c.grams else 0.0,old?.instant?:now.toString(),old?.zoneId?:zone.id,old?.localDate?:date,food.supplement)
 }
 fun advanceSelectedDate(selected:String,previousToday:String,today:String):String = if(selected==previousToday)today else selected
 fun isLogged(day:DayState):Boolean = day.entries.isNotEmpty()||day.completed

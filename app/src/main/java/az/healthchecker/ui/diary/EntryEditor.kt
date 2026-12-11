@@ -25,6 +25,12 @@ import az.healthchecker.ui.kit.Button
     val initial=(old?:template)?.quantity?:settings.lastPortions[food.id]
     val day=old?.localDate?:(if(useMealDraft)draft?.date else null)?:date
     val hasDraft=useMealDraft&&draft?.items?.isNotEmpty()==true
+    // A vitamin is counted in capsules or tablets and goes straight into the diary, outside the meal being put together.
+    if(food.supplement!=null&&useMealDraft){
+        PillPortionEditor(food,initial,id,(if(old==null)tr("Приём · ","Dose · ") else tr("Изменить приём · ","Edit dose · "))+dayMonth(old?.localDate?:date),
+            if(old!=null)tr("Сохранить изменения","Save changes") else tr("Принял","Taken"),busy,back){q->vm.saveEntry(id,food,q,old?.localDate?:date,old){if(old==null)logged(date) else back()}}
+        return
+    }
     PortionEditor(food,initial,id,if(old==null)tr("Добавление · ","Adding · ")+dayMonth(day) else tr("Редактирование записи","Editing the entry"),
         if(old!=null)tr("Сохранить изменения","Save changes")else if(hasDraft)tr("Записать всё","Log all")else tr("Добавить в дневник","Add to diary"),busy,back,
         secondaryLabel=if(old==null&&useMealDraft)tr("Добавить ещё","Add another")else null,
@@ -35,6 +41,7 @@ import az.healthchecker.ui.kit.Button
 /** Amount form shared by diary entries and dish ingredients: units, editable piece weight and a live nutrient preview. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable fun PortionEditor(food:Food,initial:Quantity?,id:String,subtitle:String,confirmLabel:String,busy:Boolean,back:()->Unit,secondaryLabel:String?=null,secondary:((Quantity)->Unit)?=null,confirm:(Quantity)->Unit) {
+    if(food.supplement!=null){PillPortionEditor(food,initial,id,subtitle,confirmLabel,busy,back,confirm);return}
     // ML needs a density this food may lack.
     val start=initial?.takeIf{it.unit!=Measure.ML||food.density!=null}
     // Drinks start in millilitres at their usual glass, can or bottle; other foods with a volume (milk, yogurt) offer millilitres too.

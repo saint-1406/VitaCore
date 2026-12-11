@@ -138,7 +138,7 @@ class AppViewModel(application:Application):AndroidViewModel(application) {
     fun foodFor(entry:DiaryEntry):Food {
         val catalogFood=catalog?.byId(entry.foodId)
         return Food(entry.foodId,entry.name,per100g=entry.nutrients.times(100/entry.grams),portions=entry.quantity.portionGrams?.let{listOf(Portion("Порция записи",it,"Logged portion"))}?:emptyList(),density=if(entry.quantity.unit==Measure.ML)entry.grams/entry.quantity.value else null,source="Сохранённая запись",isWater=entry.waterMl>0,
-            nameEn=catalogFood?.nameEn,sourceEn="Saved entry")
+            nameEn=catalogFood?.nameEn,sourceEn="Saved entry",supplement=entry.supplement)
     }
     fun action(onSuccess:()->kotlin.Unit = {},block:suspend ()->kotlin.Unit) {
         if(busy.value)return
@@ -154,6 +154,12 @@ class AppViewModel(application:Application):AndroidViewModel(application) {
     fun saveEntry(id:String,food:Food,q:Quantity,date:String,old:DiaryEntry?,done:()->kotlin.Unit) = action(done) {
         repository.upsertEntry(makeEntry(id,food,q,date,old,Instant.now(),ZoneId.systemDefault()))
         preferences.portion(food.id,q)
+    }
+    /** One tap on a vitamin: the label dose is logged now, with undo. */
+    fun takePill(food:Food,date:String)=action {
+        val s=food.supplement?:return@action
+        val e=makeEntry(UUID.randomUUID().toString(),food,pillQuantity(food,settings.value.lastPortions[food.id]?.takeIf{it.unit==Measure.PIECES}?.value?:s.dose),date,null,Instant.now(),ZoneId.systemDefault())
+        repository.upsertEntry(e);offerUndo(tr("Записан приём: ","Dose logged: ")+food.displayName){repository.deleteEntry(e.id)}
     }
     fun toggleFavorite(id:String)=action { repository.setFavorite(id,id !in snapshot.value.favoriteFoods) }
     fun toggleFavoriteExercise(id:String)=action { repository.setFavoriteWorkout(az.healthchecker.data.FAVORITE_EXERCISE,id,id !in snapshot.value.favoriteExercises) }

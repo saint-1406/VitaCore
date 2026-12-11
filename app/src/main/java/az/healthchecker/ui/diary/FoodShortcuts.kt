@@ -20,8 +20,8 @@ import az.healthchecker.ui.kit.FilledTonalButton
 /** Horizontal shortcuts keep daily food entry close to the top even with a long diary. */
 @Composable fun FoodShortcuts(vm:AppViewModel,snapshot:UserSnapshot,date:String,repeat:(DiaryEntry)->Unit,select:(Food)->Unit,openMeals:()->Unit,openDraft:()->Unit) {
     val loaded by vm.catalogCount.collectAsStateWithLifecycle()
-    val favorites=remember(snapshot.favoriteFoods,snapshot.customFoods,loaded,Lang.current){snapshot.favoriteFoods.mapNotNull{vm.food(it)}.sortedBy{it.displayName}.take(12)}
-    val recent=remember(snapshot.entries){snapshot.entries.asSequence().filter{it.waterMl==0.0}.sortedByDescending{it.instant}.distinctBy{it.foodId}.take(5).toList()}
+    val favorites=remember(snapshot.favoriteFoods,snapshot.customFoods,loaded,Lang.current){snapshot.favoriteFoods.mapNotNull{vm.food(it)}.filter{it.supplement==null}.sortedBy{it.displayName}.take(12)}
+    val recent=remember(snapshot.entries){snapshot.entries.asSequence().filter{it.waterMl==0.0&&it.supplement==null}.sortedByDescending{it.instant}.distinctBy{it.foodId}.take(5).toList()}
     // Slim chip rows with a small caption each: favourites, recent foods (with the amount last time) and saved meals.
     Column(verticalArrangement=Arrangement.spacedBy(2.dp)) {
         if(favorites.isNotEmpty()) {

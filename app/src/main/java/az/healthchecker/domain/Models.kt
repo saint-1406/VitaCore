@@ -16,7 +16,9 @@ import kotlinx.serialization.Serializable
     @EncodeDefault(EncodeDefault.Mode.NEVER) val productPhoto:String? = null,
     @EncodeDefault(EncodeDefault.Mode.NEVER) val hidden:Boolean = false,
     /** Shelf in the food search ([FoodCategory.id]); catalog foods only. */
-    @EncodeDefault(EncodeDefault.Mode.NEVER) val category:String? = null)
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val category:String? = null,
+    /** Set for vitamins and supplements: logged in capsules or tablets and shown as a pill (schema 15). */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val supplement:Supplement? = null)
 @Serializable enum class Measure { GRAMS, PIECES, ML }
 @Serializable data class Quantity(val value: Double, val unit: Measure, val portionGrams: Double? = null)
 data class CalculatedPortion(val grams: Double, val nutrients: Nutrients)

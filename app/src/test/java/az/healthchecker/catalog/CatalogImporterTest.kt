@@ -109,7 +109,12 @@ class CatalogImporterTest {
     }
     @Test fun everyFoodIsOnAShelfAndShelvesNarrowTheSearch() {
         assertTrue(catalog.foods.all{FoodCategory.of(it.category)!=null})
-        FoodCategory.entries.forEach{c->assertTrue(c.id,catalog.search("",emptyList(),category=c).size==50)}
+        FoodCategory.entries.filter{it!=FoodCategory.SUPPLEMENTS}.forEach{c->assertTrue(c.id,catalog.search("",emptyList(),category=c).size==50)}
+        // The vitamins shelf holds the label-copied supplements, and the user's own vitamins join it.
+        assertEquals(SUPPLEMENT_CATALOG.map{it.id}.toSet(),catalog.search("",emptyList(),category=FoodCategory.SUPPLEMENTS).map{it.id}.toSet())
+        val ownPill=Food("custom:d3","Витамин D3",per100g=Nutrients(0.0),portions=listOf(Portion("Таблетка",1.0)),supplement=Supplement())
+        assertTrue("custom:d3" in catalog.search("",listOf(ownPill),category=FoodCategory.SUPPLEMENTS).map{it.id})
+        assertTrue("supp:grassberg-omega3-premium-1200" in catalog.search("омега 3",emptyList()).take(5).map{it.id})
         fun shelf(c:FoodCategory,q:String="")=catalog.search(q,emptyList(),category=c).map{it.id}
         assertTrue(shelf(FoodCategory.FAST_FOOD).take(20).all{catalog.byId(it)!!.common});assertTrue(shelf(FoodCategory.FAST_FOOD).take(20).count{it.startsWith("local:kfc-")}>=10)
         assertTrue("local:kfc-twister-spicy" in shelf(FoodCategory.FAST_FOOD,"твистер"))

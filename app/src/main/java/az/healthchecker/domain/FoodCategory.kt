@@ -7,7 +7,7 @@ package az.healthchecker.domain
  */
 enum class FoodCategory(val id:String) {
     FAST_FOOD("fastfood"), DISHES("dishes"), COFFEE("coffee"), DRINKS("drinks"), ALCOHOL("alcohol"), SWEETS("sweets"), SNACKS("snacks"),
-    DAIRY("dairy"), MEAT("meat"), FISH("fish"), FRUIT_VEG("fruitveg"), GRAINS("grains"), INGREDIENTS("ingredients");
+    DAIRY("dairy"), MEAT("meat"), FISH("fish"), FRUIT_VEG("fruitveg"), GRAINS("grains"), INGREDIENTS("ingredients"), SUPPLEMENTS("supplements");
     companion object { fun of(id:String?):FoodCategory? = entries.find{it.id==id} }
 }
 
@@ -16,5 +16,5 @@ fun foodCategoryLabel(c:FoodCategory):String = when(c) {
     FoodCategory.DRINKS->tr("Напитки","Drinks");FoodCategory.ALCOHOL->tr("Алкоголь","Alcohol");FoodCategory.SWEETS->tr("Сладкое","Sweets")
     FoodCategory.SNACKS->tr("Снеки и орехи","Snacks & nuts");FoodCategory.DAIRY->tr("Молочное и яйца","Dairy & eggs");FoodCategory.MEAT->tr("Мясо и птица","Meat & poultry")
     FoodCategory.FISH->tr("Рыба","Fish & seafood");FoodCategory.FRUIT_VEG->tr("Фрукты и овощи","Fruit & veg");FoodCategory.GRAINS->tr("Хлеб и крупы","Bread & grains")
-    FoodCategory.INGREDIENTS->tr("Ингредиенты","Ingredients")
+    FoodCategory.INGREDIENTS->tr("Ингредиенты","Ingredients");FoodCategory.SUPPLEMENTS->tr("Витамины и БАД","Vitamins & supplements")
 }

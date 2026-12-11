@@ -77,6 +77,7 @@ import az.healthchecker.ui.theme.rounded
     var ingredientFood by rememberSaveable{mutableStateOf("")}
     var dishFromInventory by rememberSaveable{mutableStateOf(false)}
     var medicationId by rememberSaveable{mutableStateOf("")}
+    var pillBack by rememberSaveable{mutableStateOf("vitamins")}
     // Exercise search and the exercise form go back to where they were opened: the training tab or the workout screen.
     var returnTo by rememberSaveable{mutableStateOf("main")}
     var progressExercise by rememberSaveable{mutableStateOf("")}
@@ -103,7 +104,7 @@ import az.healthchecker.ui.theme.rounded
     fun openDish(existing:Food?,fromInventory:Boolean=false){if(existing!=null||vm.dish.value==null)vm.startDish(existing);dishFromInventory=fromInventory;route="dish"}
     fun editMedication(m:Medication?){medicationId=m?.id?:"";route="medication"}
     fun editIngredient(index:Int){ingredientIndex=index;ingredientFood=vm.dish.value?.ingredients?.getOrNull(index)?.foodId?:"";route="dish-ingredient"}
-    BackHandler(route!="main"){route=when(route){"search"->foodSearchBack;"barcode"->barcodeBack;"custom"->"search";"dish"->if(dishFromInventory)ProfileRoutes.INVENTORY else "search";"appearance"->ProfileRoutes.LOOK;"workout"->returnTo;"dish-search","dish-ingredient"->"dish";"exercise-search"->returnTo;"editor"->entryBack;"meal-item"->"meal";"video"->videoBack;"exercise-progress"->"progress";else->"main"}}
+    BackHandler(route!="main"){route=when(route){"search"->foodSearchBack;"barcode"->barcodeBack;"custom"->"search";"custom-pill"->pillBack;"vitamins"->"main";"dish"->if(dishFromInventory)ProfileRoutes.INVENTORY else "search";"appearance"->ProfileRoutes.LOOK;"workout"->returnTo;"dish-search","dish-ingredient"->"dish";"exercise-search"->returnTo;"editor"->entryBack;"meal-item"->"meal";"video"->videoBack;"exercise-progress"->"progress";else->"main"}}
     UpdateEffects(updates,ready&&snapshot.onboarded)
     LaunchedEffect(notice){if(notice!=null){delay(8000);vm.dismissNotice()}}
     // A receipt scanned in the diary scanner opens on the Shopping tab.
@@ -162,7 +163,9 @@ import az.healthchecker.ui.theme.rounded
                 else if(!snapshot.onboarded&&route==ProfileRoutes.SETUP)SetupScreen(vm,{route="main"}){route=ProfileRoutes.PROGRAM;tab=3}
                 else if(!snapshot.onboarded)ProfileScreen(vm,true,{folderPicker.launch(null)},{restorePicker.launch(arrayOf("application/zip","application/octet-stream","application/json","text/plain"))}){route=it}
                 else when(route) {
-                    "search" -> FoodSearchScreen(vm,tr("Что вы съели?","What did you eat?"),{route=foodSearchBack},{add(it.id)},{route="custom"},{openDish(null)},{openDish(it)},scan={barcodeBack="search";route="barcode"})
+                    "search" -> FoodSearchScreen(vm,tr("Что вы съели?","What did you eat?"),{route=foodSearchBack},{add(it.id)},{route="custom"},{openDish(null)},{openDish(it)},scan={barcodeBack="search";route="barcode"},pill={pillBack="search";route="custom-pill"})
+                    // "Log a vitamin" in the diary opens the search on the vitamins shelf.
+                    "vitamins" -> FoodSearchScreen(vm,tr("Витамины и БАД","Vitamins & supplements"),{route="main"},{add(it.id)},{pillBack="vitamins";route="custom-pill"},null,{},scan={barcodeBack="vitamins";route="barcode"},startCategory=FoodCategory.SUPPLEMENTS,pill={pillBack="vitamins";route="custom-pill"})
                     "barcode" -> BarcodeScreen(vm,{route=barcodeBack}){food->if(barcodeBack=="dish-search"){ingredientIndex=-1;ingredientFood=food.id;route="dish-ingredient"}else add(food.id)}
                     "meals" -> SavedMealsScreen(vm,snapshot,date,{route="main"}){meal->vm.addSavedMeal(meal,date){route="meal"}}
                     "meal" -> mealDraft?.let{d->MealDraftScreen(vm,d,{route="main"},{foodSearch("meal")},{item->mealItemId=item.id;route="meal-item"}){vm.commitMealDraft{day->date=day;tab=1;route="main"}}}
@@ -191,7 +194,8 @@ import az.healthchecker.ui.theme.rounded
                     "exercise-progress" -> az.healthchecker.ui.training.ExerciseProgressScreen(vm,snapshot,progressExercise,{route="progress"},::editWorkout)
                     "videos" -> VideoLibraryScreen(vm,snapshot,{route="main"}){videoId=it;videoBack="videos";route="video"}
                     "video" -> VideoScreen(vm,snapshot,date,videoId,{route=videoBack})
-                    "custom" -> CustomFoodEditor(vm,{route="search"})
+                    "custom" -> CustomFoodEditor(vm){route="search"}
+                    "custom-pill" -> CustomFoodEditor(vm,true){route=pillBack}
                     "medication" -> MedicationEditor(vm,snapshot.medications.find{it.id==medicationId},date,{route="main"})
                     "steps" -> StepsScreen(vm,snapshot,date,{tab=3;route=ProfileRoutes.WATCH},{route="main"})
                     "photo" -> photos.find{it.fileName==photoName}?.let{p->PhotoEntryScreen(vm,snapshot,p,{route="main"}){moved->photoName=moved.fileName}}
@@ -224,7 +228,7 @@ import az.healthchecker.ui.theme.rounded
                         0 -> if(arcadeOn)az.healthchecker.ui.dashboard.ArcadeDashboard(vm,snapshot,date,backupError,{tab=1;foodSearch()},{vm.water(date)},{tab=3;route=ProfileRoutes.BACKUP},{tab=2},{route="steps"},{route="protein"},{tab=1},{route="meal"},{folderPicker.launch(null)},
                             {tab=3;route=ProfileRoutes.ENERGY},{tab=3;route=ProfileRoutes.WATCH}){leaveFor("exercise-search")}
                         else DashboardScreen(vm,snapshot,date,backupError,{tab=1;foodSearch()},{vm.water(date)},::edit,{tab=3;route=ProfileRoutes.BACKUP},{tab=2},{route="steps"},{route="protein"},{tab=1},{route="meal"},{folderPicker.launch(null)},openExpenditure={tab=3;route=ProfileRoutes.ENERGY},openWatch={tab=3;route=ProfileRoutes.WATCH},openStreaks={route="streaks"},openYear={route="year"})
-                        1 -> DiaryScreen(vm,snapshot,date,{foodSearch()},::edit,{e->add(e.foodId,e.id)},::editMedication,
+                        1 -> DiaryScreen(vm,snapshot,date,{foodSearch()},::edit,{e->add(e.foodId,e.id)},::editMedication,{route="vitamins"},
                             openPhoto={photoName=it.fileName;route="photo"},selectFood={add(it.id)},openMeals={route="meals"},openDraft={route="meal"},openProfile={tab=3;route=ProfileRoutes.BACKUP},chooseFolder={folderPicker.launch(null)})
                         2 -> TrainingScreen(vm,snapshot,date,rememberTodayPlan(vm,snapshot,date,variant),{leaveFor("exercise-search")},{route="workout-now"},::editWorkout,{tab=3;route=ProfileRoutes.BODY},{logExercise(it,null)},{videoId=it;videoBack="main";route="video"},{route="videos"}){route="progress"}
                         4 -> ExploreHomeScreen()

@@ -48,7 +48,8 @@ fun UserSnapshot.yearReview(year:Int,zone:ZoneId=ZoneId.systemDefault()):YearRev
     val prefix="$year-"
     fun inYear(date:String)=date.startsWith(prefix)
     val food=entries.filter{inYear(it.localDate)}
-    val meals=food.filter{it.waterMl<=0.0||it.nutrients.kcal?.let{k->k>0}==true}
+    // Pills are counted with medicine doses, not as meals.
+    val meals=food.filter{it.supplement==null&&(it.waterMl<=0.0||it.nutrients.kcal?.let{k->k>0}==true)}
     val byDay=food.groupBy{it.localDate}
     fun goalOn(d:String)=goals.filter{it.effectiveFrom<=d}.maxByOrNull{it.effectiveFrom}
     val goalDays=byDay.count{(d,e)->val g=goalOn(d)?.kcal?:return@count false;g>0&&e.sumOf{it.nutrients.kcal?:0.0} in g*0.9..g*1.1}
@@ -87,7 +88,7 @@ fun UserSnapshot.yearReview(year:Int,zone:ZoneId=ZoneId.systemDefault()):YearRev
         wt.firstOrNull()?.kg,wt.lastOrNull()?.kg,wt.size,
         p.size,p.sumOf{it.total},p.sumOf{it.foodTotal},topStore,
         findings,walks.size,walks.sumOf{it.distanceMeters},places,
-        medicationIntakes.count{inYear(it.localDate)})
+        medicationIntakes.count{inYear(it.localDate)}+food.count{it.supplement!=null})
 }
 
 /** The recap is offered on the overview from 1 December to 31 January; in January it is about the year just ended. */

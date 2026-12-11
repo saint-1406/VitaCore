@@ -43,17 +43,17 @@ fun foodCategoryIcon(c:FoodCategory?):ImageVector = when(c) {
     FoodCategory.DRINKS->Icons.Outlined.LocalDrink;FoodCategory.ALCOHOL->Icons.Outlined.WineBar;FoodCategory.SWEETS->Icons.Outlined.Cake
     FoodCategory.SNACKS->Icons.Outlined.Cookie;FoodCategory.DAIRY->Icons.Outlined.Egg;FoodCategory.MEAT->Icons.Outlined.KebabDining
     FoodCategory.FISH->Icons.Outlined.SetMeal;FoodCategory.FRUIT_VEG->Icons.Outlined.Eco;FoodCategory.GRAINS->Icons.Outlined.BakeryDining
-    FoodCategory.INGREDIENTS->Icons.Outlined.Kitchen;null->Icons.Outlined.Restaurant
+    FoodCategory.INGREDIENTS->Icons.Outlined.Kitchen;FoodCategory.SUPPLEMENTS->Icons.Outlined.Medication;null->Icons.Outlined.Restaurant
 }
 
 /**
  * "What did you eat?": a search bar, shelves to jump to (fast food, coffee, drinks, ingredients…), the all / favourites /
  * own switch and compact result rows. [dish] is null when picking an ingredient: then only the search is shown.
  */
-@Composable fun FoodSearchScreen(vm:AppViewModel,title:String,back:()->Unit,select:(Food)->Unit,custom:(()->Unit)?,dish:(()->Unit)?,editDish:(Food)->Unit,scan:(()->Unit)?=null) {
+@Composable fun FoodSearchScreen(vm:AppViewModel,title:String,back:()->Unit,select:(Food)->Unit,custom:(()->Unit)?,dish:(()->Unit)?,editDish:(Food)->Unit,scan:(()->Unit)?=null,startCategory:FoodCategory?=null,pill:(()->Unit)?=null) {
     var query by rememberSaveable{mutableStateOf("")};var results by remember{mutableStateOf(emptyList<Food>())};var loading by remember{mutableStateOf(true)}
     var filterName by rememberSaveable{mutableStateOf(FoodFilter.ALL.name)}
-    var categoryId by rememberSaveable{mutableStateOf<String?>(null)}
+    var categoryId by rememberSaveable{mutableStateOf(startCategory?.id)}
     val filter=FoodFilter.valueOf(filterName);val category=FoodCategory.of(categoryId)
     val snapshot by vm.snapshot.collectAsState()
     val busy by vm.busy.collectAsState()
@@ -86,6 +86,7 @@ fun foodCategoryIcon(c:FoodCategory?):ImageVector = when(c) {
                     Text(title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(top=4.dp))
                     FoodCreationActions(custom,dish)
                 }
+                if(category==FoodCategory.SUPPLEMENTS&&pill!=null)item{AssistChip(onClick=pill,label={Text(tr("Свой витамин по этикетке","Own vitamin from a label"))},leadingIcon={Icon(Icons.Outlined.Add,null,Modifier.size(18.dp))},modifier=Modifier.testTag("createPill"))}
                 if(category!=null)item{Text(foodCategoryLabel(category)+if(query.isBlank())tr(" · популярное"," · popular") else "",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(top=4.dp).testTag("categoryTitle"))}
                 if(loading)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
                 if(!loading&&results.isEmpty())item {
@@ -106,7 +107,9 @@ fun foodCategoryIcon(c:FoodCategory?):ImageVector = when(c) {
 /** Quick navigation between shelves: "All" plus every category, tapping the chosen one again clears it. */
 @Composable private fun CategoryShelves(current:FoodCategory?,roomy:Boolean,choose:(FoodCategory?)->Unit) {
     val shelves=listOf<FoodCategory?>(null)+FoodCategory.entries
-    LazyRow(horizontalArrangement=Arrangement.spacedBy(if(roomy)10.dp else 8.dp),modifier=Modifier.fillMaxWidth().testTag("categoryShelves")) {
+    // A shelf chosen before opening (the vitamins) is scrolled into view.
+    val row=rememberLazyListState(initialFirstVisibleItemIndex=maxOf(0,shelves.indexOf(current)-1))
+    LazyRow(state=row,horizontalArrangement=Arrangement.spacedBy(if(roomy)10.dp else 8.dp),modifier=Modifier.fillMaxWidth().testTag("categoryShelves")) {
         items(shelves,key={it?.id?:"all"}){c->
             val on=c==current
             val label=c?.let(::foodCategoryLabel)?:tr("Все категории","All categories")
@@ -130,12 +133,14 @@ fun foodCategoryIcon(c:FoodCategory?):ImageVector = when(c) {
     Surface(Modifier.fillMaxWidth().clickable(onClick=open),shape=rounded(16.dp),color=MaterialTheme.colorScheme.surface) {
         Row(Modifier.padding(start=12.dp,top=8.dp,bottom=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(36.dp).background(MaterialTheme.colorScheme.primary.copy(alpha=0.14f),CircleShape),contentAlignment=Alignment.Center) {
-                Icon(if(f.recipe!=null)Icons.Outlined.MenuBook else foodCategoryIcon(FoodCategory.of(f.category)),null,Modifier.size(20.dp),tint=MaterialTheme.colorScheme.primary)
+                Icon(if(f.supplement!=null)Icons.Outlined.Medication else if(f.recipe!=null)Icons.Outlined.MenuBook else foodCategoryIcon(FoodCategory.of(f.category)),null,Modifier.size(20.dp),tint=MaterialTheme.colorScheme.primary)
             }
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
                 Text(f.displayName,style=MaterialTheme.typography.titleSmall,maxLines=2,overflow=TextOverflow.Ellipsis)
                 val n=f.per100g
-                Text("${number(n.kcal)} $KCAL · ${tr("Б","P")} ${number(n.protein,1)} · ${tr("Ж","F")} ${number(n.fat,1)} · ${tr("У","C")} ${number(n.carbs,1)} · 100 $G",
+                val pill=f.supplement
+                if(pill!=null)Text(doseLabel(pill.form,1.0)+": "+supplementLine(pill,1.0,2),style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1,overflow=TextOverflow.Ellipsis)
+                else Text("${number(n.kcal)} $KCAL · ${tr("Б","P")} ${number(n.protein,1)} · ${tr("Ж","F")} ${number(n.fat,1)} · ${tr("У","C")} ${number(n.carbs,1)} · 100 $G",
                     style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1,overflow=TextOverflow.Ellipsis)
                 val other=f.nameEn?.let{en->(if(Lang.en)f.name else en).takeIf{it!=f.displayName}}
                 val notes=listOfNotNull(f.recipe?.let{tr("своё блюдо, ","your dish, ")+count(it.ingredients.size,"ингредиент","ингредиента","ингредиентов","ingredient","ingredients")},other)+foodBadges(f)

@@ -7,7 +7,7 @@ import az.healthchecker.domain.withVolume
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.decodeFromString
 class CatalogImporter(context:Context) {
-    val foods:List<Food> = context.assets.open("catalog/foods.json").bufferedReader().use{Json.decodeFromString<List<Food>>(it.readText())}.map{it.withVolume()}
+    val foods:List<Food> = context.assets.open("catalog/foods.json").bufferedReader().use{Json.decodeFromString<List<Food>>(it.readText())}.map{it.withVolume()}+az.healthchecker.domain.SUPPLEMENT_CATALOG
     /** Hidden foods stay resolvable by id for old diary entries, favourites and meals, but search does not offer them. */
     private val index=foods.mapIndexedNotNull{i,f->if(f.hidden)null else SearchEntry(f,i,f.common)}
     private val ids=foods.associateBy{it.id}
@@ -16,7 +16,7 @@ class CatalogImporter(context:Context) {
     /** [category] narrows the search to one shelf; the user's own foods have none, so they drop out of it. */
     fun search(query:String,custom:List<Food>,limit:Int=50,filter:FoodFilter=FoodFilter.ALL,favorites:Set<String> = emptySet(),category:FoodCategory?=null):List<Food> {
         val own=custom.mapIndexed{i,f->SearchEntry(f,i-custom.size,true)}
-        fun List<SearchEntry>.shelf()=if(category==null)this else filter{it.food.category==category.id}
+        fun List<SearchEntry>.shelf()=if(category==null)this else filter{it.food.category==category.id||category==FoodCategory.SUPPLEMENTS&&it.food.supplement!=null}
         // A favourite stays listed even if the catalog later hides that food from general search.
         if(filter==FoodFilter.FAVORITES)return rankSearch(query,(own+foods.mapIndexed{i,f->SearchEntry(f,i,f.common)}).filter{it.food.id in favorites}.shelf(),limit)
         val pool=own+(if(filter==FoodFilter.OWN)emptyList()else if(category==null)index else byCategory[category.id].orEmpty())

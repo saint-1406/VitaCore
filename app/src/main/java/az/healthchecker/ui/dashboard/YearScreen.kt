@@ -204,7 +204,7 @@ private fun slidesFor(r:YearReview,profile:Profile?):List<Slide> = buildList {
             (tr("Литров воды","Litres of water") to number(r.waterMl/1000)).takeIf{r.waterMl>0},
             (tr("Тренировочных дней","Training days") to "${r.workoutDays}").takeIf{r.workoutDays>0},
             (tr("Шагов","Steps") to thousands(r.steps)).takeIf{r.steps>0},
-            (tr("Приёмов лекарств","Medication doses") to "${r.medicationIntakes}").takeIf{r.medicationIntakes>0},
+            (tr("Приёмов витаминов и лекарств","Vitamin and medicine doses") to "${r.medicationIntakes}").takeIf{r.medicationIntakes>0},
         ))
     })
 }

@@ -44,7 +44,7 @@ private val labelStateSaver=Saver<LabelProduct?,String>(
 @Composable fun BarcodeScreen(vm:AppViewModel,back:()->Unit,select:(Food)->Unit) {
     val scope=rememberCoroutineScope();val context=LocalContext.current
     val keyboard=LocalSoftwareKeyboardController.current;val focus=LocalFocusManager.current
-    val lookup=remember{BarcodeLookup(scope,{code->vm.snapshot.value.customFoods.find{it.barcode==code}},{code->withContext(Dispatchers.IO){OfflineBarcodeCatalog.shared(context).lookup(code)}})}
+    val lookup=remember{BarcodeLookup(scope,{code->vm.snapshot.value.customFoods.find{it.barcode==code}?:SUPPLEMENT_CATALOG.find{it.barcode==code}},{code->withContext(Dispatchers.IO){OfflineBarcodeCatalog.shared(context).lookup(code)}})}
     val state by lookup.state.collectAsState()
     val busy by vm.busy.collectAsState()
     var input by rememberSaveable{mutableStateOf("")}
