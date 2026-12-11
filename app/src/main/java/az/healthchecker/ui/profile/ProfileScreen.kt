@@ -33,8 +33,8 @@ import az.healthchecker.ui.theme.rounded
 object ProfileRoutes {
     const val BODY="profile-body";const val TARGETS="profile-targets";const val INVENTORY="inventory";const val HOME="profile-home"
     const val BACKUP="profile-backup";const val LOOK="profile-look";const val ABOUT="profile-about";const val SETUP="setup";const val PROGRAM="program";const val WATCH="profile-watch"
-    const val ENERGY="profile-energy";const val REMINDERS="profile-reminders";const val EXPORT="profile-export"
-    val all=listOf(BODY,TARGETS,INVENTORY,HOME,BACKUP,LOOK,ABOUT,SETUP,PROGRAM,WATCH,ENERGY,REMINDERS,EXPORT)
+    const val ENERGY="profile-energy";const val REMINDERS="profile-reminders";const val EXPORT="profile-export";const val YEAR="profile-year"
+    val all=listOf(BODY,TARGETS,INVENTORY,HOME,BACKUP,LOOK,ABOUT,SETUP,PROGRAM,WATCH,ENERGY,REMINDERS,EXPORT,YEAR)
 }
 
 /**
@@ -78,6 +78,7 @@ fun goalsLine(g:DailyGoals?):String = if(g==null||listOf(g.kcal,g.protein,g.fat,
         ProfileRow(Icons.Outlined.Watch,tr("Часы и Health Connect","Watch and Health Connect"),az.healthchecker.ui.watch.watchLine(watch),"open-${ProfileRoutes.WATCH}"){open(ProfileRoutes.WATCH)}
         ProfileRow(Icons.Outlined.Restaurant,tr("Цели питания","Nutrition targets"),goalsLine(goals),"open-${ProfileRoutes.TARGETS}"){open(ProfileRoutes.TARGETS)}
         GroupLabel(tr("Мои данные","My data"))
+        ProfileRow(Icons.Outlined.AutoAwesome,tr("Ваш год","Your year"),tr("Итоги ${yearRecapOffer(LocalDate.now())?:LocalDate.now().year} года с картинками","The ${yearRecapOffer(LocalDate.now())?:LocalDate.now().year} recap with pictures"),"open-${ProfileRoutes.YEAR}"){open(ProfileRoutes.YEAR)}
         ProfileRow(Icons.Outlined.Inventory2,tr("Инвентарь","Inventory"),if(dishes==0)tr("Приготовленные блюда","Dishes you cook") else count(dishes,"блюдо","блюда","блюд","dish","dishes"),"open-${ProfileRoutes.INVENTORY}",badge=dishes.takeIf{it>0}?.toString()){open(ProfileRoutes.INVENTORY)}
         val backupWarning=settings.folder.isEmpty()||revision.current!=revision.backedUp
         ProfileRow(Icons.Outlined.Backup,tr("Резервная копия","Backup"),when{settings.folder.isEmpty()->tr("Папка не выбрана","No folder chosen");revision.current!=revision.backedUp->tr("Есть изменения без копии","Changes not backed up");else->tr("Всё сохранено","Everything is backed up")},"open-${ProfileRoutes.BACKUP}",warning=backupWarning){open(ProfileRoutes.BACKUP)}

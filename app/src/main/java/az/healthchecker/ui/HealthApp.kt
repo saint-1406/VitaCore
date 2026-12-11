@@ -211,6 +211,7 @@ import az.healthchecker.ui.theme.rounded
                     ProfileRoutes.SETUP -> SetupScreen(vm,{route="main"}){route=ProfileRoutes.PROGRAM}
                     ProfileRoutes.PROGRAM -> ProgramScreen(vm,{route="main"},{route=ProfileRoutes.SETUP}){e,p->logExercise(e,p);returnTo=ProfileRoutes.PROGRAM}
                     "streaks" -> az.healthchecker.ui.dashboard.StreaksScreen(snapshot){route="main"}
+                    "year",ProfileRoutes.YEAR -> az.healthchecker.ui.dashboard.YearScreen(snapshot){route="main"}
                     "protein" -> ProteinScreen(vm,snapshot,date,{route="main"}){add(it.id,from="protein")}
                     "editor" -> {
                         val old=snapshot.entries.find{it.id==selectedEntry}
@@ -222,7 +223,7 @@ import az.healthchecker.ui.theme.rounded
                     else -> when(tab) {
                         0 -> if(arcadeOn)az.healthchecker.ui.dashboard.ArcadeDashboard(vm,snapshot,date,backupError,{tab=1;foodSearch()},{vm.water(date)},{tab=3;route=ProfileRoutes.BACKUP},{tab=2},{route="steps"},{route="protein"},{tab=1},{route="meal"},{folderPicker.launch(null)},
                             {tab=3;route=ProfileRoutes.ENERGY},{tab=3;route=ProfileRoutes.WATCH}){leaveFor("exercise-search")}
-                        else DashboardScreen(vm,snapshot,date,backupError,{tab=1;foodSearch()},{vm.water(date)},::edit,{tab=3;route=ProfileRoutes.BACKUP},{tab=2},{route="steps"},{route="protein"},{tab=1},{route="meal"},{folderPicker.launch(null)},openExpenditure={tab=3;route=ProfileRoutes.ENERGY},openWatch={tab=3;route=ProfileRoutes.WATCH},openStreaks={route="streaks"})
+                        else DashboardScreen(vm,snapshot,date,backupError,{tab=1;foodSearch()},{vm.water(date)},::edit,{tab=3;route=ProfileRoutes.BACKUP},{tab=2},{route="steps"},{route="protein"},{tab=1},{route="meal"},{folderPicker.launch(null)},openExpenditure={tab=3;route=ProfileRoutes.ENERGY},openWatch={tab=3;route=ProfileRoutes.WATCH},openStreaks={route="streaks"},openYear={route="year"})
                         1 -> DiaryScreen(vm,snapshot,date,{foodSearch()},::edit,{e->add(e.foodId,e.id)},::editMedication,
                             openPhoto={photoName=it.fileName;route="photo"},selectFood={add(it.id)},openMeals={route="meals"},openDraft={route="meal"},openProfile={tab=3;route=ProfileRoutes.BACKUP},chooseFolder={folderPicker.launch(null)})
                         2 -> TrainingScreen(vm,snapshot,date,rememberTodayPlan(vm,snapshot,date,variant),{leaveFor("exercise-search")},{route="workout-now"},::editWorkout,{tab=3;route=ProfileRoutes.BODY},{logExercise(it,null)},{videoId=it;videoBack="main";route="video"},{route="videos"}){route="progress"}

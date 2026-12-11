@@ -48,7 +48,7 @@ import androidx.compose.ui.graphics.SolidColor
  * "Your day": the VitaCore workout, food and water, weight, the watch's day, then the last 7 days with the day's balance.
  * The date header and the bottom bar stay put (HealthApp's scaffold); the cards scroll between them.
  */
-@Composable fun DashboardScreen(vm:AppViewModel,snapshot:UserSnapshot,date:String,backupError:String?,add:()->Unit,water:()->Unit,edit:(DiaryEntry)->Unit,openProfile:()->Unit,openTraining:()->Unit,openSteps:()->Unit,openProtein:()->Unit,openDiary:()->Unit,openDraft:()->Unit,chooseFolder:()->Unit,openExpenditure:()->Unit={},openWatch:()->Unit={},openStreaks:()->Unit={}) {
+@Composable fun DashboardScreen(vm:AppViewModel,snapshot:UserSnapshot,date:String,backupError:String?,add:()->Unit,water:()->Unit,edit:(DiaryEntry)->Unit,openProfile:()->Unit,openTraining:()->Unit,openSteps:()->Unit,openProtein:()->Unit,openDiary:()->Unit,openDraft:()->Unit,chooseFolder:()->Unit,openExpenditure:()->Unit={},openWatch:()->Unit={},openStreaks:()->Unit={},openYear:()->Unit={}) {
     val day=snapshot.day(date)
     val settings by vm.settings.collectAsStateWithLifecycle()
     val draft by vm.mealDraft.collectAsStateWithLifecycle()
@@ -66,12 +66,13 @@ import androidx.compose.ui.graphics.SolidColor
             if(neon)az.healthchecker.ui.theme.NeonTitle(heading,Modifier.padding(top=6.dp,bottom=2.dp))
             else {
                 az.healthchecker.ui.theme.AnimeTitle(heading,Modifier.padding(top=8.dp,bottom=2.dp,start=4.dp))
-                val (line,happy)=mascotLine(day,date)
-                az.healthchecker.ui.theme.MascotBubble(line,happy)
+                MascotTalk(snapshot,day,date)
             }
             if(settings.overviewCards.weight)WeightCard(vm,snapshot,date)
         }
         else if(settings.overviewCards.training)ActivityCard(snapshot.training(date),openTraining)
+        // December and January: the year's recap.
+        if(date==LocalDate.now().toString())yearRecapOffer(LocalDate.now())?.let{YearRecapCard(it,openYear)}
         NutritionCard(day,settings.waterMl,{details=true},add,water,openProtein)
         draft?.let{MealDraftCard(it,openDraft)}
         if(settings.overviewCards.streak)StreakCard(snapshot,openStreaks)
@@ -113,18 +114,30 @@ import androidx.compose.ui.graphics.SolidColor
         Text(title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold,maxLines=2,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f,fill=false))
         if(chevron)Icon(Icons.Outlined.ChevronRight,null,modifier=Modifier.size(20.dp))
     }
-/** What the anime mascot says about the day, and whether it smiles with closed eyes (the calorie goal is met). */
-internal fun mascotLine(day:DayState,date:String):Pair<String,Boolean> {
-    val s=day.summary;val goal=day.goals?.kcal;val kcal=s.kcal.value
-    if(date!=LocalDate.now().toString())return (if(day.entries.isEmpty())tr("В этот день записей нет — листаем дальше!","No entries that day — let's flip on!")
-        else tr("Вспоминаем этот день: ","Looking back: ")+"${number(kcal)} $KCAL ✿") to false
-    return when {
-        day.entries.isEmpty()&&s.waterMl<=0.0->tr("Охаё! ✿ Начнём день с завтрака и стакана воды?","Ohayo! ✿ Shall we start with breakfast and a glass of water?") to false
-        goal==null->tr("Ганбаттэ! Записывай еду — я всё посчитаю ✿","Ganbatte! Log your food and I'll count it all ✿") to false
-        kcal>goal*1.05->tr("Чуть больше цели — ничего, завтра новый день!","A bit over the goal — it's fine, tomorrow is a new day!") to false
-        kcal>=goal*0.95->tr("Сугой! Цель по калориям выполнена ✨","Sugoi! Calorie goal reached ✨") to true
-        else->tr("Ганбаттэ! До цели ещё ","Ganbatte! ")+number(goal-kcal)+" $KCAL"+tr(" ✿"," to go ✿") to false
+/**
+ * The anime mascot's speech bubble. Today it starts with the day's status or a line about the moment, and every tap
+ * brings another line from a large pool (tips, facts, jokes); each visit to the overview starts with a fresh pick.
+ * Past days get a short look back.
+ */
+@Composable private fun MascotTalk(snapshot:UserSnapshot,day:DayState,date:String) {
+    val today=LocalDate.now()
+    if(date!=today.toString()){
+        val s=day.summary.kcal.value
+        az.healthchecker.ui.theme.MascotBubble(if(day.entries.isEmpty())tr("В этот день записей нет — листаем дальше!","No entries that day — let's flip on!")
+            else tr("Вспоминаем этот день: ","Looking back: ")+"${number(s)} $KCAL ✿",false)
+        return
     }
+    val seed=remember{kotlin.random.Random.nextLong()}
+    var turn by remember{mutableIntStateOf(0)}
+    val mood=remember(snapshot,day,Lang.en){
+        val t=snapshot.training(date);val streak=snapshot.streak(date)
+        MascotMood(today,java.time.LocalTime.now().hour,day.entries.size,day.summary.kcal.value,day.goals?.kcal,day.summary.protein.value,day.goals?.protein,
+            day.summary.waterMl,day.goals?.waterMl,snapshot.stepsOn(date).steps,streak.current,streak.todayDone,t.workouts.isNotEmpty()||t.trained==true,t.trained==false)
+    }
+    val situational=remember(mood){mascotSituation(mood)}
+    val lines=remember(mood,situational){listOf(mascotStatus(mood))+situational+mascotGeneral()}
+    val line=pickMascotLine(lines,situational.size,turn,seed)
+    az.healthchecker.ui.theme.MascotBubble(line.text,line.happy,Modifier.clickable(onClickLabel=tr("Ещё фраза","Another line")){turn++})
 }
 internal val LARGE_TYPE=1.3f
 /** True when the screen holds little text per line (a narrow phone, a large system font or both): rows then stack. */
