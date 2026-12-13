@@ -53,7 +53,7 @@ import kotlin.math.sin
             AnimeIcon(AnimeIcons.Sparkle,null,size=40.dp)
             Column(Modifier.weight(1f)) {
                 Text(tr("Ваш $year год","Your $year"),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-                Text(tr("Итоги года с картинками: еда, вода, тренировки, шаги и покупки","The year's recap with pictures: food, water, workouts, steps and shopping"),
+                Text(tr("Итоги года с картинками: еда, вода, тренировки, шаги и находки","The year's recap with pictures: food, water, workouts, steps and findings"),
                     style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Icon(Icons.Outlined.ChevronRight,null,Modifier.size(20.dp))
