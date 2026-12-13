@@ -29,8 +29,8 @@ fun openQrLink(context:Context,url:String):String? = try {
     context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));null
 } catch(_:ActivityNotFoundException) { tr("Нет приложения, чтобы открыть ссылку","No app can open this link") }
 
-const val RECEIPT_NOTE_RU="Это кассовый чек e-kassa. «В покупки» загрузит его картинку из e-kassa и разберёт товары, цены и количество на телефоне."
-const val RECEIPT_NOTE_EN="This is an e-kassa receipt. To Shopping loads its picture from e-kassa and reads the items, prices and quantities on the phone."
+const val RECEIPT_NOTE_RU="Это кассовый чек e-kassa. Ссылка откроет его на сайте налоговой."
+const val RECEIPT_NOTE_EN="This is an e-kassa receipt. The link opens it on the tax service site."
 
 /** Diary result for a QR code without a product code: a list matched to the food catalog, or text/link actions. */
 @Composable fun QrResultPanel(vm:AppViewModel,raw:String,select:(Food)->Unit,close:()->Unit) {
@@ -65,8 +65,7 @@ const val RECEIPT_NOTE_EN="This is an e-kassa receipt. To Shopping loads its pic
                 SelectionContainer{Text(content.text,maxLines=8,overflow=TextOverflow.Ellipsis,modifier=Modifier.testTag("qrText"))}
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick={clipboard.setText(AnnotatedString(content.text))},modifier=Modifier.heightIn(min=48.dp)){Text(tr("Копировать","Copy"))}
-                    if(content.receipt&&receiptFiscalId(content.text)!=null)Button(onClick={vm.pendingReceipt.value=content.text;close()},modifier=Modifier.heightIn(min=48.dp).testTag("qrToShopping")){Text(tr("В покупки","To Shopping"))}
-                    else content.url?.let{url->Button(onClick={linkError=openQrLink(context,url)},modifier=Modifier.heightIn(min=48.dp)){Text(tr("Открыть ссылку","Open link"))}}
+                    content.url?.let{url->Button(onClick={linkError=openQrLink(context,url)},modifier=Modifier.heightIn(min=48.dp)){Text(tr("Открыть ссылку","Open link"))}}
                 }
                 linkError?.let{Text(it,color=MaterialTheme.colorScheme.error)}
             }

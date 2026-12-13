@@ -24,6 +24,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import az.healthchecker.barcode.ScanKind
 import az.healthchecker.barcode.normalizeScannedCode
+import az.healthchecker.barcode.readBarcodePhoto
+import kotlinx.coroutines.launch
 import az.healthchecker.barcode.scanOptions
 import az.healthchecker.ui.diary.RECEIPT_NOTE_EN
 import az.healthchecker.ui.diary.RECEIPT_NOTE_RU
@@ -74,6 +76,7 @@ import az.healthchecker.ui.kit.Button
     fun newFinding(){val now=System.currentTimeMillis();draft=Json.encodeToString(Finding(UUID.randomUUID().toString(),"",createdAt=now,updatedAt=now));draftPhoto=null}
     fun lookup(value:String){vm.lookupBarcode(value){f,photo->if(scan){scan=false;if(state.findings.any{it.id==f.id})findingId=f.id else {draft=Json.encodeToString(f);draftPhoto=photo}}}}
     fun focus(p:GeoPoint){focusLat=p.latitude;focusLon=p.longitude;page=1}
+    val scope=rememberCoroutineScope()
     val scanner=rememberLauncherForActivityResult(ScanContract()){result->
         result.contents?.let{raw->runCatching{normalizeScannedCode(raw,result.formatName)}.onSuccess{barcode=it;lookup(it)}.onFailure{vm.error.value=it.message}}
     }
@@ -81,14 +84,22 @@ import az.healthchecker.ui.kit.Button
     var qrChecked by rememberSaveable{mutableStateOf<List<String>>(emptyList())}
     var qrAdded by remember{mutableStateOf<Int?>(null)}
     // QR: a product code is looked up like a barcode, a list becomes several findings, other text opens a prefilled finding.
-    val qrScanner=rememberLauncherForActivityResult(ScanContract()){result->
-        result.contents?.let{raw->runCatching{parseQr(raw)}.onSuccess{c->when(c){
+    fun qr(raw:String){runCatching{parseQr(raw)}.onSuccess{c->when(c){
             is QrContent.Product->{barcode=c.gtin;lookup(c.gtin)}
             is QrContent.ItemList->{scan=false;val known=state.findings.map{it.name.trim().lowercase()}.toSet();qrItems=c.items;qrChecked=c.items.filter{it.lowercase() !in known}}
             is QrContent.Text->{scan=false;val now=System.currentTimeMillis()
                 val notes=listOfNotNull(c.text,if(c.receipt)tr(RECEIPT_NOTE_RU,RECEIPT_NOTE_EN)else null).joinToString("\n\n").take(10000)
                 draft=Json.encodeToString(Finding(UUID.randomUUID().toString(),qrTitle(c).take(200),notes=notes,createdAt=now,updatedAt=now));draftPhoto=null}
         }}.onFailure{vm.error.value=it.message}}
+    val qrScanner=rememberLauncherForActivityResult(ScanContract()){result->result.contents?.let(::qr)}
+    // A photo from the gallery: a product barcode is looked up, a QR code is handled like a scanned one.
+    var readingPhoto by remember{mutableStateOf(false)}
+    val codePhoto=rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()){uri->
+        if(uri!=null&&!readingPhoto){readingPhoto=true;scope.launch{
+            try{val raw=readBarcodePhoto(context,uri,null);if(raw.all(Char::isDigit)){barcode=raw;lookup(raw)}else qr(raw)}
+            catch(e:kotlinx.coroutines.CancellationException){throw e}catch(e:Exception){vm.error.value=e.message}
+            finally{readingPhoto=false}
+        }}
     }
     BackHandler(draft!=null||findingId!=null||placeId!=null||scan){when{draft!=null->{draft=null;draftPhoto=null};scan->scan=false;findingId!=null->findingId=null;else->placeId=null}}
     val initial=draft?.let{Json.decodeFromString<Finding>(it)}
@@ -157,15 +168,15 @@ import az.healthchecker.ui.kit.Button
     }},confirmButton={TextButton(onClick={focus(place.point);placeId=null}){Text(tr("На карте","Show on map"))}},dismissButton={TextButton(onClick={placeId=null}){Text(tr("Закрыть","Close"))}})
     if(placeEdit)PlaceEditor(vm,place,pinLat?.let{lat->pinLon?.let{GeoPoint(lat,it)}},{placeEdit=false}){p->placeEdit=false;placeId=null;focus(p.point)}
     if(scan)AlertDialog(onDismissRequest={scan=false},title={Text(tr("Добавить по коду","Add by code"))},text={Column(verticalArrangement=Arrangement.spacedBy(12.dp)){
-        Text(tr("Поиск в ваших находках и встроенной базе еды. Другие товары можно описать вручную.","Search your findings and the bundled food database. Other products can be described manually."))
         OutlinedTextField(barcode,{barcode=it.take(40)},label={Text(tr("Штрихкод","Barcode"))},modifier=Modifier.testTag("findingScanCode"))
         Text(tr("Что сканируем?","What are you scanning?"))
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
             Button(onClick={runCatching{scanner.launch(scanOptions(ScanKind.BARCODE,tr("Штрихкод товара","Product barcode")))}.onFailure{vm.error.value=it.message}},enabled=!busy,modifier=Modifier.weight(1f).heightIn(min=48.dp).testTag("findingScanBarcode")){Text(tr("Штрихкод","Barcode"))}
             Button(onClick={runCatching{qrScanner.launch(scanOptions(ScanKind.QR))}.onFailure{vm.error.value=it.message}},enabled=!busy,modifier=Modifier.weight(1f).heightIn(min=48.dp).testTag("findingScanQr")){Text(tr("QR-код","QR code"))}
         }
-        Text(tr("QR со списком создаст несколько находок, ссылка или текст — одну находку с заметкой.","A QR list creates several findings; a link or text creates one finding with a note."),style=MaterialTheme.typography.bodySmall)
-        if(busy)LinearProgressIndicator()
+        OutlinedButton(onClick={codePhoto.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))},enabled=!busy&&!readingPhoto,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("findingScanPhoto")){Icon(Icons.Outlined.PhotoLibrary,null);Spacer(Modifier.width(8.dp));Text(tr("Из фото","From a photo"))}
+        Text(tr("Штрихкод ищется в ваших продуктах, каталоге и встроенной базе Open Food Facts — без интернета. QR со списком создаст несколько находок, ссылка или текст — одну находку с заметкой.","A barcode is looked up in your foods, the catalog and the bundled Open Food Facts database, offline. A QR list creates several findings; a link or text creates one finding with a note."),style=MaterialTheme.typography.bodySmall)
+        if(busy||readingPhoto)LinearProgressIndicator()
     }},confirmButton={TextButton(onClick={lookup(barcode)},enabled=!busy&&barcode.isNotBlank()){Text(tr("Найти / создать","Find / create"))}},dismissButton={TextButton(onClick={scan=false}){Text(tr("Отмена","Cancel"))}})
     qrItems?.let{items->
         val known=remember(items,state.findings){state.findings.map{it.name.trim().lowercase()}.toSet()}

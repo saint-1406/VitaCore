@@ -7,6 +7,7 @@ import az.healthchecker.barcode.OfflineBarcodeCatalog
 import az.healthchecker.data.ExploreRepository
 import az.healthchecker.data.HealthRepository
 import az.healthchecker.domain.*
+import az.healthchecker.ui.plain
 import az.healthchecker.explore.WalkTracking
 import az.healthchecker.explore.LocationSearchProgress
 import kotlinx.coroutines.*
@@ -88,11 +89,17 @@ class ExploreViewModel(app:Application):AndroidViewModel(app) {
     fun lookupBarcode(raw:String,done:(Finding,String?)->Unit)=action {
         val code=normalizeBarcode(raw)
         repository.exportSnapshot().findings.find{it.barcode==code}?.let{withContext(Dispatchers.Main){done(it,null)};return@action}
-        val own=HealthRepository(context).foodByBarcode(code)
+        // The same sources as the diary scanner: own products, the bundled catalog (vitamins included), then Open Food Facts.
+        val own=HealthRepository(context).foodByBarcode(code)?:az.healthchecker.catalog.CatalogImporter.shared(context).foods.find{it.barcode==code}
         val label=if(own==null)OfflineBarcodeCatalog.shared(context).lookup(code)else null
         val now=System.currentTimeMillis()
+        val kcal=own?.per100g?.kcal?:label?.nutrients?.kcal
+        val notes=listOfNotNull(
+            own?.supplement?.let{tr("Витамин или БАД · ","Supplement · ")+it.substances.take(4).joinToString(", "){s->s.name}},
+            kcal?.takeIf{own?.supplement==null}?.let{tr("${plain(it)} ккал на 100 г","${plain(it)} kcal per 100 g")},
+        ).joinToString("\n")
         val found=Finding(UUID.randomUUID().toString(),own?.name?:label?.name.orEmpty(),code,
-            if(own!=null||label!=null)FindingCategory.FOOD else FindingCategory.OTHER,brand=label?.brand.orEmpty(),createdAt=now,updatedAt=now)
+            if(own!=null||label!=null)FindingCategory.FOOD else FindingCategory.OTHER,brand=label?.brand.orEmpty(),notes=notes,createdAt=now,updatedAt=now)
         withContext(Dispatchers.Main){done(found,own?.productPhoto)}
     }
 }

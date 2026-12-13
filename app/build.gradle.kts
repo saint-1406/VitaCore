@@ -26,11 +26,6 @@ android {
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     testOptions { unitTests.isIncludeAndroidResources = true }
 }
-// Phones are ARM: release builds leave out ML Kit's x86 receipt-reading library (~23 MB), which only emulators use.
-// The app still installs on an x86 emulator; reading a receipt there reports that the device is not supported.
-androidComponents { onVariants(selector().withBuildType("release")) { v ->
-    v.packaging.jniLibs.excludes.addAll(listOf("lib/x86/libmlkit_google_ocr_pipeline.so", "lib/x86_64/libmlkit_google_ocr_pipeline.so"))
-} }
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 dependencies {
     implementation(platform(libs.compose.bom))
@@ -46,8 +41,6 @@ dependencies {
     // Health Connect: reads what a watch's app (Mi Fitness for Xiaomi watches) shares — steps, sleep, workouts, pulse.
     implementation("androidx.health.connect:connect-client:1.1.0")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
-    // On-device text recognition (bundled Latin model, works offline) for the e-kassa receipt picture.
-    implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
     implementation("org.mapsforge:mapsforge-map-android:0.25.0")
     implementation("org.mapsforge:mapsforge-themes:0.25.0")

@@ -240,7 +240,6 @@ private val GENERAL:List<Pair<String,String>> = listOf(
     "Где мой чай? Ах да, я же нарисованный ☕" to "Where's my tea? Oh right, I'm drawn ☕",
     "Кот-тренер говорит: сначала потянуться, потом подремать 😼" to "Coach Cat says: first stretch, then nap 😼",
     "Сегодня ты главный герой. Как и вчера. И завтра ✨" to "Today you're the main character. Like yesterday. And tomorrow ✨",
-    "Отсканируй меня… ой, я не чек 😳" to "Scan me… oops, I'm not a receipt 😳",
     "Вода, сон, движение — три магических камня здоровья 💎" to "Water, sleep, movement — the three magic stones of health 💎",
     "Ура! Ты открыл приложение. Это уже маленькая победа 🎉" to "Yay! You opened the app. That's already a small win 🎉",
     "Я верю в тебя больше, чем в доставку пиццы 🍕" to "I believe in you more than in pizza delivery 🍕",
@@ -252,7 +251,6 @@ private val GENERAL:List<Pair<String,String>> = listOf(
     // App hints.
     "Совет: нажми на меня — скажу что-нибудь ещё ✿" to "Tip: tap me and I'll say something else ✿",
     "Совет: сфотографируй еду сейчас, а внесёшь потом — «Фото на потом» 📷" to "Tip: snap your food now and log it later with Photos for later 📷",
-    "Совет: QR-код с чека сразу покажет, сколько ушло на еду 🧾" to "Tip: a receipt QR code shows how much went on food 🧾",
     "Совет: свои блюда можно собрать из ингредиентов в «Инвентаре» 🍲" to "Tip: build your own dishes from ingredients in the Inventory 🍲",
     "Совет: избранные продукты добавляются в один тап ⭐" to "Tip: favourite foods go in with a single tap ⭐",
     "Совет: резервная копия бережёт твои записи. Проверь, что она включена 💾" to "Tip: the backup keeps your records safe. Check it's turned on 💾",

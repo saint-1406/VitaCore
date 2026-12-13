@@ -190,7 +190,7 @@ object AnimeIcons {
 }
 
 /** The sticker icon of a bottom tab. */
-fun animeTabGlyph(id:Int):Glyph = when(id){0->AnimeIcons.Home;1->AnimeIcons.Diary;2->AnimeIcons.Workouts;4->AnimeIcons.Explore;5->AnimeIcons.Shopping;else->AnimeIcons.Profile}
+fun animeTabGlyph(id:Int):Glyph = when(id){0->AnimeIcons.Home;1->AnimeIcons.Diary;2->AnimeIcons.Workouts;4->AnimeIcons.Explore;else->AnimeIcons.Profile}
 
 /** An anime sticker icon painted in [tint]'s pastel with ink lines; [size] is the 24-unit grid's size. */
 @Composable fun AnimeIcon(glyph:Glyph,description:String?,tint:Color=MaterialTheme.colorScheme.primary,size:Dp=24.dp,modifier:Modifier=Modifier) {

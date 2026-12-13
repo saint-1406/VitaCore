@@ -107,9 +107,6 @@ import az.healthchecker.ui.theme.rounded
     BackHandler(route!="main"){route=when(route){"search"->foodSearchBack;"barcode"->barcodeBack;"custom"->"search";"custom-pill"->pillBack;"vitamins"->"main";"dish"->if(dishFromInventory)ProfileRoutes.INVENTORY else "search";"appearance"->ProfileRoutes.LOOK;"workout"->returnTo;"dish-search","dish-ingredient"->"dish";"exercise-search"->returnTo;"editor"->entryBack;"meal-item"->"meal";"video"->videoBack;"exercise-progress"->"progress";else->"main"}}
     UpdateEffects(updates,ready&&snapshot.onboarded)
     LaunchedEffect(notice){if(notice!=null){delay(8000);vm.dismissNotice()}}
-    // A receipt scanned in the diary scanner opens on the Shopping tab.
-    val pendingReceipt by vm.pendingReceipt.collectAsStateWithLifecycle()
-    LaunchedEffect(pendingReceipt){if(pendingReceipt!=null){tab=5;route="main"}}
     val today=remember(lastToday){LocalDate.now()}
     val appearance=settings.appearance
     HealthTheme(appearance,today) {
@@ -123,7 +120,7 @@ import az.healthchecker.ui.theme.rounded
         val neonOn=az.healthchecker.ui.theme.LocalAfterDark.current
         val N=az.healthchecker.ui.theme.NeonIcons
         val animeOn=az.healthchecker.ui.theme.LocalAnime.current
-        val tabs=listOf(ArcadeTab(0,tr("Обзор","Overview"),if(neonOn)N.Home else Icons.Outlined.SpaceDashboard),ArcadeTab(1,tr("Дневник","Diary"),if(neonOn)N.Diary else Icons.AutoMirrored.Outlined.MenuBook),ArcadeTab(2,tr("Тренировки","Training"),if(neonOn)N.Workouts else Icons.Outlined.FitnessCenter),ArcadeTab(4,tr("Находки","Findings"),if(neonOn)N.Explore else Icons.Outlined.Explore),ArcadeTab(5,tr("Покупки","Shopping"),Icons.Outlined.ShoppingBag),ArcadeTab(3,tr("Профиль","Profile"),if(neonOn)N.Profile else Icons.Outlined.PersonOutline))
+        val tabs=listOf(ArcadeTab(0,tr("Обзор","Overview"),if(neonOn)N.Home else Icons.Outlined.SpaceDashboard),ArcadeTab(1,tr("Дневник","Diary"),if(neonOn)N.Diary else Icons.AutoMirrored.Outlined.MenuBook),ArcadeTab(2,tr("Тренировки","Training"),if(neonOn)N.Workouts else Icons.Outlined.FitnessCenter),ArcadeTab(4,tr("Находки","Findings"),if(neonOn)N.Explore else Icons.Outlined.Explore),ArcadeTab(3,tr("Профиль","Profile"),if(neonOn)N.Profile else Icons.Outlined.PersonOutline))
         Scaffold(containerColor=Color.Transparent,contentColor=MaterialTheme.colorScheme.onBackground,
             bottomBar={if(ready && snapshot.onboarded && route=="main" && arcadeOn)ArcadeNavBar(tabs,tab,tight){tab=it}
                 else if(ready && snapshot.onboarded && route=="main" && animeOn)az.healthchecker.ui.theme.AnimeNavBar(tabs.map{it.id to it.label},tab,tight){tab=it}
@@ -137,9 +134,9 @@ import az.healthchecker.ui.theme.rounded
             }},
             // One compact row: the screen title, then the day switcher as a pill (◀ day ▶) and the calendar.
             // Little room per line: the title gets its own line above the day switcher.
-            topBar={if(ready && snapshot.onboarded && route=="main" && arcadeOn)ArcadeTopBar(when(tab){0->null;1->tr("Дневник","Diary");2->tr("Тренировки","Training");4->tr("Находки","Findings");5->tr("Покупки","Shopping");else->tr("Профиль","Profile")},
-                    if(tab==3||tab==4||tab==5)null else date,{date=it}){calendar=true}
-                else if(ready && snapshot.onboarded && route=="main" && tab!=3 && tab!=4 && tab!=5)Column(Modifier.statusBarsPadding().fillMaxWidth().padding(start=20.dp,end=8.dp,top=6.dp,bottom=2.dp)){
+            topBar={if(ready && snapshot.onboarded && route=="main" && arcadeOn)ArcadeTopBar(when(tab){0->null;1->tr("Дневник","Diary");2->tr("Тренировки","Training");4->tr("Находки","Findings");else->tr("Профиль","Profile")},
+                    if(tab==3||tab==4)null else date,{date=it}){calendar=true}
+                else if(ready && snapshot.onboarded && route=="main" && tab!=3 && tab!=4)Column(Modifier.statusBarsPadding().fillMaxWidth().padding(start=20.dp,end=8.dp,top=6.dp,bottom=2.dp)){
                 val title=@Composable{m:Modifier->Text(when(tab){0->if(neonOn)"VitaCore" else tr("Ваш день","Your day");1->tr("Дневник питания","Food diary");else->tr("Тренировки","Training")},style=if(LocalDensity.current.fontScale>1.3f)MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis,modifier=m.testTag("screenTitle"))}
                 if(tight)title(Modifier)
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
@@ -232,7 +229,6 @@ import az.healthchecker.ui.theme.rounded
                             openPhoto={photoName=it.fileName;route="photo"},selectFood={add(it.id)},openMeals={route="meals"},openDraft={route="meal"},openProfile={tab=3;route=ProfileRoutes.BACKUP},chooseFolder={folderPicker.launch(null)})
                         2 -> TrainingScreen(vm,snapshot,date,rememberTodayPlan(vm,snapshot,date,variant),{leaveFor("exercise-search")},{route="workout-now"},::editWorkout,{tab=3;route=ProfileRoutes.BODY},{logExercise(it,null)},{videoId=it;videoBack="main";route="video"},{route="videos"}){route="progress"}
                         4 -> ExploreHomeScreen()
-                        5 -> az.healthchecker.ui.shopping.ShoppingScreen(vm,snapshot)
                         else -> ProfileScreen(vm,false,{folderPicker.launch(null)},{restorePicker.launch(arrayOf("application/zip","application/octet-stream","application/json","text/plain"))}){route=it}
                     }
                 }
