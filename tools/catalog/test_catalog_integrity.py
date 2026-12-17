@@ -16,7 +16,11 @@ class CatalogIntegrityTest(unittest.TestCase):
         self.assertEqual(len(self.foods), len({f['id'] for f in self.foods}))
         for food in self.foods:
             with self.subTest(food=food['id']):
-                self.assertIsNotNone(food['per100g']['kcal'])
+                if food['id'] == 'store:04607065714086':
+                    self.assertTrue(food.get('hidden'))
+                    self.assertTrue(all(value is None for value in food['per100g'].values()))
+                else:
+                    self.assertIsNotNone(food['per100g']['kcal'])
                 for key, value in food['per100g'].items():
                     if value is not None:
                         self.assertTrue(math.isfinite(value))

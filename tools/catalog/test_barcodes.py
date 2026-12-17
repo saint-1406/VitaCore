@@ -74,6 +74,28 @@ class BarcodeImportTest(unittest.TestCase):
         self.assertEqual('VOLUME', p['basis'])
         self.assertEqual(112, p['carbs'])
 
+    def test_grossly_contradictory_energy_is_not_offered_as_a_free_food(self):
+        p = product_record(self.product(nutrition_data_per='100g', nutriments={
+            'energy-kcal_100g': 0, 'proteins_100g': 25, 'fat_100g': 50,
+            'carbohydrates_100g': 21.875, 'fiber_100g': 9.375}))
+        self.assertEqual('03017620422003', p['code'])
+        for key in ['kcal', 'protein', 'fat', 'carbs', 'fiber']:
+            self.assertIsNone(p[key])
+
+    def test_reviewed_mixed_serving_basis_is_quarantined_without_guessing_macros(self):
+        p = product_record(self.product(code='4607065714086', nutrition_data_per='100g', nutriments={
+            'energy-kcal_100g': 15, 'proteins_100g': .4, 'fat_100g': .1,
+            'carbohydrates_100g': 3.1, 'fiber_100g': 12.3}))
+        self.assertEqual('04607065714086', p['code'])
+        self.assertTrue(all(p[k] is None for k in ['kcal', 'protein', 'fat', 'carbs', 'fiber']))
+
+    def test_zero_energy_water_and_low_energy_polyols_are_kept(self):
+        for ns in [{'energy-kcal_100g': 0, 'fat_100g': 0},
+                   {'energy-kcal_100g': 0, 'carbohydrates_100g': 99},
+                   {'energy-kcal_100g': 884, 'fat_100g': 100}]:
+            p = product_record(self.product(nutrition_data_per='100g', nutriments=ns))
+            self.assertEqual(ns['energy-kcal_100g'], p['kcal'])
+
     def test_full_pipeline_deduplicates_aliases_and_publishes_portable_database(self):
         try:
             import pyarrow as pa

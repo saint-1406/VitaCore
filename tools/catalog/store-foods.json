@@ -3061,7 +3061,7 @@
 },
 {
 "id": "store:08691090001019",
-"name": "Диетический продукт · Ari Grissini Çubuq Kreker 100 г Sadə",
+"name": "Крекеры · Ari Grissini Çubuq Kreker 100 г Sadə",
 "nameEn": "Ari Grissini Çubuq Kreker 100 г Sadə",
 "aliases": [
 "ARI GRİSSİNİ ÇUBUQ KREKER 100 Q SADƏ Plain bread sticks ARI GRISSINI 🍚Təməl qida Sağlam qida Diyetik məhsullar"
@@ -3701,7 +3701,7 @@
 },
 {
 "id": "store:04607065580728",
-"name": "Сыр · Doshirak Erıstə 110 г Pendirli",
+"name": "Макароны · Doshirak Erıstə 110 г Pendirli",
 "nameEn": "Doshirak Erıstə 110 г Pendirli",
 "aliases": [
 "DOSHIRAK ERISTƏ 110 Q PENDİRLİ Cheese рамен Doshirak DOSHIRAK"
@@ -3809,15 +3809,16 @@
 "common": false,
 "barcode": "04607065714086",
 "per100g": {
-"kcal": 15.0,
-"protein": 0.4,
-"fat": 0.1,
-"carbs": 3.1,
-"fiber": 12.3
+"kcal": null,
+"protein": null,
+"fat": null,
+"carbs": null,
+"fiber": null
 },
+"hidden": true,
 "portions": [],
-"source": "Товар Bazarstore (Баку), штрихкод 4607065714086; пищевая ценность на 100 г — с этикетки по Open Food Facts · 04607065714086.",
-"sourceEn": "Bazarstore (Baku) product, barcode 4607065714086; nutrition per 100 g from its label via Open Food Facts · 04607065714086."
+"source": "Товар Bazarstore (Баку), штрихкод 4607065714086; пищевая ценность на 100 г — с этикетки по Open Food Facts · 04607065714086. Пищевая ценность скрыта: в Open Food Facts смешаны данные на хлебец и на 100 г. Производитель указывает 330 ккал на 100 г, а не 15; требуется проверка этикетки: https://www.hlebprom.ru/brendy/dr-k-rner/risovye-s-morskoy-solyu/",
+"sourceEn": "Bazarstore (Baku) product, barcode 4607065714086; nutrition per 100 g from its label via Open Food Facts · 04607065714086. Nutrition withheld: OFF mixes per-piece and per-100g values. Manufacturer reports 330 kcal/100g, not 15; label review required. https://www.hlebprom.ru/brendy/dr-k-rner/risovye-s-morskoy-solyu/"
 },
 {
 "id": "store:04607065711788",
@@ -4141,7 +4142,7 @@
 },
 {
 "id": "store:08410376064445",
-"name": "Сахар · Gullon Peçenyə 160 г Şəkərsiz",
+"name": "Печенье · Gullon Peçenyə 160 г Şəkərsiz",
 "nameEn": "Gullon Peçenyə 160 г Şəkərsiz",
 "aliases": [
 "GULLON PEÇENYƏ 160 Q ŞƏKƏRSİZ gullon zero sugar thins oaty GALLETAS GULLON S.A. GULLON 🍚Təməl qida Sağlam qida Qlutensiz məhsullar"
@@ -4161,7 +4162,7 @@
 },
 {
 "id": "store:08410376042498",
-"name": "Сахар · Gullon Peçenyə 216 г Şəkərsiz Quru",
+"name": "Печенье · Gullon Peçenyə 216 г Şəkərsiz Quru",
 "nameEn": "Gullon Peçenyə 216 г Şəkərsiz Quru",
 "aliases": [
 "GULLON PEÇENYƏ 216 Q ŞƏKƏRSİZ QURU Galletas Desayuno Zero Sin Azúcares Gullón GULLON 🍚Təməl qida Sağlam qida Qlutensiz məhsullar"
@@ -5441,7 +5442,7 @@
 },
 {
 "id": "store:08410376042481",
-"name": "Йогурт · Sandvich Yoqurt Biskvit 220 г Zero Sugar",
+"name": "Печенье · Sandvich Yoqurt Biskvit 220 г Zero Sugar",
 "nameEn": "Sandvich Yoqurt Biskvit 220 г Zero Sugar",
 "aliases": [
 "SANDVİCH YOQURT BİSKVİT 220 Q ZERO SUGAR Yoghurt flavoured sandwich with whole grains cereals GALLETAS GULLON S.A. GULLON 🍚Təməl qida Sağlam qida Qlutensiz məhsullar"
@@ -5721,7 +5722,7 @@
 },
 {
 "id": "store:08008698005491",
-"name": "Бакалея · Schar Qlutensiz Choco Chip Peçenyə 200 г",
+"name": "Печенье · Schar Qlutensiz Choco Chip Peçenyə 200 г",
 "nameEn": "Schar Qlutensiz Choco Chip Peçenyə 200 г",
 "aliases": [
 "SCHAR QLUTENSİZ CHOCO CHİP PEÇENYƏ 200 Q CHOCO CHIP COOKIES - Biscuits aux pépites de chocolat Schär SCHAR"
@@ -5801,7 +5802,7 @@
 },
 {
 "id": "store:08008698023723",
-"name": "Бакалея · Schar Qlutensiz Savoiardi Peçenyə 200 г",
+"name": "Печенье · Schar Qlutensiz Savoiardi Peçenyə 200 г",
 "nameEn": "Schar Qlutensiz Savoiardi Peçenyə 200 г",
 "aliases": [
 "SCHAR QLUTENSİZ SAVOİARDİ PEÇENYƏ 200 Q Savoiardi Schär PAL"
@@ -5821,7 +5822,7 @@
 },
 {
 "id": "store:08008698002070",
-"name": "Бакалея · Schar Salinis Qlutensiz Kreker 60 г",
+"name": "Крекеры · Schar Salinis Qlutensiz Kreker 60 г",
 "nameEn": "Schar Salinis Qlutensiz Kreker 60 г",
 "aliases": [
 "SCHAR SALINIS QLUTENSİZ KREKER 60 Q SALINIS - Petits bretzels Schär SCHAR"
@@ -5921,7 +5922,7 @@
 },
 {
 "id": "store:04680046729521",
-"name": "Молоко · Snaqer Baton 34 г Südlü",
+"name": "Батончик · Snaqer Baton 34 г Südlü",
 "nameEn": "Snaqer Baton 34 г Südlü",
 "aliases": [
 "SNAQER BATON 34 Q SÜDLÜ Milky Молочный шоколад со сливочной начинкой SNACK FABRIQ SNAQ"
@@ -8921,7 +8922,7 @@
 },
 {
 "id": "store:08996001301715",
-"name": "Кофе · Mayora Coffee Joy Pecenye 39 г Kofeli",
+"name": "Печенье · Mayora Coffee Joy Pecenye 39 г Kofeli",
 "nameEn": "Mayora Coffee Joy Pecenye 39 г Kofeli",
 "aliases": [
 "MAYORA COFFEE JOY PECENYE 39 Q KOFELI Coffee Joy Mayora MAYORA 🍪Atışdırmalıq Peçenye və piroqlar Peçenye"
@@ -9421,7 +9422,7 @@
 },
 {
 "id": "store:04820290220072",
-"name": "Снеки и сладости · Obertos Qrenki 100 г Acika",
+"name": "Сухарики · Obertos Qrenki 100 г Acika",
 "nameEn": "Obertos Qrenki 100 г Acika",
 "aliases": [
 "OBERTOS QRENKI 100 Q ACIKA Obertos Obertos OBERTOS"
@@ -9441,7 +9442,7 @@
 },
 {
 "id": "store:04820290220058",
-"name": "Снеки и сладости · Obertos Qrenki 100 г Bekon",
+"name": "Сухарики · Obertos Qrenki 100 г Bekon",
 "nameEn": "Obertos Qrenki 100 г Bekon",
 "aliases": [
 "OBERTOS QRENKI 100 Q BEKON obertos 🥓 OBERTOS"
@@ -9461,7 +9462,7 @@
 },
 {
 "id": "store:04820290220010",
-"name": "Сыр · Obertos Qrenki 100 г Pendirli",
+"name": "Сухарики · Obertos Qrenki 100 г Pendirli",
 "nameEn": "Obertos Qrenki 100 г Pendirli",
 "aliases": [
 "OBERTOS QRENKI 100 Q PENDIRLI obertos 🧀 Obertos OBERTOS"
@@ -9481,7 +9482,7 @@
 },
 {
 "id": "store:04820290220041",
-"name": "Снеки и сладости · Obertos Qrenki 100 г Xren",
+"name": "Сухарики · Obertos Qrenki 100 г Xren",
 "nameEn": "Obertos Qrenki 100 г Xren",
 "aliases": [
 "OBERTOS QRENKI 100 Q XREN чипс обертос с вкус хрян Obertus OBERTOS"
@@ -9501,7 +9502,7 @@
 },
 {
 "id": "store:07622210309310",
-"name": "Молоко · Oreo Südlü Peçenye 228 г",
+"name": "Печенье · Oreo Südlü Peçenye 228 г",
 "nameEn": "Oreo Südlü Peçenye 228 г",
 "aliases": [
 "OREO SÜDLÜ PEÇENYE 228 Q Орео oreo OREO"
@@ -9521,7 +9522,7 @@
 },
 {
 "id": "store:07622210309358",
-"name": "Молоко · Oreo Südlü Peçenye 95 г",
+"name": "Печенье · Oreo Südlü Peçenye 95 г",
 "nameEn": "Oreo Südlü Peçenye 95 г",
 "aliases": [
 "OREO SÜDLÜ PEÇENYE 95 Q Печенье Oreo Original Oreo, Mondelez OREO"
@@ -9641,7 +9642,7 @@
 },
 {
 "id": "store:04607011262302",
-"name": "Овсяные хлопья · Posidelkino Yulaf Peçenye 320 г Klassik",
+"name": "Печенье · Posidelkino Yulaf Peçenye 320 г Klassik",
 "nameEn": "Posidelkino Yulaf Peçenye 320 г Klassik",
 "aliases": [
 "POSIDELKINO YULAF PEÇENYE 320 Q KLASSİK Печенье Овсяное Классическое Посиделкино POSIDELKINO"
@@ -9841,7 +9842,7 @@
 },
 {
 "id": "store:04823077646485",
-"name": "Молоко · Roshen 2 Crack Kreker 190 г Milk Vanilla",
+"name": "Крекеры · Roshen 2 Crack Kreker 190 г Milk Vanilla",
 "nameEn": "Roshen 2 Crack Kreker 190 г Milk Vanilla",
 "aliases": [
 "ROSHEN 2 CRACK KREKER 190 Q MILK VANILLA Roshen 2Crack Sandwich 2 Crack ROSHEN"
@@ -10861,7 +10862,7 @@
 },
 {
 "id": "store:07622202033865",
-"name": "Сыр · Tuc Kreker 110 г Pendirli",
+"name": "Крекеры · Tuc Kreker 110 г Pendirli",
 "nameEn": "Tuc Kreker 110 г Pendirli",
 "aliases": [
 "TUC KREKER 110 Q PENDIRLI Tuc Tuc TUC 🍪Atışdırmalıq Peçenye və piroqlar Peçenye"
@@ -11181,7 +11182,7 @@
 },
 {
 "id": "store:04820002302034",
-"name": "Снеки и сладости · Xarkov Kreker 400 г 14 шт. Pasyans",
+"name": "Крекеры · Xarkov Kreker 400 г 14 шт. Pasyans",
 "nameEn": "Xarkov Kreker 400 г 14 шт. Pasyans",
 "aliases": [
 "XARKOV KREKER 400 Q 14 ƏDƏD PASYANS Kreker XARKOV 🍪Atışdırmalıq Peçenye və piroqlar Peçenye"

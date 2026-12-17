@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import az.healthchecker.barcode.OfflineBarcodeCatalog
+import az.healthchecker.barcode.NutritionBasis
 import az.healthchecker.data.ExploreRepository
 import az.healthchecker.data.HealthRepository
 import az.healthchecker.domain.*
@@ -18,6 +19,7 @@ import java.util.UUID
 class ExploreViewModel(app:Application):AndroidViewModel(app) {
     private val context=app.applicationContext
     val repository=ExploreRepository(context)
+    private val health by lazy{HealthRepository(context)}
     val snapshot=MutableStateFlow(ExploreSnapshot())
     val busy=MutableStateFlow(false)
     val error=MutableStateFlow<String?>(null)
@@ -90,13 +92,16 @@ class ExploreViewModel(app:Application):AndroidViewModel(app) {
         val code=normalizeBarcode(raw)
         repository.exportSnapshot().findings.find{it.barcode==code}?.let{withContext(Dispatchers.Main){done(it,null)};return@action}
         // The same sources as the diary scanner: own products, the bundled catalog (vitamins included), then Open Food Facts.
-        val own=HealthRepository(context).foodByBarcode(code)?:az.healthchecker.catalog.CatalogImporter.shared(context).foods.find{it.barcode==code}
+        val own=health.foodByBarcode(code)?:az.healthchecker.catalog.CatalogImporter.shared(context).byBarcode(code)
         val label=if(own==null)OfflineBarcodeCatalog.shared(context).lookup(code)else null
         val now=System.currentTimeMillis()
         val kcal=own?.per100g?.kcal?:label?.nutrients?.kcal
         val notes=listOfNotNull(
             own?.supplement?.let{tr("Витамин или БАД · ","Supplement · ")+it.substances.take(4).joinToString(", "){s->s.name}},
-            kcal?.takeIf{own?.supplement==null}?.let{tr("${plain(it)} ккал на 100 г","${plain(it)} kcal per 100 g")},
+            kcal?.takeIf{own?.supplement==null}?.let{
+                if(own==null&&label?.basis==NutritionBasis.VOLUME)tr("${plain(it)} ккал на 100 мл","${plain(it)} kcal per 100 ml")
+                else tr("${plain(it)} ккал на 100 г","${plain(it)} kcal per 100 g")
+            },
         ).joinToString("\n")
         val found=Finding(UUID.randomUUID().toString(),own?.name?:label?.name.orEmpty(),code,
             if(own!=null||label!=null)FindingCategory.FOOD else FindingCategory.OTHER,brand=label?.brand.orEmpty(),notes=notes,createdAt=now,updatedAt=now)

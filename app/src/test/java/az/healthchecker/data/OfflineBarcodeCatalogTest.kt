@@ -25,11 +25,13 @@ class OfflineBarcodeCatalogTest {
             db.execSQL("CREATE TABLE products(code TEXT PRIMARY KEY,name TEXT NOT NULL,brand TEXT NOT NULL,kcal REAL,protein REAL,fat REAL,carbs REAL,fiber REAL,package_amount REAL,basis TEXT NOT NULL) WITHOUT ROWID")
             db.execSQL("INSERT INTO products VALUES('03017620422003','Test spread','Brand',539,6.3,30.9,57.5,NULL,400,'MASS')")
             db.execSQL("INSERT INTO products VALUES('00012345678905','No nutrition','',NULL,NULL,NULL,NULL,NULL,NULL,'VOLUME')")
+            db.execSQL("INSERT INTO products VALUES('00019363021157','Peanut butter','',0,25,50,21.875,9.375,400,'MASS')")
+            db.execSQL("INSERT INTO products VALUES('04607065714086','Rice crispbreads','Dr.Korner',15,.4,.1,3.1,12.3,100,'MASS')")
         }
         val raw=file.readBytes();file.delete()
         val hash=MessageDigest.getInstance("SHA-256").digest(raw).joinToString(""){"%02x".format(it)}
         val out=ByteArrayOutputStream();GZIPOutputStream(out).use{it.write(raw)}
-        return BarcodeManifest(revision="fixture",snapshotDate="2026-10-30",products=2,withCalories=1,uncompressedBytes=raw.size.toLong(),sha256=hash,parts=listOf("products.sqlite.gz.part000")) to out.toByteArray()
+        return BarcodeManifest(revision="fixture",snapshotDate="2026-10-30",products=4,withCalories=3,uncompressedBytes=raw.size.toLong(),sha256=hash,parts=listOf("products.sqlite.gz.part000")) to out.toByteArray()
     }
     @Test fun lookupUsesCanonicalIndexAndReusesInstalledDatabaseAcrossReopen() {
         val (manifest,gzip)=fixture();val root=Files.createTempDirectory("off-installed").toFile();var opens=0
@@ -50,5 +52,15 @@ class OfflineBarcodeCatalogTest {
         assertTrue(root.listFiles().orEmpty().none{it.extension=="sqlite"||it.extension=="tmp"})
         assertThrows(IllegalArgumentException::class.java){OfflineBarcodeCatalog(root,manifest.copy(sha256="0".repeat(64))){ByteArrayInputStream(gzip)}.use{it.lookup("3017620422003")}}
         OfflineBarcodeCatalog(root,manifest){ByteArrayInputStream(gzip)}.use{assertNotNull(it.lookup("3017620422003"))}
+    }
+    @Test fun lookupKeepsIdentityButDoesNotPresentContradictoryNutritionFromInstalledSnapshots() {
+        val (manifest,gzip)=fixture();val root=Files.createTempDirectory("off-review").toFile()
+        OfflineBarcodeCatalog(root,manifest){ByteArrayInputStream(gzip)}.use { catalog ->
+            val spread=catalog.lookup("00019363021157")!!
+            assertEquals("Peanut butter",spread.name)
+            assertEquals(400.0,spread.packageAmount!!,0.0)
+            assertEquals(Nutrients(),spread.nutrients)
+            assertEquals(Nutrients(),catalog.lookup("4607065714086")!!.nutrients)
+        }
     }
 }

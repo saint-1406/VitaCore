@@ -40,6 +40,10 @@ class HealthRepository(context: Context, name: String = "healthchecker.db") {
     suspend fun deleteEntries(ids:List<String>)=meals.deleteEntries(ids)
     private suspend fun recoverImages()=db.withTransaction{imageReplacement.recover(dao.get("image-generation")?.payload);explore.recover()}
     val snapshots:Flow<UserSnapshot> = dao.observe().map{recoverImages();decode(it)}
+    /** Only the recap joins map metadata. No photos or track files are loaded and no GPS is started. */
+    val recapSnapshots:Flow<UserSnapshot> = combine(snapshots,explore.dao.observe()){snapshot,rows->
+        snapshot.copy(explore=explore.decode(rows))
+    }
     val revisions:Flow<Revision> = dao.observeRevision().map{it?:Revision()}
     private fun decode(rows:List<StoredRecord>):UserSnapshot {
         // One grouping pass instead of rescanning the entire diary for every record type.
@@ -91,13 +95,6 @@ class HealthRepository(context: Context, name: String = "healthchecker.db") {
     suspend fun saveExerciseImage(id:String,jpeg:ByteArray) { db.withTransaction{recoverImages();images.write(id,jpeg);changed()} }
     suspend fun deleteExerciseImage(id:String) { db.withTransaction{recoverImages();images.delete(id);changed()} }
     /** A newer weigh-in also becomes the profile's current weight; the initial weight never changes. */
-    /** Saves a purchase; a receipt already saved (same fiscal ID under another id) is refused. */
-    suspend fun savePurchase(p:Purchase) { validatePurchase(p);db.withTransaction{
-        val fiscal=p.fiscalId
-        if(fiscal!=null)require(dao.all().none{it.kind=="purchase"&&it.key!="purchase:${p.id}"&&json.decodeFromString<Purchase>(it.payload).fiscalId==fiscal}){tr("Этот чек уже сохранён","This receipt is already saved")}
-        dao.put(StoredRecord("purchase:${p.id}","purchase",json.encodeToString(p)));changed()
-    } }
-    suspend fun deletePurchase(id:String) { db.withTransaction{dao.delete("purchase:$id");changed()} }
     suspend fun saveWeight(entry:WeightEntry) { validateSnapshot(UserSnapshot(weights=listOf(entry)));db.withTransaction{
         dao.put(StoredRecord("weight:${entry.date}","weight",json.encodeToString(entry)))
         val newest=dao.all().filter{it.kind=="weight"}.maxOf{it.key.removePrefix("weight:")}==entry.date

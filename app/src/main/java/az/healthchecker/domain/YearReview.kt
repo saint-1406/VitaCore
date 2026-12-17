@@ -30,7 +30,7 @@ data class YearReview(
     val medicationIntakes:Int,
 ) {
     val weightChange:Double? get() = if(weightFirst!=null&&weightLast!=null&&weighIns>=2)weightLast-weightFirst else null
-    val empty:Boolean get() = activeDays==0&&purchases==0&&findings==0&&walks==0&&steps==0L
+    val empty:Boolean get() = activeDays==0&&purchases==0&&findings==0&&walks==0&&places==0&&steps==0L&&medicationIntakes==0
 }
 
 /** Years that have anything to recap, newest first; [today]'s year is always included. */
@@ -39,7 +39,8 @@ fun UserSnapshot.reviewYears(today:LocalDate,zone:ZoneId=ZoneId.systemDefault())
     fun add(date:String){date.take(4).toIntOrNull()?.takeIf{it in 2000..today.year}?.let(years::add)}
     entries.forEach{add(it.localDate)};workouts.forEach{add(it.localDate)};weights.forEach{add(it.date)};steps.filter{it.steps>0}.forEach{add(it.date)}
     purchases.forEach{add(it.date)}
-    explore?.let{e->e.findings.forEach{f->if(f.createdAt>0)years.add(yearOf(f.createdAt,zone))};e.walks.forEach{w->years.add(yearOf(w.startedAt,zone))}}
+    completedDays.forEach(::add);medicationIntakes.forEach{add(it.localDate)}
+    explore?.let{e->e.findings.forEach{f->if(f.createdAt>0)years.add(yearOf(f.createdAt,zone))};e.walks.forEach{w->years.add(yearOf(w.startedAt,zone))};e.places.forEach{p->if(p.createdAt>0)years.add(yearOf(p.createdAt,zone))}}
     return years.filter{it<=today.year}.sortedDescending()
 }
 private fun yearOf(millis:Long,zone:ZoneId)=Instant.ofEpochMilli(millis).atZone(zone).year
@@ -52,7 +53,7 @@ fun UserSnapshot.yearReview(year:Int,zone:ZoneId=ZoneId.systemDefault()):YearRev
     val meals=food.filter{it.supplement==null&&(it.waterMl<=0.0||it.nutrients.kcal?.let{k->k>0}==true)}
     val byDay=food.groupBy{it.localDate}
     fun goalOn(d:String)=goals.filter{it.effectiveFrom<=d}.maxByOrNull{it.effectiveFrom}
-    val goalDays=byDay.count{(d,e)->val g=goalOn(d)?.kcal?:return@count false;g>0&&e.sumOf{it.nutrients.kcal?:0.0} in g*0.9..g*1.1}
+    val goalDays=byDay.count{(d,e)->val g=goalOn(d)?.kcal?:return@count false;val kcal=summarize(e).kcal;g>0&&kcal.complete&&kcal.value in g*0.9..g*1.1}
     val waterGoalDays=byDay.count{(d,e)->e.sumOf{it.waterMl}>=(goalOn(d)?.waterMl?:2000.0)}
     val topFoods=meals.groupBy{it.name.trim()}.filterKeys{it.isNotEmpty()}.map{(k,v)->k to v.size}.sortedWith(compareByDescending<Pair<String,Int>>{it.second}.thenBy{it.first}).take(5)
 

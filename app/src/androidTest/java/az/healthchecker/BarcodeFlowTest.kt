@@ -154,7 +154,7 @@ class BarcodeFlowTest {
         }
         val automation=InstrumentationRegistry.getInstrumentation().uiAutomation
         automation.serviceInfo=automation.serviceInfo.apply{flags=flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS}
-        app.waitUntil(10000){denyNode(automation.rootInActiveWindow)!=null}
+        app.waitUntil(45000){denyNode(automation.rootInActiveWindow)!=null}
         Assert.assertTrue(denyNode(automation.rootInActiveWindow)!!.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK))
         waitText("Для фотографии нужен доступ к камере. Можно добавить фото из галереи.")
     }

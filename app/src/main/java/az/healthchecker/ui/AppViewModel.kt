@@ -125,6 +125,13 @@ class AppViewModel(application:Application):AndroidViewModel(application) {
         return withContext(Dispatchers.Default){loaded?.search(query,snapshot.value.customFoods,filter=filter,favorites=snapshot.value.favoriteFoods,category=category)?:emptyList()}
     }
     fun food(id:String):Food? = snapshot.value.customFoods.find{it.id==id}?:catalog?.byId(id)
+    /** Curated cards precede the raw OFF snapshot; hidden labels require manual review. */
+    fun barcodeFood(code:String):Food? {
+        val canonical=normalizeBarcode(code)
+        return snapshot.value.customFoods.find{it.barcode==canonical}?:catalog?.byBarcode(canonical)
+            ?:SUPPLEMENT_CATALOG.find{it.barcode==canonical}
+    }
+    val recapSnapshots get() = repository.recapSnapshots
     /** Foods for the protein list: the user's own and everyday catalog foods, or the whole catalog; a name narrows them. */
     suspend fun findProteinFoods(query:String,grams:Double?,match:ProteinMatch,sort:ProteinSort,wholeCatalog:Boolean):List<Food> {
         val loaded=try{catalogLoad.await()}catch(e:CancellationException){throw e}catch(e:Exception){null}

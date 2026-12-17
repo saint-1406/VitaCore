@@ -32,8 +32,15 @@ class OfflineBarcodeCatalog(private val directory:File,val manifest:BarcodeManif
         db.rawQuery("SELECT code,name,brand,kcal,protein,fat,carbs,fiber,package_amount,basis FROM products WHERE code=?",arrayOf(code)).use{c->
             if(!c.moveToFirst())return null
             fun number(i:Int)=if(c.isNull(i))null else c.getDouble(i)
-            return LabelProduct(c.getString(0),c.getString(1),c.getString(2),
-                Nutrients(number(3),number(4),number(5),number(6),number(7)),number(8),NutritionBasis.valueOf(c.getString(9)),true)
+            val code=c.getString(0)
+            val nutrients=Nutrients(number(3),number(4),number(5),number(6),number(7))
+            // Apply to already installed snapshots as well as newly unpacked databases.
+            val lower=4*(nutrients.protein?:0.0)+9*(nutrients.fat?:0.0)
+            val contradictory=nutrients.kcal?.let{it+5<lower*0.5}==true
+            // OFF mixes a single crisp's energy/macros with per-100g fibre for this reviewed GTIN.
+            // Manufacturer reference: tools/catalog/stores/match.py. Do not guess replacements.
+            val reviewed=if(code=="04607065714086"||contradictory)Nutrients() else nutrients
+            return LabelProduct(code,c.getString(1),c.getString(2),reviewed,number(8),NutritionBasis.valueOf(c.getString(9)),true)
         }
     }
     private fun open():SQLiteDatabase {

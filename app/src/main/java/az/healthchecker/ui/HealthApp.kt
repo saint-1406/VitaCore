@@ -212,7 +212,10 @@ import az.healthchecker.ui.theme.rounded
                     ProfileRoutes.SETUP -> SetupScreen(vm,{route="main"}){route=ProfileRoutes.PROGRAM}
                     ProfileRoutes.PROGRAM -> ProgramScreen(vm,{route="main"},{route=ProfileRoutes.SETUP}){e,p->logExercise(e,p);returnTo=ProfileRoutes.PROGRAM}
                     "streaks" -> az.healthchecker.ui.dashboard.StreaksScreen(snapshot){route="main"}
-                    "year",ProfileRoutes.YEAR -> az.healthchecker.ui.dashboard.YearScreen(snapshot){route="main"}
+                    "year",ProfileRoutes.YEAR -> {
+                        val recap by remember(vm){vm.recapSnapshots}.collectAsStateWithLifecycle(initialValue=snapshot)
+                        az.healthchecker.ui.dashboard.YearScreen(recap){route="main"}
+                    }
                     "protein" -> ProteinScreen(vm,snapshot,date,{route="main"}){add(it.id,from="protein")}
                     "editor" -> {
                         val old=snapshot.entries.find{it.id==selectedEntry}

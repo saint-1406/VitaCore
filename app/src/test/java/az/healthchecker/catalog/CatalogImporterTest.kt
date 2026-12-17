@@ -11,6 +11,16 @@ import org.robolectric.annotation.Config
 class CatalogImporterTest {
     private val catalog by lazy{CatalogImporter(ApplicationProvider.getApplicationContext<Context>())}
     private fun ids(query:String,custom:List<Food> = emptyList())=catalog.search(query,custom).map{it.id}
+    @Test fun barcodeLookupUsesCuratedStoreCardsAndWithholdsQuarantinedNutrition() {
+        val noodles=catalog.byBarcode("4607065580728")!!
+        assertEquals("store:04607065580728",noodles.id)
+        assertTrue(noodles.name.startsWith("Макароны"))
+        assertEquals(418.0,noodles.per100g.kcal!!,0.0)
+        assertNull(catalog.byBarcode("4607065714086"))
+        assertTrue(catalog.byId("store:04607065714086")!!.hidden)
+        assertNull(catalog.byId("store:04607065714086")!!.per100g.kcal)
+        assertEquals("supp:grassberg-omega3-premium-1200",catalog.byBarcode("5060244091726")!!.id)
+    }
     @Test fun hiddenReferenceFoodsResolveButAreNotOffered() {
         // Baby food, near-identical American meat cuts and Alaska Native foods stay readable for old records only.
         listOf("usda:173487","usda:171215","usda:169794").forEach{id->assertTrue(id,catalog.byId(id)!!.hidden)}
@@ -97,8 +107,9 @@ class CatalogImporterTest {
         val sanders=portion("local:kfc-sanders-original")
         assertEquals(470.2,sanders.kcal!!,0.5);assertEquals((sanders.kcal!!-4*sanders.protein!!-4*sanders.carbs!!)/9,sanders.fat!!,0.05)
         assertEquals(512.0,portion("local:kfc-twister-original").kcal!!,0.5)
-        assertEquals(3*214.13,portion("local:kfc-wings-spicy",2).kcal!!,2.0)  // nine wings
-        assertEquals(3*255.2,portion("local:kfc-strips-spicy",2).kcal!!,2.0)  // nine strips
+        fun ninePieces(id:String):Nutrients { val f=catalog.byId(id)!!;return calculate(f,Quantity(9.0,Measure.PIECES,f.portions.first().grams)).nutrients }
+        assertEquals(3*214.13,ninePieces("local:kfc-wings-spicy").kcal!!,2.0)
+        assertEquals(3*255.2,ninePieces("local:kfc-strips-spicy").kcal!!,2.0)
         assertEquals(55,catalog.foods.count{it.id.startsWith("local:kfc-")})
         catalog.foods.filter{it.id.startsWith("local:kfc-")}.forEach{assertNotNull(it.id,it.per100g.fiber);assertTrue(it.id,it.common);assertTrue(it.id,it.source.contains("kfc.az"))}
         // Receipt names in Azerbaijani, menu names in Russian and English.

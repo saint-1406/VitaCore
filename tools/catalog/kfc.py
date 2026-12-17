@@ -47,7 +47,7 @@ UA = 'kfc.ua'
 def one(name_ru='1 шт.', name_en='1 pc'):
     return [(name_ru, name_en, 1)]
 def pieces(*counts):
-    return [(f'{n} шт.', f'{n} pcs', n) for n in counts]
+    return [(f'{n} шт.', f'{n} pc' if n == 1 else f'{n} pcs', n) for n in dict.fromkeys((1, *counts))]
 
 ITEMS = [
     # Sandwiches and rolls

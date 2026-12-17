@@ -90,13 +90,25 @@ private fun trendText(t:Trend?)=when(t){Trend.DOWN->tr("снижается","goi
     val neon=az.healthchecker.ui.theme.afterDark
     val first=LocalDate.parse(points.first().date).toEpochDay();val span=(LocalDate.parse(points.last().date).toEpochDay()-first).coerceAtLeast(1)
     val low=points.minOf{it.kg};val high=points.maxOf{it.kg};val range=(high-low).coerceAtLeast(0.5)
+    val coords=remember(points) { points.map { p ->
+        (LocalDate.parse(p.date).toEpochDay()-first).toFloat()/span to ((p.kg-(low+high)/2)/range).toFloat()
+    } }
     Canvas(modifier.semantics{contentDescription=tr("График веса: от ","Weight chart: from ")+kg(points.first().kg)+tr(" до "," to ")+kg(points.last().kg)}) {
-        fun at(p:WeightEntry)=Offset(4.dp.toPx()+(size.width-8.dp.toPx())*(LocalDate.parse(p.date).toEpochDay()-first)/span,size.height-5.dp.toPx()-(size.height-10.dp.toPx())*((p.kg-low)/range).toFloat())
-        val path=Path().apply{points.forEachIndexed{i,p->val o=at(p);if(i==0)moveTo(o.x,o.y) else lineTo(o.x,o.y)}}
+        val inset=6.dp.toPx()
+        val offsets=coords.map { (x,y) -> Offset(inset+(size.width-2*inset)*x,size.height/2-(size.height-2*inset)*y) }
+        val path=Path().apply{offsets.forEachIndexed{i,o->if(i==0)moveTo(o.x,o.y) else lineTo(o.x,o.y)}}
+        val area=Path().apply {
+            addPath(path)
+            lineTo(offsets.last().x,size.height)
+            lineTo(offsets.first().x,size.height)
+            close()
+        }
+        drawPath(area,androidx.compose.ui.graphics.Brush.verticalGradient(listOf(color.copy(alpha=0.18f),color.copy(alpha=0f))))
+        if(size.height>100.dp.toPx()) offsets.forEach { drawCircle(color,2.dp.toPx(),it) }
         drawPath(path,color,style=Stroke(2.dp.toPx(),cap=StrokeCap.Round))
         // After Dark: a crisp lavender line; only the latest point glows.
-        if(neon){drawCircle(color.copy(alpha=0.18f),11.dp.toPx(),at(points.last()));drawCircle(color.copy(alpha=0.35f),7.dp.toPx(),at(points.last()))}
-        drawCircle(color,4.dp.toPx(),at(points.last()))
+        if(neon){drawCircle(color.copy(alpha=0.18f),11.dp.toPx(),offsets.last());drawCircle(color.copy(alpha=0.35f),7.dp.toPx(),offsets.last())}
+        drawCircle(color,4.dp.toPx(),offsets.last())
     }
 }
 
@@ -121,7 +133,16 @@ private fun trendText(t:Trend?)=when(t){Trend.DOWN->tr("снижается","goi
     ModalBottomSheet(onDismissRequest=close,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal=24.dp).padding(bottom=32.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             SectionTitle(tr("Вес","Weight"),tr("Направление считается по средним за 7 дней: так суточные колебания воды не путают картину.","The direction uses 7-day averages so daily water swings do not mislead."))
-            if(stats.series.size>=2)WeightLine(stats.series,Modifier.fillMaxWidth().height(140.dp))
+            if(stats.series.size>=2) {
+                val points = stats.series
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
+                    Text(shortDate(points.first().date),style=MaterialTheme.typography.labelMedium)
+                    Text(shortDate(points.last().date),style=MaterialTheme.typography.labelMedium)
+                }
+                WeightLine(points,Modifier.fillMaxWidth().height(140.dp))
+                Text(tr("Минимум ","Low ")+kg(points.minOf{it.kg})+"   ·   "+tr("Максимум ","High ")+kg(points.maxOf{it.kg}),
+                    style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             listOfNotNull(stats.weekChange?.let{tr("За неделю: ","Week: ")+change(it)+" · "+trendText(stats.trend)},stats.monthChange?.let{tr("За месяц: ","Month: ")+change(it)},stats.sinceStart?.let{tr("С начала: ","Since start: ")+change(it)}).forEach{Text(it)}
             Button(onClick=record,modifier=Modifier.fillMaxWidth()){Icon(Icons.Outlined.Add,null);Spacer(Modifier.width(6.dp));Text(tr("Записать вес","Log weight"))}
             if(list.isEmpty())Text(tr("Записей пока нет","No entries yet"),color=MaterialTheme.colorScheme.onSurfaceVariant)

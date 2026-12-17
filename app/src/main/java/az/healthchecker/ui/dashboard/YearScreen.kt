@@ -4,6 +4,7 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -79,8 +80,8 @@ private class Slide(val key:String,val content:@Composable ()->Unit)
             IconButton(onClick=back){Icon(Icons.AutoMirrored.Outlined.ArrowBack,tr("Назад","Back"))}
             Text(tr("Ваш год","Your year"),style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
         }
-        if(years.size>1)Row(Modifier.padding(horizontal=16.dp).fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            years.take(4).forEach{y->FilterChip(y==year,{year=y},{Text("$y")},modifier=Modifier.testTag("year-$y"))}
+        if(years.size>1)Row(Modifier.padding(horizontal=16.dp).fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            years.forEach{y->FilterChip(y==year,{year=y},{Text("$y")},modifier=Modifier.testTag("year-$y"))}
         }
         // Story-style progress: one segment per slide.
         Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=10.dp),horizontalArrangement=Arrangement.spacedBy(4.dp)) {

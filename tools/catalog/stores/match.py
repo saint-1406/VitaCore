@@ -46,13 +46,30 @@ KIND_CATEGORIES = {'Şokolad barlar': 'Шоколадный батончик', '
 KIND_DEPARTMENTS = {'sud-seher-yemeyi': 'Молочное и завтрак', 'temel-qida': 'Бакалея', 'et-toyuq-baliq': 'Мясо, птица, рыба',
                     'meyve-terevez': 'Фрукты и овощи', 'atisdirmaliq': 'Снеки и сладости', 'ickiler': 'Напиток', 'tort-bismeler-corek': 'Выпечка'}
 
+# These nouns identify the product even when milk, yoghurt or cheese flavour is written first.
+PRODUCT_TYPES = [
+    (r'\b(?:eri[şs]te|лапша|ramen)\b', 'Макароны'),
+    (r'\b(?:peçenye|pecenye|biskvit|biscuit|cookie)\b', 'Печенье'),
+    (r'\b(?:kreker|kraker|cracker)\b', 'Крекеры'),
+    (r'\b(?:qrenki|grenki|suxari)\b', 'Сухарики'),
+    (r'\bsnaqer\b.*\bbaton\b', 'Батончик'),
+]
+
 
 def kind(row):
     """The kind word nearest the start wins: "Vafli Rulet … Qatılaşdırılmış Süd" is a wafer, not milk."""
     low = az_lower(row['name']).replace('ı', 'i')  # shelf names write i as I, which lowers to ı
+    product_name = low.replace('ə', 'e')
+    product_kind = next((ru for pattern, ru in PRODUCT_TYPES if re.search(pattern, product_name)), None)
     hits = [(m.start(), -len(m.group(0)), ru) for pattern, ru in KIND_WORDS for m in [re.search(pattern, low)] if m]
     if hits:
-        return min(hits)[2]
+        original = min(hits)[2]
+        # Keep an already recognized cake/pie/wafer rather than broadening the biscuit rule.
+        if original in ('Кекс', 'Пирожное', 'Рулет', 'Вафли', 'Торт'):
+            return original
+        return product_kind or original
+    if product_kind:
+        return product_kind
     for c in reversed(row.get('categories', [])):
         if c in KIND_CATEGORIES:
             return KIND_CATEGORIES[c]
@@ -88,6 +105,16 @@ def plausible(kcal, protein, fat, carbs):
     return abs(4 * protein + 9 * fat + 4 * carbs - kcal) <= 0.2 * kcal + 5
 
 
+def reviewed_nutrition(code, values):
+    if code == '04607065714086':
+        # OFF mixes the 15-kcal single crisp with per-100g fibre. Do not infer replacement macros.
+        note = ('Пищевая ценность скрыта: в Open Food Facts смешаны данные на хлебец и на 100 г. '
+                'Производитель указывает 330 ккал на 100 г, а не 15; требуется проверка этикетки: '
+                'https://www.hlebprom.ru/brendy/dr-k-rner/risovye-s-morskoy-solyu/')
+        return {key: None for key in values}, True, note
+    return dict(values), False, ''
+
+
 def build():
     db = sqlite3.connect(OFF)
     seen, out = set(), []
@@ -107,13 +134,18 @@ def build():
         name = shelf_name(r['name'])
         crumbs = [c for c in r.get('categories', []) if c and not c.startswith(('Ana səhifə', 'Bütün'))]
         aliases = ' '.join(filter(None, [r['name'], off_name, off_brand, r.get('brand'), ' '.join(crumbs)]))
+        nutrition, hidden, note = reviewed_nutrition(code, {
+            'kcal': round(kcal, 2), 'protein': round(protein, 2), 'fat': round(fat, 2), 'carbs': round(carbs, 2),
+            'fiber': round(fiber, 2) if fiber is not None else (0.0 if carbs == 0 else None)})
         out.append({
             'id': 'store:' + code, 'name': f'{kind(r)} · {name}', 'nameEn': name, 'aliases': [aliases], 'common': False, 'barcode': code,
-            'per100g': {'kcal': round(kcal, 2), 'protein': round(protein, 2), 'fat': round(fat, 2), 'carbs': round(carbs, 2),
-                        'fiber': round(fiber, 2) if fiber is not None else (0.0 if carbs == 0 else None)},
+            'per100g': nutrition,
+            **({'hidden': True} if hidden else {}),
             'portions': [],
-            'source': f'Товар Bazarstore (Баку), штрихкод {gtin}; пищевая ценность на 100 г — с этикетки по Open Food Facts · {code}.',
-            'sourceEn': f'Bazarstore (Baku) product, barcode {gtin}; nutrition per 100 g from its label via Open Food Facts · {code}.',
+            'source': f'Товар Bazarstore (Баку), штрихкод {gtin}; пищевая ценность на 100 г — с этикетки по Open Food Facts · {code}.' + (' ' + note if note else ''),
+            'sourceEn': f'Bazarstore (Baku) product, barcode {gtin}; nutrition per 100 g from its label via Open Food Facts · {code}.' + (
+                ' Nutrition withheld: OFF mixes per-piece and per-100g values. Manufacturer reports 330 kcal/100g, not 15; label review required. '
+                'https://www.hlebprom.ru/brendy/dr-k-rner/risovye-s-morskoy-solyu/' if hidden else ''),
         })
     return out
 

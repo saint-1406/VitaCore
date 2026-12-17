@@ -328,7 +328,7 @@ internal fun stepSourceShort(s:StepSource):String = when(s){StepSource.MANUAL->t
  * the selected day's fat, carbohydrate and fibre; "Day balance ›" opens the same sheet as the food card.
  */
 @Composable private fun WeekCard(snapshot:UserSnapshot,date:String,openDetails:()->Unit) {
-    val week=snapshot.week(date);val summary=snapshot.day(date).summary
+    val week=remember(snapshot,date){snapshot.week(date)};val summary=week.last().summary
     val c=MaterialTheme.colorScheme
     OverviewCard(Modifier.testTag("weekCard")) {
         Row(verticalAlignment=Alignment.CenterVertically){
@@ -368,6 +368,7 @@ internal fun stepSourceShort(s:StepSource):String = when(s){StepSource.MANUAL->t
         val counted=averageDays(week);val partial=week.count(::isLogged)-counted.size
         Text((weeklyAverage(week)?.let{tr("В среднем ","Average ")+"${number(it)} $KCAL · "+count(counted.size,"день с данными","дня с данными","дней с данными","day with data","days with data")}?:tr("Пока нет данных для среднего","No data for an average yet"))+
             if(partial>0)tr(" · без $partial дн. с неизвестной калорийностью"," · excluding $partial days with unknown calories") else "",style=MaterialTheme.typography.bodySmall,color=c.onSurfaceVariant,modifier=Modifier.testTag("weekAverage"))
+        NutritionDetails(snapshot,date)
         HorizontalDivider(color=c.outlineVariant.copy(alpha=0.5f))
         Column(Modifier.fillMaxWidth().clip(rounded(12.dp)).clickable(onClick=openDetails).testTag("balanceRow"),verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically){Text(tr("Баланс за день","Day balance"),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold);Icon(Icons.Outlined.ChevronRight,null,modifier=Modifier.size(20.dp))}

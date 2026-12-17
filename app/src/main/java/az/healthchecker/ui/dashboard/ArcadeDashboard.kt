@@ -255,7 +255,7 @@ import java.time.format.DateTimeFormatter
  * line. Then the average, and "Day balance ›" with fat, carbohydrate and fibre in one line.
  */
 @Composable private fun WeekSection(snapshot:UserSnapshot,date:String,openDetails:()->Unit) {
-    val week=snapshot.week(date);val summary=snapshot.day(date).summary;val c=MaterialTheme.colorScheme
+    val week=remember(snapshot,date){snapshot.week(date)};val summary=week.last().summary;val c=MaterialTheme.colorScheme
     Column(Modifier.testTag("weekCard"),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically){ArcadeLabel(tr("Последние 7 дней","Last 7 days"),Modifier.weight(1f));Text(period(week.first().date,week.last().date),style=MaterialTheme.typography.labelMedium,color=c.onSurfaceVariant)}
         val peak=week.maxOf{it.summary.kcal.value}.coerceAtLeast(1.0)
@@ -276,6 +276,7 @@ import java.time.format.DateTimeFormatter
         val counted=averageDays(week);val partial=week.count(::isLogged)-counted.size
         Text((weeklyAverage(week)?.let{tr("В среднем ","Average ")+"${number(it)} $KCAL · "+count(counted.size,"день с данными","дня с данными","дней с данными","day with data","days with data")}?:tr("Пока нет данных для среднего","No data for an average yet"))+
             if(partial>0)tr(" · без $partial дн. с неизвестной калорийностью"," · excluding $partial days with unknown calories") else "",style=MaterialTheme.typography.bodySmall,color=c.onSurfaceVariant,modifier=Modifier.testTag("weekAverage"))
+        NutritionDetails(snapshot,date)
         val line="${tr("Ж","F")} ${total(summary.fat)} · ${tr("У","C")} ${total(summary.carbs)} · ${tr("Кл","Fb")} ${total(summary.fiber)}".replace(" $G ·"," ·")
         if(tightLayout())Column(Modifier.fillMaxWidth().clickable(onClick=openDetails).testTag("balanceRow"),verticalArrangement=Arrangement.spacedBy(4.dp)){
             Row(verticalAlignment=Alignment.CenterVertically){Text(tr("Баланс за день","Day balance"),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold);Icon(Icons.Outlined.ChevronRight,null,Modifier.size(18.dp))}

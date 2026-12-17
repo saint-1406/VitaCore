@@ -1,5 +1,4 @@
 package az.healthchecker.ui.dashboard
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -14,13 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -73,8 +66,7 @@ import az.healthchecker.ui.kit.TextButton
                     Text(tr("По дням","By day"),style=MaterialTheme.typography.titleMedium,modifier=Modifier.weight(1f))
                     listOf(7,30).forEach{d->FilterChip(selected=period==d,onClick={period=d},label={Text("$d "+tr("дн.","d"))},modifier=Modifier.padding(start=6.dp).testTag("proteinPeriod$d"))}
                 }
-                ProteinChart(stats.days)
-                Row{Text(shortDate(stats.days.first().date),style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.weight(1f));Text(shortDate(stats.days.last().date),style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)}
+                DailyPlot(stats.days.map { d -> NutritionPoint(d.date,d.grams.takeIf { d.logged },d.goal) },G,1)
                 Text(stats.average?.let{tr("В среднем ","Average ")+"${number(it)} $G "+tr("в день","a day")}?:tr("Пока нет дней с полными данными","No days with complete data yet"),style=MaterialTheme.typography.bodyMedium,modifier=Modifier.testTag("proteinAverage"))
                 if(stats.goalDays>0)Text(tr("Цель выполнена: ","Goal met: ")+"${stats.goalMet} "+tr("из","of")+" ${stats.goalDays} "+tr("дн. с достаточными данными","days with sufficient data"),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
                 stats.perKg?.let{Text("${number(it,1)} $G "+tr("на кг веса в среднем. Для взрослых обычно советуют от 0,8 г/кг, при силовых тренировках — 1,2–2 г/кг.","per kg of body weight on average. Adults are usually advised 0.8 g/kg or more, 1.2–2 g/kg with strength training."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)}
@@ -128,23 +120,5 @@ private const val LIST_LIMIT=200
             }
             Text("${number(food.per100g.protein,1)} $G",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.primary)
         }
-    }
-}
-
-/** Bars of protein by day with the goal as a dashed line; days without entries show a stub. */
-@Composable private fun ProteinChart(days:List<ProteinDay>) {
-    val bar=MaterialTheme.colorScheme.primary;val met=MaterialTheme.colorScheme.tertiary;val empty=MaterialTheme.colorScheme.surfaceVariant;val line=MaterialTheme.colorScheme.outline
-    val peak=(days.maxOf{maxOf(it.grams.value,it.goal?:0.0)}).coerceAtLeast(1.0)
-    val summary=days.joinToString("; "){d->"${shortDate(d.date)}: "+if(d.logged)"${number(d.grams.value)} $G" else tr("нет данных","no data")}
-    Canvas(Modifier.fillMaxWidth().height(140.dp).semantics{contentDescription=summary}) {
-        val step=size.width/days.size;val w=(step*0.62f).coerceAtMost(28.dp.toPx())
-        fun y(v:Double)=size.height-(v/peak*(size.height-6.dp.toPx())).toFloat()
-        days.forEachIndexed{i,d->
-            val x=i*step+(step-w)/2
-            if(d.logged&&d.grams.value>0){val top=y(d.grams.value);drawRoundRect(if(d.goal!=null&&d.grams.value>=d.goal)met else bar,Offset(x,top),Size(w,size.height-top),CornerRadius(w/3))}
-            else drawRoundRect(empty,Offset(x,size.height-4.dp.toPx()),Size(w,4.dp.toPx()),CornerRadius(w/3))
-        }
-        // The goal can change over the period, so it is drawn per day.
-        days.forEachIndexed{i,d->d.goal?.let{g->drawLine(line,Offset(i*step,y(g)),Offset((i+1)*step,y(g)),1.5.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(8f,6f)))}}
     }
 }

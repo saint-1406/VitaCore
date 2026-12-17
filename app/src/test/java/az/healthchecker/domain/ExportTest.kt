@@ -50,4 +50,50 @@ class ExportTest {
         assertEquals("2026-12-05;2026-12-04 23:40;07:10;430;Mi Fitness",t["watch_sleep.csv"]!!.trim().lines()[1])
         assertEquals("2026-12-05;6472",t["watch_steps.csv"]!!.trim().lines()[1])
     }
+
+    @Test fun dailySubtotalsDistinguishUnknownNutrientsFromMeasuredZero() {
+        val known=entry("2026-12-01",100.0)
+        val unknown=known.copy(id="unknown",nutrients=Nutrients(50.0,fat=0.0,carbs=0.0))
+        val tables=exportTables(snap.copy(entries=listOf(known,unknown)),null,null,ExportPeriod(),setOf(ExportPart.FOOD),en=true)
+        val rows=tables.getValue("daily_totals.csv").trim().lines().map{it.split(';')}
+        val header=rows[0];val row=rows[1]
+        assertEquals("1.2",row[5]) // known fibre subtotal is retained, never presented as complete
+        assertTrue(header.containsAll(listOf("Fibre complete","Protein complete","Kcal complete","Fat complete")))
+        assertEquals("no",row[header.indexOf("Fibre complete")])
+        assertEquals("no",row[header.indexOf("Protein complete")])
+        assertEquals("yes",row[header.indexOf("Kcal complete")])
+        assertEquals("yes",row[header.indexOf("Fat complete")])
+        assertTrue(tables.getValue("README.txt").contains("subtotal"))
+    }
+
+    @Test fun exportedNamesCannotBeInterpretedAsSpreadsheetFormulas() {
+        val csv=Csv(false)
+        csv.row("=1+1"," +1+1","@SUM(A1)","-1+1",-12.5,"ordinary; name")
+        assertEquals("'=1+1;' +1+1;'@SUM(A1);'-1+1;-12.5;\"ordinary; name\"\r\n",csv.toString())
+    }
+
+    @Test fun nonFiniteNumbersAreExportedAsUnknown() {
+        val csv=Csv(false)
+        csv.row(Double.POSITIVE_INFINITY,Float.NaN,Double.NEGATIVE_INFINITY,0.0)
+        assertEquals(";;;0\r\n",csv.toString())
+    }
+
+    @Test fun medicinesOnlyExportIncludesPillDosesAndTheirLabelSnapshots() {
+        val pill=SUPPLEMENT_CATALOG.first()
+        val dose=makeEntry("pill",pill,pillQuantity(pill,2.0),"2026-12-01",null,Instant.parse("2026-12-01T08:00:00Z"),zone)
+        val s=snap.copy(entries=snap.entries+dose,customFoods=listOf(pill.copy(id="custom:pill")))
+        val parts=setOf(ExportPart.MEDS)
+        val t=exportTables(s,null,null,ExportPeriod(),parts,en=true,zone=zone)
+        assertFalse(t.containsKey("food.csv"))
+        assertTrue(t.containsKey("supplement_intakes.csv"))
+        val row=t.getValue("supplement_intakes.csv").trim().lines()[1]
+        assertTrue(row.startsWith("2026-12-01;12:00;"))
+        assertTrue(row.contains(";2;"))
+        assertTrue(row.contains("EPA"))
+        val exported=s.forExport(ExportPeriod(),parts)
+        assertEquals(listOf(dose),exported.entries)
+        assertEquals(1,exported.customFoods.size)
+        assertEquals(listOf(dose),s.forExport(ExportPeriod("2026-12-01","2026-12-01"),setOf(ExportPart.MEDS,ExportPart.FOOD)).entries.filter{it.supplement!=null})
+        assertTrue(s.forExport(ExportPeriod("2026-12-02"),parts).entries.isEmpty())
+    }
 }

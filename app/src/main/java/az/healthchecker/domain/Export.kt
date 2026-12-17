@@ -34,11 +34,13 @@ class Csv(private val decimalComma:Boolean) {
     private fun cell(v:Any?):String {
         val s=when(v){
             null->""
-            is Double->if(v.isNaN())"" else num(v)
-            is Float->num(v.toDouble())
+            is Double->if(v.isFinite())num(v) else ""
+            is Float->if(v.isFinite())num(v.toDouble()) else ""
             else->v.toString()
         }
-        return if(s.any{it==';'||it=='"'||it=='\n'||it=='\r'})"\""+s.replace("\"","\"\"")+"\"" else s
+        // Quoting alone does not stop spreadsheet programs interpreting a name as a formula.
+        val safe=if(v is String&&s.trimStart().firstOrNull() in listOf('=','+','-','@'))"'"+s else s
+        return if(safe.any{it==';'||it=='"'||it=='\n'||it=='\r'})"\""+safe.replace("\"","\"\"")+"\"" else safe
     }
     private fun num(v:Double):String {
         val t=if(v==Math.rint(v)&&kotlin.math.abs(v)<1e15)v.toLong().toString() else String.format(Locale.ROOT,"%.2f",v).trimEnd('0').trimEnd('.')
@@ -67,12 +69,17 @@ fun exportTables(s:UserSnapshot,explore:ExploreSnapshot?,watch:WatchData?,period
             entries.forEach{e->row(e.localDate,time(e.instant,e.zoneId),foodName(e),e.quantity.value,when(e.quantity.unit){Measure.GRAMS->h("г","g");Measure.ML->h("мл","ml");Measure.PIECES->h("шт","pcs")},
                 e.grams,e.nutrients.kcal,e.nutrients.protein,e.nutrients.fat,e.nutrients.carbs,e.nutrients.fiber,e.waterMl.takeIf{it>0})}
         }.toString()
-        val days=entries.map{it.localDate}.distinct()
+        val byDay=entries.groupBy{it.localDate}
         out["daily_totals.csv"]=csv().apply{
             row(h("Дата","Date"),h("Ккал","Kcal"),h("Белки, г","Protein, g"),h("Жиры, г","Fat, g"),h("Углеводы, г","Carbs, g"),h("Клетчатка, г","Fibre, g"),h("Вода, мл","Water, ml"),
-                h("Цель, ккал","Goal, kcal"),h("Цель белка, г","Protein goal, g"),h("Цель воды, мл","Water goal, ml"),h("Записей","Entries"))
-            days.forEach{d->val day=s.day(d);val t=day.summary
-                row(d,t.kcal.value,t.protein.value,t.fat.value,t.carbs.value,t.fiber.value,t.waterMl,day.goals?.kcal,day.goals?.protein,day.goals?.waterMl,day.entries.size)}
+                h("Цель, ккал","Goal, kcal"),h("Цель белка, г","Protein goal, g"),h("Цель воды, мл","Water goal, ml"),h("Записей","Entries"),
+                h("Ккал: все данные","Kcal complete"),h("Белки: все данные","Protein complete"),h("Жиры: все данные","Fat complete"),h("Углеводы: все данные","Carbs complete"),h("Клетчатка: все данные","Fibre complete"))
+            // One grouping pass: exporting a long diary must not rescan every entry for every day.
+            byDay.forEach{(d,dayEntries)->val t=summarize(dayEntries)
+                val goal=s.goals.filter{it.effectiveFrom<=d}.maxByOrNull{it.effectiveFrom}
+                fun flag(n:NutrientTotal)=if(n.complete)h("да","yes") else h("нет","no")
+                row(d,t.kcal.value,t.protein.value,t.fat.value,t.carbs.value,t.fiber.value,t.waterMl,goal?.kcal,goal?.protein,goal?.waterMl,dayEntries.size,
+                    flag(t.kcal),flag(t.protein),flag(t.fat),flag(t.carbs),flag(t.fiber))}
         }.toString()
         if(s.customFoods.isNotEmpty())out["own_foods.csv"]=csv().apply{
             row(h("Продукт","Food"),h("Ккал на 100 г","Kcal per 100 g"),h("Белки","Protein"),h("Жиры","Fat"),h("Углеводы","Carbs"),h("Клетчатка","Fibre"),h("Плотность, г/мл","Density, g/ml"),h("Порции","Portions"))
@@ -106,6 +113,14 @@ fun exportTables(s:UserSnapshot,explore:ExploreSnapshot?,watch:WatchData?,period
         out["medication_intakes.csv"]=csv().apply{
             row(h("Дата","Date"),h("Время","Time"),h("Название","Name"),h("Доза","Dose"))
             s.medicationIntakes.filter{period.has(it.localDate)}.sortedBy{it.instant}.forEach{i->row(i.localDate,time(i.instant,i.zoneId),i.name,i.dose)}
+        }.toString()
+        out["supplement_intakes.csv"]=csv().apply{
+            row(h("Дата","Date"),h("Время","Time"),h("Название","Name"),h("Штук","Units"),h("Форма","Form"),h("Вещества в приёме","Substances in dose"),h("Примечания с этикетки","Label notes"))
+            s.entries.filter{it.supplement!=null&&period.has(it.localDate)}.sortedBy{it.instant}.forEach{e->
+                val pill=e.supplement!!;val units=e.units()
+                row(e.localDate,time(e.instant,e.zoneId),foodName(e),units,pill.form.name.lowercase(),
+                    pill.substances.joinToString(", "){a->a.name+(a.amount?.let{" ${it*units} ${a.unit.name.lowercase()}"}?:"")},pill.notes)
+            }
         }.toString()
     }
     if(ExportPart.PROFILE in parts){
@@ -164,8 +179,12 @@ fun exportTables(s:UserSnapshot,explore:ExploreSnapshot?,watch:WatchData?,period
         appendLine()
         appendLine(h("Таблицы CSV открываются в Excel, Google Таблицах и LibreOffice: разделитель «;», кодировка UTF-8"+(if(!en)", дробная часть через запятую." else "."),
             "The CSV tables open in Excel, Google Sheets and LibreOffice: \";\" separates fields, UTF-8 encoding."))
-        appendLine(h("data.json — те же записи целиком, для других программ. Восстанавливать данные в приложение нужно из резервной копии, а не из экспорта.",
-            "data.json holds the same records in full, for other programs. Restore the app from a backup, not from an export."))
+        appendLine(h("data.json — выбранные сохранённые записи для других программ. Данные часов находятся в watch_*.csv. Восстанавливать приложение нужно из резервной копии, а не из экспорта.",
+            "data.json holds the selected saved records for other programs. Watch readings are in watch_*.csv. Restore the app from a backup, not from an export."))
+        if(ExportPart.FOOD in parts)appendLine(h("В daily_totals.csv числовой итог — сумма известных значений. Если в столбце «все данные» стоит «нет», это неполная сумма: пустое значение продукта не равно нулю. Даже «да» не означает, что записана вся еда за день.",
+            "In daily_totals.csv each number is a subtotal of known values. A complete flag of no means some entries have unknown values; a blank is not zero. Even yes does not mean all food eaten that day was logged."))
+        if(ExportPart.MEDS in parts)appendLine(h("supplement_intakes.csv содержит витамины и БАД из дневника, включая состав приёма. Те же записи могут быть в food.csv; их не нужно складывать повторно.",
+            "supplement_intakes.csv contains diary vitamin and supplement doses, including their substances. The same entries can also appear in food.csv; do not count them twice."))
         if(ExportPart.WATCH in parts)appendLine(h("Данные часов (watch_*.csv) взяты из Health Connect; он отдаёт приложению около 30 последних дней.",
             "Watch data (watch_*.csv) comes from Health Connect, which gives an app about the last 30 days."))
         appendLine()
@@ -177,8 +196,8 @@ fun exportTables(s:UserSnapshot,explore:ExploreSnapshot?,watch:WatchData?,period
 /** The records of [s] within [period] for data.json: the export's parts only, without exercise pictures. */
 fun UserSnapshot.forExport(period:ExportPeriod,parts:Set<ExportPart>):UserSnapshot = UserSnapshot(
     profile=profile.takeIf{ExportPart.PROFILE in parts},goals=if(ExportPart.PROFILE in parts)goals else emptyList(),
-    entries=if(ExportPart.FOOD in parts)entries.filter{period.has(it.localDate)} else emptyList(),
-    customFoods=if(ExportPart.FOOD in parts)customFoods else emptyList(),onboarded=onboarded,
+    entries=entries.filter{period.has(it.localDate)&&(ExportPart.FOOD in parts||ExportPart.MEDS in parts&&it.supplement!=null)},
+    customFoods=if(ExportPart.FOOD in parts)customFoods else if(ExportPart.MEDS in parts)customFoods.filter{it.supplement!=null} else emptyList(),onboarded=onboarded,
     workouts=if(ExportPart.WORKOUTS in parts)workouts.filter{period.has(it.localDate)} else emptyList(),
     trainingDays=if(ExportPart.WORKOUTS in parts)trainingDays.filterKeys{period.has(it)} else emptyMap(),
     medications=if(ExportPart.MEDS in parts)medications else emptyList(),

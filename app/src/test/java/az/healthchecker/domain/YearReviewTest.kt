@@ -42,4 +42,36 @@ class YearReviewTest {
         assertEquals(2026,yearRecapOffer(LocalDate.parse("2027-01-31")))
         assertNull(yearRecapOffer(LocalDate.parse("2027-02-01")))
     }
+
+    @Test fun completedDaysKeepTheirPastYearSelectable() {
+        val snap=UserSnapshot(completedDays=setOf("2025-06-01"))
+        assertEquals(listOf(2026,2025),snap.reviewYears(LocalDate.parse("2026-12-16"),ZoneOffset.UTC))
+        assertEquals(1,snap.yearReview(2025,ZoneOffset.UTC).activeDays)
+        assertFalse(snap.yearReview(2025,ZoneOffset.UTC).empty)
+    }
+
+    @Test fun medicineOnlyYearsAreSelectableAndNotEmpty() {
+        val snap=UserSnapshot(medicationIntakes=listOf(MedicationIntake("i","m","Medicine",1.0,"2025-06-01T10:00:00Z","UTC","2025-06-01")))
+        assertEquals(listOf(2026,2025),snap.reviewYears(LocalDate.parse("2026-12-16"),ZoneOffset.UTC))
+        val review=snap.yearReview(2025,ZoneOffset.UTC)
+        assertEquals(1,review.medicationIntakes)
+        assertFalse(review.empty)
+    }
+
+    @Test fun placeOnlyYearsAreSelectableAndNotEmpty() {
+        val timestamp=java.time.Instant.parse("2025-06-01T10:00:00Z").toEpochMilli()
+        val snap=UserSnapshot(explore=ExploreSnapshot(places=listOf(SavedPlace("p","Place",GeoPoint(40.0,49.0),createdAt=timestamp))))
+        assertEquals(listOf(2026,2025),snap.reviewYears(LocalDate.parse("2026-12-16"),ZoneOffset.UTC))
+        val review=snap.yearReview(2025,ZoneOffset.UTC)
+        assertEquals(1,review.places)
+        assertFalse(review.empty)
+    }
+
+    @Test fun unknownCaloriesDoNotAwardACalorieGoalDay() {
+        val known=e("known","2026-06-01").copy(nutrients=Nutrients(1000.0,30.0,10.0,50.0))
+        val unknown=e("unknown","2026-06-01").copy(nutrients=Nutrients(kcal=null))
+        val snap=UserSnapshot(entries=listOf(known,unknown),goals=listOf(DailyGoals("2026-01-01",kcal=1000.0)))
+        assertEquals(0,snap.yearReview(2026,ZoneOffset.UTC).goalDays)
+        assertEquals(1,snap.copy(entries=listOf(known)).yearReview(2026,ZoneOffset.UTC).goalDays)
+    }
 }

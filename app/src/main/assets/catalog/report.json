@@ -4,8 +4,8 @@
   "localized": 130,
   "translated": 11752,
   "estimated_dishes": 332,
-  "hidden_from_search": 2220,
-  "with_fiber": 12023,
+  "hidden_from_search": 2221,
+  "with_fiber": 12022,
   "excluded_missing_or_invalid_data": 0,
   "sources": {
     "usda": 7793,
@@ -18,5 +18,5 @@
     "usda-slim.json": "fba25a717026bb6e0705a8049800b37c6b2b1fc0deb84ee59bca8ec60b43a708",
     "fndds-slim.json": "cead222e12a277ab728af63730c1bd79852783ad64b1caa6692812bd84fd0b82"
   },
-  "catalog_sha256": "50e4da50c1afc0073bbed34629885ae7097b741e4f4fde5a3b65bf66a5bca0f4"
+  "catalog_sha256": "9665c8584eb4c367ae001f65878569952ff6d789c5587a3e5d31c63e159df9b5"
 }

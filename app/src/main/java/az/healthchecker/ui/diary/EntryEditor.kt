@@ -72,11 +72,14 @@ import az.healthchecker.ui.kit.Button
                 }
             },label={Text(label)},modifier=Modifier.heightIn(min=48.dp))}
         }
-        OutlinedTextField(displayedAmount,{amount=it.take(24);pendingGrams=null},label={Text(if(unit==Measure.PIECES)tr("Количество штук","Number of pieces") else if(unit==Measure.ML)tr("Объём, мл","Volume, ml") else tr("Вес, г","Weight, g"))},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),singleLine=true,modifier=Modifier.fillMaxWidth().testTag("quantity"))
+        OutlinedTextField(displayedAmount,{amount=it.take(24);pendingGrams=null},label={Text(if(unit==Measure.PIECES)tr("Количество штук или порций","Number of pieces or portions") else if(unit==Measure.ML)tr("Объём, мл","Volume, ml") else tr("Вес, г","Weight, g"))},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),singleLine=true,modifier=Modifier.fillMaxWidth().testTag("quantity"))
         if(unit==Measure.PIECES){
-            Text(tr("Размеры продуктов отличаются. Уточните вес одной штуки или порции.","Sizes vary. Check the weight of one piece or portion."),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("Итоговый вес = количество × вес одной штуки или порции. Если выбрана порция «3 шт.», количество 2 означает 6 штук.","Total weight = count × weight per piece or portion. With a '3 pcs' portion, a count of 2 means 6 pieces."),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            food.portions.firstOrNull{piece!=null&&kotlin.math.abs(it.grams-piece)<0.001}?.let{p->
+                Text(tr("Одна считаемая порция: ","One counted portion: ")+p.displayName+" · ${number(p.grams,1)} $G",style=MaterialTheme.typography.bodyMedium,modifier=Modifier.testTag("selectedPortion"))
+            }
             pendingGrams?.let{Text(tr("Пересчитываем из ","Converting from ")+"${number(it,1)} $G. "+tr("Укажите вес одной штуки.","Enter the weight of one piece."),style=MaterialTheme.typography.bodySmall)}
-            OutlinedTextField(portion,{portion=it.take(24)},label={Text(tr("Вес одной штуки, г","Weight of one piece, g"))},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),singleLine=true,modifier=Modifier.fillMaxWidth())
+            OutlinedTextField(portion,{portion=it.take(24)},label={Text(tr("Вес одной штуки или порции, г","Weight per piece or portion, g"))},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),singleLine=true,modifier=Modifier.fillMaxWidth())
             FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){food.portions.take(6).forEach{p->SuggestionChip(onClick={portion=plain(p.grams)},label={Text("${p.displayName}: ${number(p.grams,1)} $G")})}}
         }
         Panel {

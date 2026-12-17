@@ -1,5 +1,4 @@
 package az.healthchecker.domain
-import java.time.LocalDate
 import kotlin.math.abs
 
 /** Protein of one day: eaten ("complete" is false when part of it is unknown), the goal then in force and the day's calories. */
@@ -15,8 +14,7 @@ data class ProteinStats(val days:List<ProteinDay>,val average:Double?,val goalMe
  * logged days with a goal reached it, that average per kg of body weight and the foods that gave the most protein.
  */
 fun proteinStats(snapshot:UserSnapshot,endDate:String,days:Int,name:(DiaryEntry)->String={it.name}):ProteinStats {
-    val end=LocalDate.parse(endDate)
-    val states=(days-1 downTo 0).map{snapshot.day(end.minusDays(it.toLong()).toString())}
+    val states=snapshot.nutritionDays(endDate,days)
     val list=states.map{ProteinDay(it.date,it.summary.protein,it.goals?.protein,it.summary.kcal.value,isLogged(it),it.summary.kcal.complete)}
     val average=list.filter{it.logged&&it.grams.complete}.takeIf{it.isNotEmpty()}?.map{it.grams.value}?.average()
     // An incomplete sum below the goal cannot be classified as a failed day. A known lower bound above it is enough.

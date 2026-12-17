@@ -44,7 +44,7 @@ private val labelStateSaver=Saver<LabelProduct?,String>(
 @Composable fun BarcodeScreen(vm:AppViewModel,back:()->Unit,select:(Food)->Unit) {
     val scope=rememberCoroutineScope();val context=LocalContext.current
     val keyboard=LocalSoftwareKeyboardController.current;val focus=LocalFocusManager.current
-    val lookup=remember{BarcodeLookup(scope,{code->vm.snapshot.value.customFoods.find{it.barcode==code}?:SUPPLEMENT_CATALOG.find{it.barcode==code}},{code->withContext(Dispatchers.IO){OfflineBarcodeCatalog.shared(context).lookup(code)}})}
+    val lookup=remember{BarcodeLookup(scope,{code->vm.barcodeFood(code)},{code->withContext(Dispatchers.IO){OfflineBarcodeCatalog.shared(context).lookup(code)}})}
     val state by lookup.state.collectAsState()
     val busy by vm.busy.collectAsState()
     var input by rememberSaveable{mutableStateOf("")}
@@ -78,7 +78,7 @@ private val labelStateSaver=Saver<LabelProduct?,String>(
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically){IconButton(onClick=back){Icon(Icons.AutoMirrored.Outlined.ArrowBack,tr("Назад","Back"))};SectionTitle(tr("Сканер товаров","Product scanner"))}
         Text(tr("Наведите камеру на штрихкод упаковки. Можно также выбрать его фотографию или ввести цифры.","Point the camera at the package barcode. You can also choose a barcode photo or enter the digits."))
-        Text(tr("Поиск полностью без интернета: сначала ваши товары, затем встроенная база Open Food Facts. При первом поиске подготовка базы может занять немного времени.","Lookup works entirely offline: your products first, then the bundled Open Food Facts database. Preparing the database may take a moment on the first search."),style=MaterialTheme.typography.bodySmall)
+        Text(tr("Поиск полностью без интернета: ваши товары, каталог приложения, затем база Open Food Facts. При первом поиске подготовка базы может занять немного времени.","Lookup works entirely offline: your products, the app catalog, then Open Food Facts. Preparing the database may take a moment on the first search."),style=MaterialTheme.typography.bodySmall)
         Text(tr("Что сканируем?","What are you scanning?"),style=MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
             Button(onClick={lookup.cancel();qrRaw=null;runCatching{scanner.launch(scanOptions(ScanKind.BARCODE))}.onFailure{photoError=tr("Не удалось открыть камеру. Введите код вручную.","Could not open the camera. Enter the code manually.")}},

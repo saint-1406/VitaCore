@@ -11,7 +11,9 @@ class CatalogImporter(context:Context) {
     /** Hidden foods stay resolvable by id for old diary entries, favourites and meals, but search does not offer them. */
     private val index=foods.mapIndexedNotNull{i,f->if(f.hidden)null else SearchEntry(f,i,f.common)}
     private val ids=foods.associateBy{it.id}
+    private val barcodes=foods.filter{!it.hidden&&it.barcode!=null}.associateBy{it.barcode!!}
     fun byId(id:String):Food? = ids[id]
+    fun byBarcode(code:String):Food? = barcodes[az.healthchecker.domain.normalizeBarcode(code)]
     /** The user's own foods come first for an empty query and rank with everyday foods otherwise. */
     /** [category] narrows the search to one shelf; the user's own foods have none, so they drop out of it. */
     fun search(query:String,custom:List<Food>,limit:Int=50,filter:FoodFilter=FoodFilter.ALL,favorites:Set<String> = emptySet(),category:FoodCategory?=null):List<Food> {

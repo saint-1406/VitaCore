@@ -40,6 +40,22 @@ def title(value):
     return ''
 
 
+def review_nutrition(result):
+    """Quarantine contradictory labels; retain identities, never invent replacement calories.
+
+    The lower bound deliberately ignores carbohydrates (polyols/fibre vary) and allows
+    a 50% energy discrepancy plus 5 kcal rounding. Alcohol may add energy, not remove it.
+    Dr.Korner 4607065714086 mixes per-crisp energy/macros with per-100g fibre: the
+    manufacturer lists 330 kcal/100g, not 15; a complete matching label is still needed.
+    https://www.hlebprom.ru/brendy/dr-k-rner/risovye-s-morskoy-solyu/
+    """
+    kcal = result['kcal']
+    lower = 4 * (result['protein'] or 0) + 9 * (result['fat'] or 0)
+    if result['code'] == '04607065714086' or (kcal is not None and kcal + 5 < lower * .5):
+        for key in ('kcal', 'protein', 'fat', 'carbs', 'fiber'):
+            result[key] = None
+
+
 def product_record(p):
     code = normalize_gtin(p.get('code'))
     if code is None:
@@ -102,6 +118,7 @@ def product_record(p):
         amount *= 1000 if unit in ('kg', 'l') else 1
         if 0 < amount <= 100000:
             result['package_amount'] = amount
+    review_nutrition(result)
     result['quality'] = (10 if result['kcal'] is not None else 0) + sum(result[k] is not None for k in ('protein', 'fat', 'carbs', 'fiber')) + 2 * bool(name) + bool(brand)
     result['modified'] = int(number(p.get('last_modified_t'), 10**12) or 0)
     return result

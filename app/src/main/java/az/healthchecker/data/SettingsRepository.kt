@@ -15,9 +15,7 @@ import kotlinx.serialization.decodeFromString
 private val Context.settingsStore by preferencesDataStore("settings")
 /** [videoFiles]: video id → the user's own copy on this phone; links to documents work only on this install, so they stay out of backups. */
 data class Settings(val appearance:Appearance=Appearance(),val folder:String="",val lastBackup:Long=0,val backups:List<String> = emptyList(),val videoFiles:Map<String,VideoFile> = emptyMap(),
-    val lastPortions:Map<String,Quantity> = emptyMap(),val waterMl:Int=250,val overviewCards:OverviewCards=OverviewCards(),val backupPromptDismissed:Boolean=false,
-    /** Monthly food budget in manat for the Shopping tab; 0 when not set. */
-    val foodBudget:Double=0.0) {
+    val lastPortions:Map<String,Quantity> = emptyMap(),val waterMl:Int=250,val overviewCards:OverviewCards=OverviewCards(),val backupPromptDismissed:Boolean=false) {
     val theme:String get() = appearance.mode
 }
 class SettingsRepository(context:Context) {
@@ -33,7 +31,6 @@ class SettingsRepository(context:Context) {
     private val water= intPreferencesKey("waterMl")
     private val cards=stringPreferencesKey("overviewCards")
     private val backupPrompt=booleanPreferencesKey("backupPromptDismissed")
-    private val budget=doublePreferencesKey("foodBudget")
     val settings:Flow<Settings> = store.data.map{
         val d=Appearance()
         Settings(Appearance(it[theme]?:d.mode,it[palette]?:d.palette,it[customHue]?:d.customHue,it[seasonal]?:d.seasonal,it[seasonSkipped]?:d.seasonSkipped,
@@ -43,7 +40,7 @@ class SettingsRepository(context:Context) {
             lastPortions=it[lastPortions]?.let{s->runCatching{Json.decodeFromString<Map<String,Quantity>>(s)}.getOrNull()}?.filterValues(::validQuantity)?:emptyMap(),
             waterMl=it[water]?.takeIf{v->v in listOf(200,250,500)}?:250,
             overviewCards=it[cards]?.let{s->runCatching{Json.decodeFromString<OverviewCards>(s)}.getOrNull()}?:OverviewCards(),
-            backupPromptDismissed=it[backupPrompt]?:false,foodBudget=it[budget]?.takeIf{v->v.isFinite()&&v in 0.0..1_000_000.0}?:0.0)
+            backupPromptDismissed=it[backupPrompt]?:false)
     }
     private fun validQuantity(q:Quantity):Boolean = q.value.isFinite()&&q.value>0&&q.value<=(if(q.unit==Measure.PIECES)10000 else 100000) &&
         (q.unit!=Measure.PIECES||(q.portionGrams!=null&&q.portionGrams.isFinite()&&q.portionGrams>0&&q.portionGrams<=100000))
@@ -62,7 +59,6 @@ class SettingsRepository(context:Context) {
         val next=when(card){"weight"->old.copy(weight=show);"steps"->old.copy(steps=show);"training"->old.copy(training=show);"streak"->old.copy(streak=show);else->throw IllegalArgumentException("Unknown overview card")}
         p[cards]=Json.encodeToString(next)
     }}
-    suspend fun foodBudget(value:Double){require(value.isFinite()&&value in 0.0..1_000_000.0);store.edit{it[budget]=value}}
     suspend fun backupPromptDismissed(value:Boolean){store.edit{it[backupPrompt]=value}}
     suspend fun dismissBackupPrompt()=backupPromptDismissed(true)
     suspend fun theme(value:String){store.edit{it[theme]=value}}

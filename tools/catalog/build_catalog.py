@@ -61,6 +61,8 @@ def extra_food(item, foods):
     """Estimated dish: kcal, protein and fat for a known weight; carbohydrate and fibre are derived as the item says."""
     food={'id':item['id'],'name':item['name'],'nameEn':item['nameEn'],'aliases':item.get('aliases',[]),'portions':item.get('portions',[]),
           'density':item.get('density'),'source':item['source'],'sourceEn':item.get('sourceEn'),'isWater':False,'common':True}
+    if item.get('hidden'):food['hidden']=True
+    if item.get('barcode'):food['barcode']=item['barcode']
     if 'base' in item:
         food['per100g']=dict(foods[item['base']]['per100g']);return food
     if 'per100g' in item:

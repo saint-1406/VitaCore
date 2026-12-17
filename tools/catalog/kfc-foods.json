@@ -740,6 +740,11 @@
   },
   "portions": [
    {
+    "name": "1 шт. (≈34 г)",
+    "nameEn": "1 pc (~34 g)",
+    "grams": 34
+   },
+   {
     "name": "3 шт. (≈102 г)",
     "nameEn": "3 pcs (~102 g)",
     "grams": 102
@@ -775,6 +780,11 @@
   },
   "portions": [
    {
+    "name": "1 шт. (≈31 г)",
+    "nameEn": "1 pc (~31 g)",
+    "grams": 31
+   },
+   {
     "name": "3 шт. (≈93 г)",
     "nameEn": "3 pcs (~93 g)",
     "grams": 93
@@ -809,6 +819,11 @@
    "fiber": 0.0
   },
   "portions": [
+   {
+    "name": "1 шт. (≈25 г)",
+    "nameEn": "1 pc (~25 g)",
+    "grams": 25
+   },
    {
     "name": "3 шт. (≈75 г)",
     "nameEn": "3 pcs (~75 g)",
@@ -846,7 +861,7 @@
   "portions": [
    {
     "name": "1 шт. (≈84 г)",
-    "nameEn": "1 pcs (~84 g)",
+    "nameEn": "1 pc (~84 g)",
     "grams": 84
    },
    {
@@ -881,7 +896,7 @@
   "portions": [
    {
     "name": "1 шт. (≈110 г)",
-    "nameEn": "1 pcs (~110 g)",
+    "nameEn": "1 pc (~110 g)",
     "grams": 110
    },
    {
@@ -1065,6 +1080,11 @@
   },
   "portions": [
    {
+    "name": "1 шт. (≈18 г)",
+    "nameEn": "1 pc (~18 g)",
+    "grams": 18
+   },
+   {
     "name": "3 шт. (≈54 г)",
     "nameEn": "3 pcs (~54 g)",
     "grams": 54
@@ -1099,6 +1119,11 @@
    "fiber": 2.0
   },
   "portions": [
+   {
+    "name": "1 шт. (≈12 г)",
+    "nameEn": "1 pc (~12 g)",
+    "grams": 12
+   },
    {
     "name": "3 шт. (≈36 г)",
     "nameEn": "3 pcs (~36 g)",
