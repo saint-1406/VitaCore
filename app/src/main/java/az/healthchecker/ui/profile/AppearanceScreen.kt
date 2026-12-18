@@ -47,7 +47,7 @@ import az.healthchecker.ui.kit.Button
 import az.healthchecker.ui.theme.rounded
 
 fun paletteName(id:String):String = when(id){
-    "custom"->tr("Свой цвет","Own colour");AFTER_DARK->"After Dark";SAKURA->tr("Сакура","Sakura");"halloween"->tr("Хэллоуин","Halloween");"newyear"->tr("Новый год","New Year")
+    LAYOUT_CYBER->tr("Вольт","Volt");LAYOUT_MIAMI->tr("Закат","Sunset");"custom"->tr("Свой цвет","Own colour");AFTER_DARK->"After Dark";SAKURA->tr("Сакура","Sakura");"halloween"->tr("Хэллоуин","Halloween");"newyear"->tr("Новый год","New Year")
     else->PALETTES.find{it.id==id}?.let{tr(it.ru,it.en)}?:id
 }
 
@@ -72,7 +72,10 @@ fun paletteName(id:String):String = when(id){
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp).testTag("appearanceList"),verticalArrangement=Arrangement.spacedBy(14.dp)) {
             Preview()
-            LayoutPicker(a.layout){id->vm.appearance{it.withLayout(id)}}
+            LayoutPicker(a.layout){id->vm.appearance{
+                val next=it.withLayout(id)
+                if(id.cityLayout() && it.layout!=id)next.choose(id,today) else next
+            }}
             Panel {
                 Text(tr("Режим","Mode"),style=MaterialTheme.typography.titleMedium)
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){
@@ -91,7 +94,7 @@ fun paletteName(id:String):String = when(id){
                 Text(tr("Цвет интерфейса","Interface colour"),style=MaterialTheme.typography.titleMedium)
                 Text(tr("Кнопки, переключатели, графики и фон экранов подбираются под выбранный цвет с проверкой контраста текста.","Buttons, switches, charts and screen backgrounds follow the chosen colour, with text contrast checked."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-                    (PALETTES.map{it.id}+SAKURA+"custom").forEach{id->Swatch(id,a.customHue,dark,isSelected=active==null&&a.palette==id){choose(id)}}
+                    (PALETTES.map{it.id}+SAKURA+LAYOUT_CYBER+LAYOUT_MIAMI+"custom").forEach{id->Swatch(id,a.customHue,dark,isSelected=active==null&&a.palette==id){choose(id)}}
                 }
                 if(a.palette=="custom"&&active==null){
                     var hue by remember(a.customHue){mutableFloatStateOf(a.customHue)}
@@ -148,29 +151,29 @@ fun paletteName(id:String):String = when(id){
     }
 }
 
-fun layoutName(id:String):String = when(id){LAYOUT_ARCADE->tr("Аркада","Arcade");LAYOUT_ANIME->tr("Аниме","Anime");else->tr("Стандартная","Standard")}
+fun layoutName(id:String):String = when(id){LAYOUT_CYBER->tr("Киберпанк","Cyberpunk");LAYOUT_MIAMI->tr("Майами VI","Miami VI");LAYOUT_ARCADE->tr("Аркада","Arcade");LAYOUT_ANIME->tr("Аниме","Anime");else->tr("Стандартная","Standard")}
 
-/**
- * "Interface layout": the two layouts side by side, each with a small sketch of how it lays out a screen, the active one
- * marked. The choice applies at once and does not touch the colours, the mode or the background.
- */
+/** Two previews per row to keep the layout selector usable on narrow phones. */
 @Composable private fun LayoutPicker(current:String,choose:(String)->Unit) {
     Panel(Modifier.testTag("layoutPicker")) {
         Text(tr("Компоновка интерфейса","Interface layout"),style=MaterialTheme.typography.titleMedium)
-        Text(tr("Меняет устройство экранов, иконки, кнопки, карточки и нижние панели. Цвета, режим и фон остаются вашими; «Аниме» при первом выборе предлагает цвет «Сакура».","Changes how screens are built, icons, buttons, cards and the bottom bars. Colours, mode and background stay yours; Anime brings the Sakura colour the first time."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
-            LAYOUTS.forEach{id->
+        Text(tr("У городских тем свои иконки, панели и палитры. Цвет можно сменить ниже. Для яркого неона выберите тёмный режим.","City layouts include custom icons, panels and colours. Change the palette below or try dark mode for vivid neon."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        LAYOUTS.chunked(2).forEach { pair ->
+          Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
+            pair.forEach{id->
                 val on=current==id
                 Column(Modifier.weight(1f).clip(rounded(16.dp)).border(BorderStroke(if(on)2.dp else 1.dp,if(on)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),rounded(16.dp))
                     .clickable{choose(id)}.semantics{role=Role.RadioButton;selected=on;contentDescription=tr("Компоновка: ","Layout: ")+layoutName(id)}.padding(10.dp).testTag("layout-$id"),
                     verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                    if(id==LAYOUT_ANIME)AnimeSketch(Modifier.fillMaxWidth().height(128.dp)) else LayoutSketch(id==LAYOUT_ARCADE,Modifier.fillMaxWidth().height(128.dp))
+                    if(id.cityLayout())az.healthchecker.ui.theme.CitySketch(id,Modifier.fillMaxWidth().height(100.dp)) else if(id==LAYOUT_ANIME)AnimeSketch(Modifier.fillMaxWidth().height(100.dp)) else LayoutSketch(id==LAYOUT_ARCADE,Modifier.fillMaxWidth().height(100.dp))
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
                         RadioButton(on,null,modifier=Modifier.size(20.dp))
-                        Text(layoutName(id),style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.SemiBold,maxLines=1)
+                        Text(layoutName(id),style=MaterialTheme.typography.labelLarge,fontWeight=FontWeight.SemiBold)
                     }
                 }
             }
+            if(pair.size==1)Spacer(Modifier.weight(1f))
+          }
         }
     }
 }

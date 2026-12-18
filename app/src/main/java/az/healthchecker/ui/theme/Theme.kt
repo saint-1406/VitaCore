@@ -56,9 +56,9 @@ fun colorSchemeFor(palette:String,customHue:Float,dark:Boolean):ColorScheme {
         var context=view.context;while(context is ContextWrapper&&context !is Activity)context=context.baseContext
         (context as? Activity)?.window?.let{WindowCompat.getInsetsController(it,view).apply{isAppearanceLightStatusBars=!dark;isAppearanceLightNavigationBars=!dark}}
     }
-    // The layout changes shapes and type only; the colours stay the user's in both layouts.
-    androidx.compose.runtime.CompositionLocalProvider(LocalArcade provides appearance.arcade,LocalAfterDark provides (neon&&!sakura),LocalAnime provides sakura) {
+    // Layout-specific geometry and typography remain available with a custom palette.
+    androidx.compose.runtime.CompositionLocalProvider(LocalCity provides appearance.layout.takeIf { it.cityLayout() },LocalArcade provides appearance.arcade,LocalAfterDark provides (neon&&!sakura),LocalAnime provides sakura) {
         MaterialTheme(colorScheme=if(appearance.hasBackground)scheme.copy(surface=scheme.surface.copy(alpha=appearance.cardAlpha)) else scheme,
-            shapes=if(appearance.arcade)ArcadeShapes else if(sakura)AnimeShapes else MaterialTheme.shapes,typography=if(appearance.arcade)arcadeTypography() else if(sakura)animeTypography() else MaterialTheme.typography,content=content)
+            shapes=if(appearance.layout==LAYOUT_CYBER)CircuitShapes else if(appearance.layout==LAYOUT_MIAMI)CoastShapes else if(appearance.arcade)ArcadeShapes else if(sakura)AnimeShapes else MaterialTheme.shapes,typography=if(appearance.layout==LAYOUT_CYBER)arcadeTypography() else if(appearance.layout==LAYOUT_MIAMI)coastType() else if(appearance.arcade)arcadeTypography() else if(sakura)animeTypography() else MaterialTheme.typography,content=content)
     }
 }

@@ -42,12 +42,21 @@ data class Appearance(val mode:String="system",val palette:String="mint",val cus
 const val LAYOUT_STANDARD="standard"
 const val LAYOUT_ARCADE="arcade"
 const val LAYOUT_ANIME="anime"
-val LAYOUTS=listOf(LAYOUT_STANDARD,LAYOUT_ARCADE,LAYOUT_ANIME)
+const val LAYOUT_CYBER="cyber"
+const val LAYOUT_MIAMI="miami"
+val LAYOUTS=listOf(LAYOUT_STANDARD,LAYOUT_ARCADE,LAYOUT_ANIME,LAYOUT_CYBER,LAYOUT_MIAMI)
+fun String.cityLayout()=this==LAYOUT_CYBER || this==LAYOUT_MIAMI
 /**
  * Picking a layout. The anime layout is drawn around sakura pink, so the first time it is picked over the default mint
  * the colour becomes Sakura too; any colour can be chosen afterwards and stays.
  */
-fun Appearance.withLayout(id:String):Appearance = if(id==LAYOUT_ANIME&&palette=="mint")copy(layout=id,palette=SAKURA) else copy(layout=id)
+fun Appearance.withLayout(id:String):Appearance = when {
+    id==layout -> this
+    id.cityLayout() -> copy(layout=id,palette=id)
+    id==LAYOUT_ANIME && (palette=="mint" || palette.cityLayout()) -> copy(layout=id,palette=SAKURA)
+    layout.cityLayout() && palette==layout -> copy(layout=id,palette="mint")
+    else -> copy(layout=id)
+}
 
 /** The holiday whose theme is on today, if any. */
 fun Appearance.activeSeason(today:LocalDate):Season? = seasonOn(today)?.takeIf{seasonal&&seasonSkipped!=seasonKey(it,today)}
@@ -180,6 +189,8 @@ val ANIME_DARK_SCHEME=SchemeColors(
 /** Colours of a palette id; null for "mint", which keeps the app's hand-tuned original scheme. */
 fun paletteScheme(id:String,customHue:Float,dark:Boolean):SchemeColors? = when(id) {
     "mint"->null
+    LAYOUT_CYBER->generateScheme(55f,0.99f,dark,neutralHue=218f,neutralSat=0.39f,tertiaryHue=182f)
+    LAYOUT_MIAMI->generateScheme(332f,0.88f,dark,neutralHue=269f,neutralSat=0.42f,tertiaryHue=170f)
     SAKURA->if(dark)ANIME_DARK_SCHEME else ANIME_LIGHT_SCHEME
     // Only dark: After Dark ignores the light mode.
     AFTER_DARK->AFTER_DARK_SCHEME

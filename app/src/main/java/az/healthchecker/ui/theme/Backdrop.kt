@@ -32,6 +32,8 @@ import kotlin.random.Random
         if(picture!=null){
             Image(picture,null,Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
             Box(Modifier.fillMaxSize().background(bg.copy(alpha=dim)))
+        } else if(LocalCity.current!=null && decorations) {
+            CityBackdrop()
         } else if(LocalAfterDark.current&&season==null) {
             AfterDarkGlow()
         } else if(LocalAnime.current&&season==null) {

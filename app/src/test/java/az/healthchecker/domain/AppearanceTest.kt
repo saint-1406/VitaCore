@@ -35,7 +35,7 @@ class AppearanceTest {
         assertEquals(0xFFFFFFFF.toInt(),hsl(77f,0f,1f));assertEquals(21.0,contrast(0xFF000000.toInt(),0xFFFFFFFF.toInt()),0.01)
     }
     @Test fun everyPaletteAndHueKeepsTextReadableInLightAndDark() {
-        val ids=PALETTES.map{it.id}.filter{it!="mint"}+listOf("halloween","newyear",AFTER_DARK,SAKURA)
+        val ids=PALETTES.map{it.id}.filter{it!="mint"}+listOf("halloween","newyear",AFTER_DARK,SAKURA,LAYOUT_CYBER,LAYOUT_MIAMI)
         val schemes=ids.flatMap{id->listOf(false,true).map{"$id/$it" to paletteScheme(id,0f,it)!!}}+
             (0 until 360 step 15).flatMap{h->listOf(false,true).map{"custom $h/$it" to paletteScheme("custom",h.toFloat(),it)!!}}
         for((name,s) in schemes){
@@ -78,5 +78,14 @@ class AppearanceTest {
         val a=Appearance().withLayout(LAYOUT_ANIME);assertTrue(a.anime);assertFalse(a.arcade);assertEquals(SAKURA,a.palette)
         assertEquals("ocean",Appearance(palette="ocean").withLayout(LAYOUT_ANIME).palette)
         assertEquals(SAKURA,a.withLayout(LAYOUT_STANDARD).palette);assertFalse(a.withLayout(LAYOUT_ARCADE).anime)
+    }
+
+    @Test fun cityLayoutsSwitchBetweenDistinctPalettesAndKeepCustomChoices() {
+        val cyber=Appearance().withLayout(LAYOUT_CYBER)
+        assertEquals(LAYOUT_CYBER,cyber.palette)
+        val miami=cyber.withLayout(LAYOUT_MIAMI)
+        assertEquals(LAYOUT_MIAMI,miami.palette)
+        assertEquals("ocean",miami.copy(palette="ocean").withLayout(LAYOUT_STANDARD).palette)
+        assertTrue(LAYOUTS.containsAll(listOf(LAYOUT_MIAMI,LAYOUT_CYBER)))
     }
 }

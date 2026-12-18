@@ -50,7 +50,8 @@ private fun trendText(t:Trend?)=when(t){Trend.DOWN->tr("снижается","goi
     val latest=stats.latest
     OverviewCard(Modifier.clickable{history=true}.testTag("weightCard")) {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
-            if(az.healthchecker.ui.theme.anime)az.healthchecker.ui.theme.AnimeIcon(az.healthchecker.ui.theme.AnimeIcons.Weight,null,size=28.dp)
+            if(az.healthchecker.ui.theme.LocalCity.current!=null)az.healthchecker.ui.theme.CityIcon(7,MaterialTheme.colorScheme.primary)
+            else if(az.healthchecker.ui.theme.anime)az.healthchecker.ui.theme.AnimeIcon(az.healthchecker.ui.theme.AnimeIcons.Weight,null,size=28.dp)
             else if(az.healthchecker.ui.theme.afterDark)az.healthchecker.ui.theme.NeonIcon(az.healthchecker.ui.theme.NeonIcons.Weight,null,tint=MaterialTheme.colorScheme.primary,size=22.dp)
             else Icon(Icons.Outlined.MonitorWeight,null,tint=MaterialTheme.colorScheme.primary,modifier=Modifier.size(22.dp))
             Text(tr("Вес","Weight"),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold)

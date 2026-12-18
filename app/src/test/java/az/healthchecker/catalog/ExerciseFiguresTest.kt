@@ -16,4 +16,18 @@ class ExerciseFiguresTest {
         assertEquals(0f,((half.t%360)+360)%360,1e-4f);assertEquals(0f,((half.an[0]%360)+360)%360,1e-4f)
         assertEquals(pose(20f),blend(pose(20f),pose(80f),0f));assertEquals(80f,blend(pose(20f),pose(80f),1f).t,1e-4f)
     }
+
+    @Test fun squatKeepsBothFeetOnFloorAcrossAllPhases() {
+        val start=pose(0f)
+        val end=pose(35f).copy(ln=listOf(95f,200f),lf=listOf(95f,200f))
+        val motion=FigureMotion("squat",listOf(start,end))
+        for(i in 0..20){
+            val points=motion.guidedJoints(blend(start,end,i/20f))
+            for(key in listOf("an","af","tn","tf")){
+                assertEquals(motion.guidedJoints(start).getValue(key).x,points.getValue(key).x,0.0001f)
+                assertEquals(0f,points.getValue(key).y,0.0001f)
+            }
+        }
+        assertNotEquals(motion.phaseCue(0),motion.phaseCue(1))
+    }
 }

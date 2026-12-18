@@ -61,7 +61,9 @@ import androidx.compose.ui.graphics.SolidColor
         // After Dark: a neon "Today" sign, then weight, food, four day tiles and the week; the workout lives in a tile.
         // Anime: a manga "Today" title and the mascot's speech bubble, then the same order as After Dark.
         val neon=az.healthchecker.ui.theme.afterDark;val sakura=az.healthchecker.ui.theme.anime
-        if(neon||sakura){
+        val city=az.healthchecker.ui.theme.LocalCity.current
+        if(city!=null) az.healthchecker.ui.theme.CityHeader(day)
+        else if(neon||sakura){
             val heading=if(date==LocalDate.now().toString())tr("Сегодня","Today") else dayMonth(date)
             if(neon)az.healthchecker.ui.theme.NeonTitle(heading,Modifier.padding(top=6.dp,bottom=2.dp))
             else {
@@ -74,6 +76,7 @@ import androidx.compose.ui.graphics.SolidColor
         // December and January: the year's recap.
         if(date==LocalDate.now().toString())yearRecapOffer(LocalDate.now())?.let{YearRecapCard(it,openYear)}
         NutritionCard(day,settings.waterMl,{details=true},add,water,openProtein)
+        if(city!=null && settings.overviewCards.training)ActivityCard(snapshot.training(date),openTraining)
         draft?.let{MealDraftCard(it,openDraft)}
         if(settings.overviewCards.streak)StreakCard(snapshot,openStreaks)
         if(photos.isNotEmpty())OverviewCard(Modifier.clickable(onClick=openDiary).testTag("photosWaiting")){
@@ -108,7 +111,8 @@ import androidx.compose.ui.graphics.SolidColor
 }
 @Composable private fun CardTitle(icon:ImageVector,title:String,chevron:Boolean=false,modifier:Modifier=Modifier,neon:ImageVector?=null,sticker:az.healthchecker.ui.theme.Glyph?=null) =
     Row(modifier,verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-        if(sticker!=null&&az.healthchecker.ui.theme.anime)az.healthchecker.ui.theme.AnimeIcon(sticker,null,size=28.dp)
+        if(az.healthchecker.ui.theme.LocalCity.current!=null)az.healthchecker.ui.theme.CityIcon(if(sticker!=null)5 else 2,MaterialTheme.colorScheme.primary)
+        else if(sticker!=null&&az.healthchecker.ui.theme.anime)az.healthchecker.ui.theme.AnimeIcon(sticker,null,size=28.dp)
         else if(neon!=null&&az.healthchecker.ui.theme.afterDark)az.healthchecker.ui.theme.NeonIcon(neon,null,tint=MaterialTheme.colorScheme.primary,size=22.dp)
         else Icon(icon,null,tint=MaterialTheme.colorScheme.primary,modifier=Modifier.size(22.dp))
         Text(title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.SemiBold,maxLines=2,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f,fill=false))
@@ -179,7 +183,8 @@ internal val LARGE_TYPE=1.3f
                 kcal()
             }
             // After Dark lights the filled part of the line as a neon tube.
-            if(az.healthchecker.ui.theme.anime)az.healthchecker.ui.theme.AnimeBar(goals?.kcal?.let{(s.kcal.value/it).toFloat()}?:0f,Modifier.fillMaxWidth().testTag("animeBar"))
+            if(az.healthchecker.ui.theme.LocalCity.current!=null)az.healthchecker.ui.theme.CityMeter(goals?.kcal?.let{(s.kcal.value/it).toFloat()}?:0f)
+            else if(az.healthchecker.ui.theme.anime)az.healthchecker.ui.theme.AnimeBar(goals?.kcal?.let{(s.kcal.value/it).toFloat()}?:0f,Modifier.fillMaxWidth().testTag("animeBar"))
             else if(az.healthchecker.ui.theme.afterDark)az.healthchecker.ui.theme.NeonBar(goals?.kcal?.let{(s.kcal.value/it).toFloat()}?:0f,Modifier.fillMaxWidth())
             else LinearProgressIndicator(progress={goals?.kcal?.let{(s.kcal.value/it).coerceIn(0.0,1.0).toFloat()}?:0f},modifier=Modifier.fillMaxWidth().height(6.dp),drawStopIndicator={},gapSize=0.dp,
                 strokeCap=androidx.compose.ui.graphics.StrokeCap.Round)
@@ -195,7 +200,8 @@ internal val LARGE_TYPE=1.3f
             // A phone too narrow (or text too large) for one line puts the two buttons under the water.
             val oneLine=maxWidth>=330.dp&&LocalDensity.current.fontScale<=LARGE_TYPE
             val waterInfo=@Composable{Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                if(az.healthchecker.ui.theme.anime)az.healthchecker.ui.theme.AnimeIcon(az.healthchecker.ui.theme.AnimeIcons.Water,null,tint=MaterialTheme.colorScheme.secondary,size=28.dp)
+                if(az.healthchecker.ui.theme.LocalCity.current!=null)az.healthchecker.ui.theme.CityIcon(6,MaterialTheme.colorScheme.tertiary)
+                else if(az.healthchecker.ui.theme.anime)az.healthchecker.ui.theme.AnimeIcon(az.healthchecker.ui.theme.AnimeIcons.Water,null,tint=MaterialTheme.colorScheme.secondary,size=28.dp)
                 else Icon(az.healthchecker.ui.theme.themed(Icons.Outlined.WaterDrop,az.healthchecker.ui.theme.NeonIcons.Water),null,tint=MaterialTheme.colorScheme.primary)
                 Column{Text(tr("Вода","Water"),style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.SemiBold)
                     Text("${number(s.waterMl)}"+(goals?.waterMl?.let{" / ${number(it)}"}?:"")+" $ML",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.testTag("waterLine"))}

@@ -40,7 +40,9 @@ class AnimeFlowTest {
         app.onNodeWithTag("animeTab-0").performClick()
         // The manga title, the mascot greeting the empty day, the candy bar and the four sticker tiles.
         waitTag("animeTitle")
-        app.onNodeWithTag("mascotMessage").assertTextContains("Охаё",substring=true)
+        // Greetings are randomised. Check the clickable bubble and its actual text child.
+        app.onNodeWithTag("mascotBubble").assertHasClickAction()
+        app.onNodeWithTag("mascotMessage",useUnmergedTree=true).assertIsDisplayed()
         app.onNodeWithTag("animeBar",useUnmergedTree=true).assertExists()
         app.onNodeWithTag("overviewList").performScrollToNode(hasTestTag("dayTiles"))
         listOf("dayTile-steps","dayTile-pulse","dayTile-sleep","dayTile-workouts").forEach{app.onNodeWithTag(it).assertExists()}
@@ -48,7 +50,9 @@ class AnimeFlowTest {
         app.onNodeWithTag("overviewList").performScrollToNode(hasTestTag("waterButton"))
         app.onNodeWithTag("waterButton").performClick()
         app.onNodeWithTag("overviewList").performScrollToNode(hasTestTag("mascotBubble"))
-        app.waitUntil(30000){runCatching{app.onNodeWithTag("mascotMessage").assertTextContains("Ганбаттэ",substring=true)}.isSuccess}
+        app.waitUntil(30000){runCatching{app.onNodeWithTag("waterLine",useUnmergedTree=true).assertTextContains("250",substring=true)}.isSuccess}
+        app.onNodeWithTag("mascotBubble").performClick()
+        app.onNodeWithTag("mascotMessage",useUnmergedTree=true).assertIsDisplayed()
         // A new start keeps the theme.
         launch();waitTag("animeTitle")
         openAppearance()

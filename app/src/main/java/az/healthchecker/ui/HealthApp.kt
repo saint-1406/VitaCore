@@ -123,6 +123,8 @@ import az.healthchecker.ui.theme.rounded
         val tabs=listOf(ArcadeTab(0,tr("Обзор","Overview"),if(neonOn)N.Home else Icons.Outlined.SpaceDashboard),ArcadeTab(1,tr("Дневник","Diary"),if(neonOn)N.Diary else Icons.AutoMirrored.Outlined.MenuBook),ArcadeTab(2,tr("Тренировки","Training"),if(neonOn)N.Workouts else Icons.Outlined.FitnessCenter),ArcadeTab(4,tr("Находки","Findings"),if(neonOn)N.Explore else Icons.Outlined.Explore),ArcadeTab(3,tr("Профиль","Profile"),if(neonOn)N.Profile else Icons.Outlined.PersonOutline))
         Scaffold(containerColor=Color.Transparent,contentColor=MaterialTheme.colorScheme.onBackground,
             bottomBar={if(ready && snapshot.onboarded && route=="main" && arcadeOn)ArcadeNavBar(tabs,tab,tight){tab=it}
+                else if(ready && snapshot.onboarded && route=="main" && az.healthchecker.ui.theme.LocalCity.current!=null)
+                    az.healthchecker.ui.theme.CityNav(tabs.map{it.id to it.label},tab,tight){tab=it}
                 else if(ready && snapshot.onboarded && route=="main" && animeOn)az.healthchecker.ui.theme.AnimeNavBar(tabs.map{it.id to it.label},tab,tight){tab=it}
                 else if(ready && snapshot.onboarded && route=="main")NavigationBar(containerColor=MaterialTheme.colorScheme.surface,modifier=if(animeOn)Modifier.drawBehind{drawLine(az.healthchecker.ui.theme.AnimeInk.copy(alpha=0.5f),androidx.compose.ui.geometry.Offset(0f,0f),androidx.compose.ui.geometry.Offset(size.width,0f),1.5.dp.toPx())} else if(neonOn)Modifier.drawBehind{drawLine(Color(0xFF3B2E4E),androidx.compose.ui.geometry.Offset(0f,0f),androidx.compose.ui.geometry.Offset(size.width,0f),1.dp.toPx())} else Modifier){
                 val c=MaterialTheme.colorScheme

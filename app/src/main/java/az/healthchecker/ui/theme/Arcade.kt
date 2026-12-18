@@ -56,8 +56,8 @@ fun arcadeTypography(base:Typography=Typography()):Typography {
 }
 
 /** Any rounded shape of the standard layout, straight in Arcade. Use for cards, tiles and clipped rows. */
-@Composable @ReadOnlyComposable fun rounded(size:Dp):Shape = if(arcade)RectangleShape else RoundedCornerShape(size)
-@Composable @ReadOnlyComposable fun rounded(percent:Int):Shape = if(arcade)RectangleShape else RoundedCornerShape(percent)
+@Composable @ReadOnlyComposable fun rounded(size:Dp):Shape = if(arcade)RectangleShape else if(circuit)ArcadeCut(size*0.55f) else RoundedCornerShape(size)
+@Composable @ReadOnlyComposable fun rounded(percent:Int):Shape = if(arcade)RectangleShape else if(circuit)ArcadeCut(7.dp) else RoundedCornerShape(percent)
 @Composable @ReadOnlyComposable fun rounded(topStart:Dp=0.dp,topEnd:Dp=0.dp,bottomEnd:Dp=0.dp,bottomStart:Dp=0.dp):Shape =
     if(arcade)RectangleShape else RoundedCornerShape(topStart=topStart,topEnd=topEnd,bottomEnd=bottomEnd,bottomStart=bottomStart)
 
