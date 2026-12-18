@@ -43,10 +43,11 @@ import az.healthchecker.ui.kit.Button
 @Composable fun PortionEditor(food:Food,initial:Quantity?,id:String,subtitle:String,confirmLabel:String,busy:Boolean,back:()->Unit,secondaryLabel:String?=null,secondary:((Quantity)->Unit)?=null,confirm:(Quantity)->Unit) {
     if(food.supplement!=null){PillPortionEditor(food,initial,id,subtitle,confirmLabel,busy,back,confirm);return}
     // ML needs a density this food may lack.
-    val start=initial?.takeIf{it.unit!=Measure.ML||food.density!=null}
+    val serving=food.perServing!=null
+    val start=initial?.takeIf{(it.unit==Measure.SERVINGS)==serving && (it.unit!=Measure.ML||food.density!=null)}
     // Drinks start in millilitres at their usual glass, can or bottle; other foods with a volume (milk, yogurt) offer millilitres too.
-    var amount by rememberSaveable(id){mutableStateOf(start?.value?.let(::plain)?:if(food.isDrink)plain(servingMl(food)) else "100")}
-    var unitName by rememberSaveable(id){mutableStateOf((start?.unit?:if(food.isDrink)Measure.ML else Measure.GRAMS).name)}
+    var amount by rememberSaveable(id){mutableStateOf(start?.value?.let(::plain)?:if(serving)"1" else if(food.isDrink)plain(servingMl(food)) else "100")}
+    var unitName by rememberSaveable(id){mutableStateOf((start?.unit?:if(serving)Measure.SERVINGS else if(food.isDrink)Measure.ML else Measure.GRAMS).name)}
     var portion by rememberSaveable(id){mutableStateOf((start?.portionGrams?:food.portions.firstOrNull()?.grams)?.let(::plain)?:"")}
     var pendingGrams by rememberSaveable(id){mutableStateOf<Double?>(null)}
     val unit=Measure.valueOf(unitName)
@@ -58,7 +59,7 @@ import az.healthchecker.ui.kit.Button
         IconButton(onClick=back){Icon(Icons.AutoMirrored.Outlined.ArrowBack,tr("Назад","Back"))}
         SectionTitle(food.displayName,subtitle)
         ProductPhotoPreview(food.productPhoto)
-        FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+        if(!serving)FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){
             listOf(Measure.GRAMS to tr("Граммы","Grams"),Measure.PIECES to tr("Штуки","Pieces")).plus(if(food.density!=null)listOf(Measure.ML to tr("Миллилитры","Millilitres"))else emptyList()).forEach{(u,label)->FilterChip(selected=unit==u,onClick=click@{
                 if(u==unit)return@click
                 val current=q.getOrNull()
@@ -72,7 +73,7 @@ import az.healthchecker.ui.kit.Button
                 }
             },label={Text(label)},modifier=Modifier.heightIn(min=48.dp))}
         }
-        OutlinedTextField(displayedAmount,{amount=it.take(24);pendingGrams=null},label={Text(if(unit==Measure.PIECES)tr("Количество штук или порций","Number of pieces or portions") else if(unit==Measure.ML)tr("Объём, мл","Volume, ml") else tr("Вес, г","Weight, g"))},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),singleLine=true,modifier=Modifier.fillMaxWidth().testTag("quantity"))
+        OutlinedTextField(displayedAmount,{amount=it.take(24);pendingGrams=null},label={Text(if(serving)tr("Количество порций","Number of servings") else if(unit==Measure.PIECES)tr("Количество штук или порций","Number of pieces or portions") else if(unit==Measure.ML)tr("Объём, мл","Volume, ml") else tr("Вес, г","Weight, g"))},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),singleLine=true,modifier=Modifier.fillMaxWidth().testTag("quantity"))
         if(unit==Measure.PIECES){
             Text(tr("Итоговый вес = количество × вес одной штуки или порции. Если выбрана порция «3 шт.», количество 2 означает 6 штук.","Total weight = count × weight per piece or portion. With a '3 pcs' portion, a count of 2 means 6 pieces."),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
             food.portions.firstOrNull{piece!=null&&kotlin.math.abs(it.grams-piece)<0.001}?.let{p->
@@ -85,13 +86,16 @@ import az.healthchecker.ui.kit.Button
         Panel {
             val n=result.getOrNull()?.nutrients
             Text(tr("В ЭТОЙ ПОРЦИИ","IN THIS PORTION"),style=MaterialTheme.typography.labelMedium)
-            Text("${number(n?.kcal)} $KCAL",style=MaterialTheme.typography.displaySmall,color=MaterialTheme.colorScheme.primary)
-            Text("${tr("Белки","Protein")} ${number(n?.protein,1)} $G   ·   ${tr("Жиры","Fat")} ${number(n?.fat,1)} $G\n${tr("Углеводы","Carbs")} ${number(n?.carbs,1)} $G   ·   ${tr("Клетчатка","Fibre")} ${number(n?.fiber,1)} $G",style=MaterialTheme.typography.bodyLarge)
-            Text("${tr("Вес","Weight")}: ${number(result.getOrNull()?.grams,1)} $G",style=MaterialTheme.typography.bodySmall)
+            Text("${number(n?.kcal,if(serving)2 else 0)} $KCAL",style=MaterialTheme.typography.displaySmall,color=MaterialTheme.colorScheme.primary)
+            val precision=if(serving)2 else 1
+            Text("${tr("Белки","Protein")} ${number(n?.protein,precision)} $G   ·   ${tr("Жиры","Fat")} ${number(n?.fat,precision)} $G\n${tr("Углеводы","Carbs")} ${number(n?.carbs,precision)} $G   ·   ${tr("Клетчатка","Fibre")} ${number(n?.fiber,1)} $G",style=MaterialTheme.typography.bodyLarge)
+            if(serving)Text(tr("Вес не указан. Прочерк означает, что данных нет.","Weight unavailable. A dash means no data."),style=MaterialTheme.typography.bodySmall)
+            else Text("${tr("Вес","Weight")}: ${number(result.getOrNull()?.grams,1)} $G",style=MaterialTheme.typography.bodySmall)
         }
         if(result.isFailure)Text(result.exceptionOrNull()?.message?:tr("Проверьте количество","Check the amount"),color=MaterialTheme.colorScheme.error)
         Button(onClick={confirm(q.getOrThrow())},enabled=result.isSuccess&&!busy,modifier=Modifier.fillMaxWidth().heightIn(min=54.dp).testTag("savePortion")){Text(confirmLabel)}
         if(secondaryLabel!=null&&secondary!=null)OutlinedButton(onClick={secondary(q.getOrThrow())},enabled=result.isSuccess&&!busy,modifier=Modifier.fillMaxWidth().heightIn(min=54.dp).testTag("addAnotherFood")){Text(secondaryLabel)}
-        Text("${food.displaySource}\n${tr("На 100 г","Per 100 g")}: ${number(food.per100g.kcal)} $KCAL · ${macrosLine(food.per100g)}. ${tr("Значения усреднённые; порции в штуках приблизительные.","Values are averages; piece weights are approximate.")}",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        if(serving)Text(food.displaySource,style=MaterialTheme.typography.bodySmall)
+        else Text("${food.displaySource}\n${tr("На 100 г","Per 100 g")}: ${number(food.per100g.kcal)} $KCAL · ${macrosLine(food.per100g)}. ${tr("Значения усреднённые; порции в штуках приблизительные.","Values are averages; piece weights are approximate.")}",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

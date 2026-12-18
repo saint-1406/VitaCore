@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.TextSnippet
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -60,10 +61,17 @@ fun photoTime(photo:InboxPhoto):String {
 }
 
 /** Camera and gallery for photos for later. Kept outside lazy lists, so a result coming back from the camera is never lost. */
-class PhotoCapture(val shoot:(PhotoKind)->Unit,val pick:()->Unit,val analyze:(Boolean)->Unit)
+class PhotoCapture(val shoot:(PhotoKind)->Unit,val pick:()->Unit,val analyze:(Boolean)->Unit,val text:(Boolean)->Unit)
 @Composable fun rememberPhotoCapture(vm:AppViewModel,open:(InboxPhoto)->Unit):PhotoCapture {
     var analyze by rememberSaveable{mutableStateOf(false)}
-    val currentOpen by rememberUpdatedState(open)
+    var textOnly by rememberSaveable{mutableStateOf(false)}
+    var labelFile by rememberSaveable{mutableStateOf<String?>(null)}
+    labelFile?.let { name -> InboxPhoto.parse(name)?.let { photo ->
+        LabelTextDialog(vm,photo){labelFile=null}
+    }}
+    val currentOpen by rememberUpdatedState<(InboxPhoto)->Unit>({photo->
+        if(textOnly)labelFile=photo.fileName else open(photo)
+    })
     var kind by rememberSaveable{mutableStateOf(PhotoKind.FOOD.name)}
     val context=LocalContext.current
     val camera=rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()){ok->if(ok)vm.keepPhoto(vm.cameraTarget(),PhotoKind.valueOf(kind),if(analyze)currentOpen else null)}
@@ -77,16 +85,18 @@ class PhotoCapture(val shoot:(PhotoKind)->Unit,val pick:()->Unit,val analyze:(Bo
     val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){granted->
         if(granted)launchPhoto()else vm.error.value=tr("Для фотографии нужен доступ к камере. Можно добавить фото из галереи.","Camera access is required to take a photo. You can add one from the gallery.")
     }
+    fun recognize(fromGallery:Boolean,ocr:Boolean){
+        analyze=true
+        textOnly=ocr
+        kind=PhotoKind.FOOD.name
+        if(fromGallery)gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        else if(context.checkSelfPermission(android.Manifest.permission.CAMERA)==android.content.pm.PackageManager.PERMISSION_GRANTED)launchPhoto()
+        else permission.launch(android.Manifest.permission.CAMERA)
+    }
     return remember(camera,gallery,permission,context){PhotoCapture(
         shoot={k->analyze=false;kind=k.name;if(context.checkSelfPermission(android.Manifest.permission.CAMERA)==android.content.pm.PackageManager.PERMISSION_GRANTED)launchPhoto()else permission.launch(android.Manifest.permission.CAMERA)},
         pick={analyze=false;gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))},
-        analyze={fromGallery->
-            analyze=true
-            kind=PhotoKind.FOOD.name
-            if(fromGallery)gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-            else if(context.checkSelfPermission(android.Manifest.permission.CAMERA)==android.content.pm.PackageManager.PERMISSION_GRANTED)launchPhoto()
-            else permission.launch(android.Manifest.permission.CAMERA)
-        })}
+        analyze={recognize(it,false)},text={recognize(it,true)})}
 
 }
 
@@ -94,8 +104,10 @@ class PhotoCapture(val shoot:(PhotoKind)->Unit,val pick:()->Unit,val analyze:(Bo
 @Composable fun PhotoMenuButton(capture:PhotoCapture) {
     var open by remember{mutableStateOf(false)}
     Box {
-        FilledTonalIconButton(onClick={open=true},modifier=Modifier.size(54.dp).testTag("photoMenu")){Icon(Icons.Outlined.PhotoCamera,tr("Фото на потом","Photo for later"))}
+        FilledTonalIconButton(onClick={open=true},modifier=Modifier.size(54.dp).testTag("photoMenu")){Icon(Icons.Outlined.PhotoCamera,tr("Фото и распознавание","Photos and recognition"))}
         DropdownMenu(open,{open=false}) {
+            DropdownMenuItem(text={Text(tr("Снять и прочитать текст","Photograph and read text"))},leadingIcon={Icon(Icons.AutoMirrored.Outlined.TextSnippet,null)},onClick={open=false;capture.text(false)},modifier=Modifier.testTag("ocrCamera"))
+            DropdownMenuItem(text={Text(tr("Текст с фото из галереи","Read text from gallery"))},leadingIcon={Icon(Icons.Outlined.ImageSearch,null)},onClick={open=false;capture.text(true)},modifier=Modifier.testTag("ocrGallery"))
             DropdownMenuItem(text={Text(tr("Распознать чек, товар или код","Scan receipt, product or code"))},leadingIcon={Icon(Icons.Outlined.DocumentScanner,null)},onClick={open=false;capture.analyze(false)},modifier=Modifier.testTag("recognizeCamera"))
             DropdownMenuItem(text={Text(tr("Распознать из галереи","Recognise from gallery"))},leadingIcon={Icon(Icons.Outlined.ImageSearch,null)},onClick={open=false;capture.analyze(true)})
             HorizontalDivider()
@@ -150,6 +162,8 @@ class PhotoCapture(val shoot:(PhotoKind)->Unit,val pick:()->Unit,val analyze:(Bo
 @Composable fun PhotoEntryScreen(vm:AppViewModel,snapshot:UserSnapshot,photo:InboxPhoto,back:()->Unit,moved:(InboxPhoto)->Unit) {
     val date=photo.date(ZoneId.systemDefault())
     var mode by rememberSaveable(photo.takenAt){mutableStateOf(if(photo.kind==PhotoKind.FOOD)"search" else "med")}
+    var showLabel by rememberSaveable(photo.fileName){mutableStateOf(false)}
+    if(showLabel)LabelTextDialog(vm,photo){showLabel=false}
     var selectedLine by rememberSaveable(photo.takenAt){mutableStateOf("")}
     var code by rememberSaveable(photo.takenAt){mutableStateOf<String?>(null)}
     val context=LocalContext.current.applicationContext
@@ -184,6 +198,9 @@ class PhotoCapture(val shoot:(PhotoKind)->Unit,val pick:()->Unit,val analyze:(Bo
             Column(Modifier.weight(1f)){
                 Text(tr("Фото на потом","Photo for later"),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
                 Text(tr("Снято ","Taken ")+photoTime(photo)+tr(" · запись на этот день"," · logged on that day"),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            IconButton(onClick={showLabel=true},modifier=Modifier.testTag("readPhotoText")){
+                Icon(Icons.AutoMirrored.Outlined.TextSnippet,tr("Прочитать текст","Read text"))
             }
             IconButton(onClick={large=!large}){Icon(if(large)Icons.Outlined.CloseFullscreen else Icons.Outlined.OpenInFull,if(large)tr("Уменьшить фото","Shrink the photo") else tr("Увеличить фото","Enlarge the photo"))}
             IconButton(onClick={vm.deletePhoto(photo,back)},modifier=Modifier.testTag("deletePhoto")){Icon(Icons.Outlined.DeleteOutline,tr("Удалить фото","Delete the photo"))}
@@ -281,4 +298,30 @@ private const val PHOTO_VIEW_DP=1400
                 overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)})
         }
     }
+}
+
+@Composable private fun LabelTextDialog(vm:AppViewModel,photo:InboxPhoto,close:()->Unit) {
+    val context=LocalContext.current
+    var result by remember(photo){mutableStateOf<String?>(null)}
+    LaunchedEffect(photo){
+        result=try { az.healthchecker.barcode.PhotoAnalyzer.readText(context.applicationContext,vm.photoFile(photo)) }
+        catch(e:kotlinx.coroutines.CancellationException){throw e}
+        catch(_:Exception){""}
+        catch(_:LinkageError){""}
+    }
+    AlertDialog(onDismissRequest=close,title={Text(tr("Текст с фото","Text from photo"))},
+        text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
+            Text(tr("Фото сохранено в «Фото на потом». Проверьте цифры по этикетке.",
+                "Saved in Photos for later. Check numbers against the label."),style=MaterialTheme.typography.bodySmall)
+            when(val text=result){
+                null->Text(tr("Читаем на устройстве…","Reading on device…"))
+                ""->Text(tr("Не удалось прочитать текст. Снимите этикетку ближе при хорошем свете.","Could not read text. Try a closer photo in good light."))
+                else->androidx.compose.foundation.text.selection.SelectionContainer{Text(text,Modifier.testTag("ocrResult"))}
+            }
+        }},
+        confirmButton={TextButton(onClick=close){Text(tr("Готово","Done"))}},
+        dismissButton={if(!result.isNullOrBlank())TextButton(onClick={
+            context.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(
+                android.content.ClipData.newPlainText("VitaCore",result))
+        }){Text(tr("Копировать","Copy"))}})
 }

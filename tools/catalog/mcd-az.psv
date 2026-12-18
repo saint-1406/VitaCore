@@ -1,0 +1,182 @@
+section|product|card|en|ru|size|kcal|protein|fat|carbs
+0|221|en/products/221|Muffin with Egg|Маффин с яйцом||314.7|15.8|14.75|28.11
+0|224|en/products/224|Muffin with Omelette|Маффин с омлетом||272.3|12.4|11.34|28.59
+0|222|en/products/222|Muffin with Beef & Egg|Маффин с говядиной и яйцом||443.1|26.7|23.17|31.2
+0|223|en/products/223|Double Muffin with Beef & Egg|Дабл Маффин с говядиной и яйцом||571.5|37.6|31.6|34.3
+0|225|en/products/225|Muffin with Beef & Omelette|Маффин с говядиной и омлетом||400.7|23.3|19.77|31.68
+0|226|en/products/226|Double Muffin with Beef & Omelette|Дабл Маффин с говядиной и омлетом||529.1|34.2|28.2|34.78
+0|227|en/products/227|Omelette|Омлет||225.3|9.7|7.8|28.1
+0|228|en/products/228|Big Breakfast|Большой Завтрак||493.9|21.8|24.28|46.69
+0|229|en/products/229|Hashbrown|Хашбраун||140.1|1.2|8.06|15.5
+0|230|en/products/230|Butter|Масло||187|0.2|20.58|0.15
+0|274|en/products/274|Apricot Jam|Абрикосовый джем||57.5|0.1|0.03|13.85
+1|266|products/266|Big Arch®|Big Arch®||939.44|50.03|58.21|53.79
+1|195|en/products/195|Double Big Tasty® (Beef)|Дабл Big Tasty® (Говядина)||1301.9|86.5|82.65|55.44
+1|25|en/products/25|Big Tasty® (Beef)|Big Tasty® (Говядина)||908.9|51.3|54.6|54.69
+1|196|products/196|Double Big Tasty® (Chicken)|Дабл Big Tasty® (Курица)||1117.9|49.6|62.95|90.34
+1|26|en/products/26|Big Tasty® (Chicken)|Big Tasty® (Курица)||816.9|32.8|44.75|72.14
+1|22|en/products/22|Double Big Mac®|Дабл Big Mac®||843.3|54|45.16|57.15
+1|21|en/products/21|Big Mac®|Big Mac®||586.5|32.2|28.3|50.96
+1|216|en/products/216|McCrispy®|McCrispy®||609.8|26.4|21.17|60.79
+1|24|en/products/24|Double Royal Cheeseburger|Дабл Роял Чизбургер||892.4|64.9|51.67|41.77
+1|23|en/products/23|Royal Cheeseburger|Роял Чизбургер||593.7|38.1|30.35|41.2
+1|18|en/products/18|Double McChicken®|Дабл McChicken®||607.9|32.5|26.35|36.98
+1|17|en/products/17|McChicken®|McChicken®||425.2|19.3|17.08|36.98
+1|20|en/products/20|Double File-o-Fish®|Дабл File-o-Fish®||372.1|24.3|8.97|47.68
+1|19|en/products/19|File-o-Fish®|File-o-Fish®||282.2|14.7|7.19|39.13
+1|27|ru/products/27|Caesar Roll|Цезарь Ролл||527.5|23|26.36|36.75
+1|208|en/products/208|Shaurma Roll|Шаурма Ролл||597.7|19.5|32.57|43.52
+1|15|en/products/15|Triple Cheeseburger|Трипл Чизбургер||687.1|45.9|37.29|42.61
+1|14|en/products/14|Double Cheeseburger|Дабл Чизбургер||511.7|32.3|25.31|39.02
+1|13|en/products/13|Cheeseburger|Чизбургер||336.1|18.7|13.33|35.39
+1|12|en/products/12|Triple Hamburger|Трипл Гамбургер||546.1|37.8|26.64|41.12
+1|11|en/products/11|Double Hamburger|Дабл Гамбургер||417.7|26.9|18.21|38.03
+1|10|products/10|Hamburger|Гамбургер||289.1|16|9.78|34.89
+1|194|en/products/194|Double Chickenburger|Дабл Чикенбургер||484.7|20.5|20.64|53.23
+1|16|en/products/16|Chickenburger|Чикенбургер||340.1|12.9|13.2|41.95
+2|37|products/37|Happy Meal® (with Hamburger)|Happy Meal® (с Гамбургером)||497.2|17.7|13.63|75.04
+2|38|en/products/38|Happy Meal® (with Cheeseburger)|Happy Meal® (с Чизбургером)||544.2|20.4|17.18|75.54
+2|39|en/products/39|Happy Meal® (with Chickenburger)|Happy Meal® (с Чикенбургером)||548.2|14.5|17.05|82.1
+2|40|en/products/40|Happy Meal® (with Chicken McNuggets®)|Happy Meal® (с Чикен McNuggets®)||379.7|12.2|12.56|52.47
+3|315|en/products/315|Pizza McShaker® Fries|Картофель фри Pizza McShaker®|L|265.3|4.3|8.6|40.9
+3|309|en/products/309|Taco McShaker® Fries|Картофель фри Тако McShaker®|L|251.53|3.8|8.39|38.11
+3|41|en/products/41|French Fries|Картофель Фри|S|114.1|1.7|3.85|17.15
+3|41|en/products/55|French Fries|Картофель Фри|M|179.3|2.6|6.05|26.95
+3|41|en/products/56|French Fries|Картофель Фри|L|246.1|3.6|8.31|37
+3|41|en/products/57|French Fries|Картофель Фри|XL|293.4|4.3|9.9|44.1
+3|45|en/products/45|Wedges|Картофель по-деревенски|M|224.4|4.3|5.94|36.3
+3|45|en/products/121|Wedges|Картофель по-деревенски|L|285.6|5.5|7.56|46.2
+3|45|en/products/122|Wedges|Картофель по-деревенски|XL|421.6|8.1|11.16|68.2
+3|29|en/products/29|Chicken McNuggets®|Чикен McNuggets®|4pc|171.6|10.6|8.71|12.32
+3|29|en/products/116|Chicken McNuggets®|Чикен McNuggets®|6pc|257.4|15.8|13.07|18.48
+3|29|en/products/117|Chicken McNuggets®|Чикен McNuggets®|9pc|386.1|23.8|19.6|27.72
+3|29|en/products/118|Chicken McNuggets®|Чикен McNuggets®|20pc|858|52.8|43.56|61.6
+3|311|en/products/311|Chicken Tenders|Чикен Тендерс|2pc|258.78|16.76|13|18.24
+3|311|en/products/311|Chicken Tenders|Чикен Тендерс|4pc|517.56|33.52|25.99|36.48
+3|131|en/products/131|Chicken wings|Куриные крылышки|3pc|256.8|17|15.72|11.79
+3|131|en/products/132|Chicken wings|Куриные крылышки|5pc|437.1|29|26.76|20.07
+3|131|en/products/217|Chicken wings|Куриные крылышки|8pc|721.3|47.8|44.16|33.12
+3|33|en/products/33|Shrimps|Креветки|4pc|215.2|9.7|11.44|17.84
+3|33|en/products/119|Shrimps|Креветки|6pc|322.8|14.5|17.16|26.76
+3|35|en/products/35|Onion Rings|Луковые кольца|5pc|170.3|2.8|8.65|19.58
+3|35|en/products/120|Onion Rings|Луковые кольца|10pc|340.5|5.6|17.3|39.15
+3|282|en/products/282|Chicken Basket|Чикен Баскет||1854.84|102.48|95.32|141.98
+4|152|en/products/152|Caesar Salad (with Chicken)|Салат Цезарь (с курицей)||205.7|12.2|10.46|14.55
+4|151|en/products/151|Caesar Salad (with Shrimp)|Салат Цезарь (с креветками)||222.5|11.9|11.6|16.65
+4|149|en/products/149|Vegetable Salad|Овощной салат||101.1|4.8|7.18|3.27
+5|58|en/products/58|Coca-Cola®|Coca-Cola®|250ml|16.9|||4.27
+5|58|en/products/59|Coca-Cola®|Coca-Cola®|400ml|27.1|||6.84
+5|58|en/products/60|Coca-Cola®|Coca-Cola®|500ml|33.9|||8.54
+5|58|en/products/61|Coca-Cola®|Coca-Cola®|750ml|50.8|||12.82
+5|262|en/products/262|Coca-Cola® Zero Sugar|Coca-Cola® Без Сахара|250ml|0.1|||
+5|262|en/products/263|Coca-Cola® Zero Sugar|Coca-Cola® Без Сахара|400ml|0.1|||
+5|262|en/products/264|Coca-Cola® Zero Sugar|Coca-Cola® Без Сахара|500ml|0.2|||
+5|262|en/products/265|Coca-Cola® Zero Sugar|Coca-Cola® Без Сахара|750ml|0.2|||
+5|62|en/products/62|Fanta® Orange|Fanta® Апельсин|250ml|23.1|||5.66
+5|62|en/products/63|Fanta® Orange|Fanta® Апельсин|400ml|37|||9.09
+5|62|en/products/64|Fanta® Orange|Fanta® Апельсин|500ml|46.2|||11.33
+5|62|en/products/65|Fanta® Orange|Fanta® Апельсин|750ml|69.3|||16.99
+5|66|en/products/66|Sprite®|Sprite®|250ml|16.1|||4.03
+5|66|en/products/67|Sprite®|Sprite®|400ml|25.8|||6.45
+5|66|en/products/68|Sprite®|Sprite®|500ml|32.2|||8.06
+5|66|en/products/69|Sprite®|Sprite®|750ml|48.4|||12.09
+5|74|en/products/74|Sparkling water|Вода газированная|250ml||||
+5|74|en/products/75|Sparkling water|Вода газированная|400ml||||
+5|74|en/products/76|Sparkling water|Вода газированная|500ml||||
+5|74|en/products/77|Sparkling water|Вода газированная|750ml||||
+5|84|en/products/84|Bonaqua®|Bonaqua®|||||
+5|295|en/products/295|Fuse Tea®|Fuse Tea®|250ml|9|||2.16
+5|295|en/products/296|Fuse Tea®|Fuse Tea®|400ml|14|||3.45
+5|295|en/products/297|Fuse Tea®|Fuse Tea®|500ml|18|||4.31
+5|295|en/products/298|Fuse Tea®|Fuse Tea®|750ml|27|||6.47
+5|259|en/products/259|Minute Maid® Apple Juice|Сок Minute Maid® Яблочный|250ml|18|||
+5|259|en/products/260|Minute Maid® Apple Juice|Сок Minute Maid® Яблочный|400ml|29.5|||
+5|259|en/products/261|Minute Maid® Apple Juice|Сок Minute Maid® Яблочный|500ml|36.5|||
+5|83|en/products/83|Cappy® Mini|Cappy® Mini||94|||23
+5|82|en/products/82|Ayran|Айран||74|4.4|3.2|6.8
+6|317|ru/products/317|Toffee Nut Latte|Toffee Nut Latte|300ml|181.3|7|6.6|21.9
+6|317|ru/products/318|Toffee Nut Latte|Toffee Nut Latte|400ml|237.2|8.7|8.1|30.1
+6|313|en/products/313|Spanish Latte|Spanish Latte|300ml|193|7.6|7.67|21.04
+6|313|en/products/314|Spanish Latte|Spanish Latte|400ml|254.77|9.57|9.76|28.87
+6|198|en/products/198|Caramel Frappe|Фраппе Карамель||256.8|1.5|15.5|26.13
+6|197|en/products/197|Chocolate Frappe|Фраппе Шоколад||320.4|9.8|7.26|51.75
+6|172|en/products/172|McCafé Iced Coffee|McCafé Айс-кофе|300ml|270|3.9|18.06|22.88
+6|304|en/products/304|McCafé® Espresso (0.1L)|McCafé® Эспрессо (0.1L)|100ml|0.2|||0.04
+6|28|en/products/28|McCafé Americano|McCafé Американо|200ml|6.3|0.3||0.13
+6|28|en/products/85|McCafé Americano|McCafé Американо|300ml|8.5|0.3||0.18
+6|28|en/products/253|McCafé Americano|McCafé Американо|400ml|12.6|0.5||0.26
+6|87|en/products/87|McCafé Cappuccino|McCafé Капучино|200ml|79.4|4.2|3.84|5.98
+6|87|en/products/88|McCafé Cappuccino|McCafé Капучино|300ml|125.4|6.6|6.08|9.47
+6|87|en/products/255|McCafé Cappuccino|McCafé Капучино|400ml|158.9|8.3|7.68|11.97
+6|167|en/products/167|McCafé Latte Macchiato|McCafé Латте макиато|300ml|111.8|6|5.76|8.86
+6|167|en/products/168|McCafé Latte Macchiato|McCafé Латте макиато|400ml|136.7|7.3|7.04|10.83
+6|166|en/products/166|McCafé Mocca Latte|McCafé Мокко латте|300ml|340.3|7.6|20.57|30.26
+6|169|en/products/169|McCafé Raf|McCafé Раф|400ml|245.3|6.2|20.3|9.55
+6|89|en/products/89|McCafé Latte|McCafé Латте|200ml|88.3|4.7|4.38|6.78
+6|89|en/products/90|McCafé Latte|McCafé Латте|300ml|132.1|7|6.56|10.15
+6|89|en/products/254|McCafé Latte|McCafé Латте|400ml|176.6|9.3|8.77|13.56
+6|170|en/products/170|McCafé Flat White|McCafé Флэт Уайт|200ml|74.6|4|3.84|5.92
+6|170|en/products/300|McCafé Flat White|McCafé Флэт Уайт|300ml|74.6|4|3.84|5.92
+6|171|en/products/171|McCafé Hot Chocolate|McCafé Горячий шоколад||378.2|9.7|22.43|33.47
+6|91|en/products/91|Milk chocolate|Молочный шоколад|200ml|209.1|5.8|3.68|36.69
+6|91|en/products/92|Milk chocolate|Молочный шоколад|300ml|315.6|8.8|5.53|55.41
+6|91|en/products/256|Milk chocolate|Молочный шоколад|400ml|418.2|11.6|7.35|73.38
+6|123|en/products/123|Tea|Чай|200ml|0.1|||0.03
+6|123|en/products/125|Tea|Чай|300ml|0.1|||0.03
+6|123|en/products/252|Tea|Чай|400ml|0.1|||0.03
+6|173|en/products/173|Tea Pot (black)|Чайник чая (чёрный)|400ml||||
+6|174|en/products/174|Tea Pot (green)|Чайник чая (зелёный)|400ml||||
+6|175|en/products/175|Tea Pot (fruit)|Чайник чая (фруктовый)|400ml||||
+6|286|en/products/286|Chocolate Mousse|Шоколадный мусс||149.1|1.6|10.33|11.93
+6|284|en/products/284|Blueberry Cheesecake|Черничный чизкейк||119.5|1.85|7.35|11.85
+6|285|en/products/285|Raspberry & White Chocolate Tartlet|Тарталетка с малиной и белым шоколадом||171|2.97|7.83|21.51
+6|287|en/products/287|Latte Macchiato Tartlet|Тарталетка Латте Макиато||171|2.97|7.83|21.51
+6|281|en/products/281|Apple Cinnamon Danish|Даниш с яблоком и корицей||99.9|1.77|4.8|12
+6|280|en/products/280|Raisin Burma|Бурма с кишмишом||83|1.55|3.5|11.5
+6|178|en/products/178|American Style Cheesecake|Чизкейк по-американски||465.7|7.9|29.75|41.28
+6|177|en/products/177|Strawberry Cheesecake|Клубничный чизкейк||291.1|4.3|15.34|33.58
+6|180|en/products/180|Apple pie|Яблочный пирог||524.2|6.7|18.72|80.7
+6|181|en/products/181|Chocolate cookies|Шоколадное печенье||369.6|3.9|18.4|45.6
+6|182|en/products/182|Plain croissant|Круассан||268.8|4.6|14.4|28.8
+6|183|en/products/183|Cheese croissant|Круассан с сыром||315.8|7.3|17.95|29.3
+6|176|en/products/176|Donut (Chocolate)|Донат с шоколадным кремом||284|3.8|16.06|30.66
+6|184|en/products/184|Vanilla Donut|Донат с ванильным кремом||346.5|4.5|20.25|35.25
+6|215|en/products/215|McPops™ (berries)|McPops™ (ягодный)||104.3|1.4|6|11.25
+6|106|en/products/106|Muffin (Chocolate)|Маффин (Шоколад)||379.4|4.6|23.77|36.75
+6|140|en/products/140|Muffin (Chocolate and sundae)|Маффин (Шоколад и пломбир)||313.9|4.3|15.93|38.39
+6|213|en/products/213|McPops™ (chocolate)|McPops™ (шоколадный)||127.3|1.6|8.25|11.5
+6|108|en/products/108|Muffin (Banana)|Маффин (Банан)||313.9|4.3|15.93|38.39
+7|111|en/products/111|McSundae (Caramel)|МакСандей (Карамель)||281|5.9|6.29|50.1
+7|110|en/products/110|McSundae (Chocolate)|МакСандей (Шоколад)||285.2|6.4|8.3|45.75
+7|112|en/products/112|McSundae (Strawberry)|МакСандей (Клубника)||244.4|5.2|4.77|45
+7|102|en/products/102|McFlurry® (Kit-Kat®)|McFlurry® (Kit-Kat®)||268.2|6.6|8.28|41.54
+7|103|en/products/103|McFlurry® (KitKat®-Strawberry)|McFlurry® (KitKat®-Клубника)||330.3|6.7|8.33|56.84
+7|115|en/products/115|McFlurry® (Kit-Kat®-Caramel)|McFlurry® (Kit-Kat®-Карамель)||366.9|7.3|9.84|61.94
+7|93|en/products/93|Milk Shake (Chocolate)|Молочный Коктейль (Шоколад)|250ml|289.5|9.1|6.12|49.57
+7|93|en/products/94|Milk Shake (Chocolate)|Молочный Коктейль (Шоколад)|400ml|483.6|15.3|10.29|82.51
+7|93|en/products/95|Milk Shake (Chocolate)|Молочный Коктейль (Шоколад)|500ml|599.4|18.9|12.74|102.34
+7|99|en/products/99|Milk Shake (Strawberry)|Молочный Коктейль (Клубника)|250ml|290.7|12.8|5.52|51.67
+7|99|en/products/100|Milk Shake (Strawberry)|Молочный Коктейль (Клубника)|400ml|485.5|21.2|9.33|85.87
+7|99|en/products/101|Milk Shake (Strawberry)|Молочный Коктейль (Клубника)|500ml|601.8|26.3|11.54|106.54
+7|96|en/products/96|Milk Shake (Vanilla)|Молочный Коктейль (Ваниль)|250ml|298.8|9|5.75|52.79
+7|96|en/products/97|Milk Shake (Vanilla)|Молочный Коктейль (Ваниль)|400ml|482.2|14.5|9.3|85.1
+7|96|en/products/98|Milk Shake (Vanilla)|Молочный Коктейль (Ваниль)|500ml|597.6|18|11.5|105.58
+7|104|en/products/104|Fruit pie (Cherry)|Фруктовый пирожок (Вишня)||258.6|2.9|11.02|36.46
+7|114|en/products/114|Cone Ice Cream|Конус Мороженное||81.5|2.2|1.89|13.91
+8|316|en/products/316|Pizza McShaker®|Pizza McShaker®||19.2|0.6|0.2|3.9
+8|310|en/products/310|Taco McShaker®|Tako McShaker®||5.4|0.17|0.08|1.12
+8|267|en/products/267|Big Tasty Sauce (25 ml)|Соус Big Tasty (25 ml)|25ml|116.5|0.43|11.4|3.05
+8|293|en/products/293|Cheddar Cheese Sauce (80 ml)|Соус сырный Чеддер (80 ml)|80ml|279.2|0.4|28.8|5.52
+8|234|en/products/234|Habanero sauce (40 ml)|Соус Хабанеро (40 ml)|40ml|125.2|0.3|12.4|3.44
+8|235|en/products/235|Dorblu Sauce (40 ml)|Соус Дорблю (40 ml)|40ml|106.8|0.4|10.4|2.68
+8|48|en/products/48|Ketchup (25 ml)|Кетчуп (25 ml)|25ml|29.8|0.4|0.08|6.88
+8|49|en/products/49|Mayonnaise (25 ml)|Майонез (25 ml)|25ml|117.7|0.1|12.61|0.98
+8|52|en/products/52|Cheese Sauce (25 ml)|Сырный соус (25 ml)|25ml|86|0.5|8.8|1.23
+8|50|en/products/50|Barbecue Sauce (25 ml)|Соус Барбекю (25 ml)|25ml|40.5|0.2|0.25|9.2
+8|240|en/products/240|Chili sauce (25 ml)|Соус Чили (25 ml)|25ml|51.8|0.3|2.88|5.6
+8|124|en/products/124|Garlic Sauce (25 ml)|Чесночный соус (25 ml)|25ml|109.5|0.1|11.38|1.7
+8|158|en/products/158|Cocktail Sauce (25 ml)|Коктейльный соус (25 ml)|25ml|137.78|0.4|14.13|1.75
+8|51|en/products/51|Sweet & Sour Sauce (25 ml)|Кисло-сладкий соус (25 ml)|25ml|41.5|0.1|0.28|9.53
+8|269|en/products/269|Sweet Chili Sauce (25 ml)|Cоус Сладкий чили (25 ml)|25ml|46.5|||11.62
+8|155|en/products/155|Caesar Dressing|Соус Цезарь||91.2|0.7|8.58|2.43
+8|153|en/products/153|House Dressing|Соус "House"||42.3|0.4|3.39|2.28

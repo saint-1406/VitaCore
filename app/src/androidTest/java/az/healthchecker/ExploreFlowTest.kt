@@ -23,6 +23,44 @@ class ExploreFlowTest {
     @After fun close(){scenario?.close()}
     private fun waitTag(tag:String)=app.waitUntil(90000){app.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()}
     private fun launch(){scenario=ActivityScenario.launch(MainActivity::class.java);app.waitUntil(60000){app.onAllNodesWithText("Начать без расчёта").fetchSemanticsNodes().isNotEmpty()};app.onNodeWithText("Начать без расчёта").performScrollTo().performClick();app.waitUntil(30000){app.onAllNodesWithText("Находки").fetchSemanticsNodes().isNotEmpty()};app.onNodeWithText("Находки").performClick();waitTag("findingAdd")}
+    @Test fun deletePendingFindingAndKeepDiary() {
+        val repository=ExploreRepository(context)
+        val now=System.currentTimeMillis()
+        val item=Finding(UUID.randomUUID().toString(),"Фото Баку",createdAt=now,updatedAt=now,pending=true)
+        val keep=item.copy(id=UUID.randomUUID().toString(),name="Сохранить",pending=false)
+        val entry=makeEntry(UUID.randomUUID().toString(),Food("custom:sample",item.name,per100g=Nutrients(120.0)),
+            Quantity(50.0,Measure.GRAMS),"2026-12-18",null,java.time.Instant.now(),java.time.ZoneOffset.UTC)
+        val image=java.io.ByteArrayOutputStream()
+        Bitmap.createBitmap(80,60,Bitmap.Config.ARGB_8888).apply{compress(Bitmap.CompressFormat.JPEG,90,image);recycle()}
+        val photo=runBlocking{
+            HealthRepository(context).upsertEntry(entry)
+            repository.saveFinding(keep)
+            repository.photoFile(repository.saveFinding(item,image.toByteArray()))!!
+        }
+        launch()
+        waitTag("findingPending")
+        app.onNodeWithTag("findingPending").performClick()
+        waitTag("findingName")
+        app.onNodeWithContentDescription("Назад").performClick()
+        waitTag("findingPending")
+        val tag="deleteFinding:${item.id}"
+        app.onNodeWithTag(tag).performClick()
+        app.onNodeWithText("Отмена").performClick()
+        app.onNodeWithTag(tag).performClick()
+        app.onNodeWithTag("confirmDeleteFinding").performClick()
+        app.waitUntil(30000){app.onAllNodesWithTag("findingPending").fetchSemanticsNodes().isEmpty()}
+        scenario!!.close()
+        scenario=ActivityScenario.launch(MainActivity::class.java)
+        app.waitUntil(60000){app.onAllNodesWithText("Находки").fetchSemanticsNodes().isNotEmpty()}
+        app.onNodeWithText("Находки").performClick()
+        waitTag("findingCard")
+        app.onNodeWithTag("findingPending").assertDoesNotExist()
+        runBlocking{
+            Assert.assertEquals(listOf(keep),ExploreRepository(context).exportSnapshot().findings)
+            Assert.assertEquals(listOf(entry),HealthRepository(context).exportSnapshot().entries)
+        }
+        Assert.assertFalse(photo.exists())
+    }
     @Test fun nonFoodPhotoShopAndFavoriteSurviveRecreationWithoutDiaryEntry() {
         launch();app.onNodeWithTag("findingAdd").performClick();waitTag("findingName")
         app.onNodeWithTag("findingName").performTextInput("Baku care")

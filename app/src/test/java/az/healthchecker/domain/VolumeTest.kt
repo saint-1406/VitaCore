@@ -18,7 +18,7 @@ class VolumeTest {
         assertTrue(loaded.isDrink)
         // A can, not the one-ounce unit, is the usual serving.
         assertEquals(355.0,servingMl(loaded),0.5)
-        assertEquals(100.0*d,calculate(loaded,Quantity(100.0,Measure.ML)).grams,0.01)
+        assertEquals(100.0*d,calculate(loaded,Quantity(100.0,Measure.ML)).grams!!,0.01)
     }
 
     @Test fun readyDrinksWithoutVolumePortionsAreWaterLikeButPowdersAndFoodsGetNoMillilitres() {

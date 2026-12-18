@@ -36,7 +36,7 @@ class MealsTest {
         val oil=Food("usda:oil","Оливковое масло",per100g=Nutrients(884.0,0.0,100.0,0.0))
         val weighed=calculate(oil,Quantity(7.0,Measure.GRAMS))
         // Same reconstruction as AppViewModel.foodFor when a saved meal is created from the diary.
-        val reconstructed=oil.copy(per100g=weighed.nutrients.times(100/weighed.grams))
+        val reconstructed=oil.copy(per100g=weighed.nutrients.times(100/weighed.grams!!))
         assertTrue(reconstructed.per100g.fat!!>100.0)
         val meal=SavedMeal("meal:oil","Масло",listOf(MealItem(reconstructed,Quantity(7.0,Measure.GRAMS))))
         val restored=BackupCodec.decode(BackupCodec.encode(UserSnapshot(savedMeals=listOf(meal))))

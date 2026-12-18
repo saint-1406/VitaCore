@@ -38,7 +38,7 @@ fun densityFromPortions(food:Food):Double? {
 
 /** The food with a density whenever it can honestly be measured in millilitres. */
 fun Food.withVolume():Food {
-    if(density!=null||recipe!=null)return this
+    if(perServing!=null||density!=null||recipe!=null)return this
     val d=densityFromPortions(this)?:if(category in DRINK_SHELVES&&!powderLike())1.0 else null
     return if(d==null)this else copy(density=d)
 }

@@ -9,17 +9,23 @@ fun parseQuantity(text: String): Double {
 fun calculate(food: Food, quantity: Quantity): CalculatedPortion {
     val q=quantity.value
     require(q.isFinite() && q>0 && q<=if(quantity.unit==Measure.PIECES) 10000.0 else 100000.0) { tr("Проверьте количество","Check the amount") }
+    require((food.perServing!=null)==(quantity.unit==Measure.SERVINGS))
     val grams=when(quantity.unit) {
+        Measure.SERVINGS -> {
+            require(quantity.portionGrams==null && q<=10000)
+            food.servingMl?.let { require(it.isFinite() && it>0 && it*q<=100000) }
+            null
+        }
         Measure.GRAMS -> q
         Measure.ML -> { val d=food.density; require(d!=null && d.isFinite() && d>0) { tr("Для этого продукта укажите граммы","Enter grams for this food") };q*d }
         Measure.PIECES -> { val p=quantity.portionGrams;require(p!=null && p.isFinite() && p>0) { tr("Укажите вес одной порции","Enter the weight of one piece") };q*p }
     }
-    require(grams.isFinite() && grams>0 && grams<=100000) { tr("Слишком большая порция","The portion is too large") }
-    val n=food.per100g
+    require(grams==null || grams.isFinite() && grams>0 && grams<=100000) { tr("Слишком большая порция","The portion is too large") }
+    val n=food.labelNutrition
     listOf(n.kcal,n.protein,n.fat,n.carbs,n.fiber).forEach{require(it==null || it.isFinite() && it>=0)}
-    val factor=grams/100
+    val factor=grams?.div(100) ?: q
     val scaled=n.times(factor)
-    require(factor>0 && listOf(scaled.kcal,scaled.protein,scaled.fat,scaled.carbs,scaled.fiber).all { it==null || it.isFinite() }) {
+    require(factor>0 && listOf(scaled.kcal,scaled.protein,scaled.fat,scaled.carbs,scaled.fiber).all { it==null || (it.isFinite() && (quantity.unit!=Measure.SERVINGS || it<=1000000)) }) {
         tr("Проверьте размер порции","Check portion size")
     }
     return CalculatedPortion(grams,scaled)

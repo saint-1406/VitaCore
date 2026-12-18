@@ -29,6 +29,21 @@ class DiaryFlowTest {
     }
     /** Diary rows sit in a lazy list: scroll to one before looking at it. */
     private fun diary(text:String)=app.waitUntil(30000){runCatching{app.onNodeWithTag("diaryList").performScrollToNode(hasText(text,substring=true))}.isSuccess}
+    @Test fun menuSizesStayDistinctInDiary() {
+        skipOnboarding()
+        app.onNodeWithText("Дневник").performClick()
+        for(size in listOf("S","XL")){
+            app.onNodeWithTag("diaryList").performScrollToNode(hasTestTag("logFoodButton"))
+            addFood("макдональдс фри","Картофель Фри · $size · McDonald’s Баку"){
+                app.onNodeWithTag("quantity").assert(hasText("1"))
+                app.onNodeWithText("Граммы").assertDoesNotExist()
+            }
+        }
+        val context=ApplicationProvider.getApplicationContext<Context>()
+        val entries=kotlinx.coroutines.runBlocking{az.healthchecker.data.HealthRepository(context).exportSnapshot().entries}
+        org.junit.Assert.assertEquals(mapOf("mcdaz:41:S" to 114.1,"mcdaz:41:XL" to 293.4),
+            entries.associate{it.foodId to it.nutrients.kcal})
+    }
     @Test fun drinksAreLoggedInMillilitres() {
         skipOnboarding()
         app.onNodeWithText("Дневник").performClick()

@@ -38,6 +38,32 @@ class PhotoInboxFlowTest {
         waitTag("photoView")
     }
 
+    @Test fun explicitCameraReadsLabelText() {
+        val instrumentation=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+        instrumentation.uiAutomation.grantRuntimePermission(context.packageName,android.Manifest.permission.CAMERA)
+        skipOnboarding()
+        app.onNodeWithText("Дневник").performClick()
+        app.onNodeWithTag("diaryList").performScrollToNode(hasTestTag("readLabel"))
+        val file=File(context.cacheDir,"camera/shot.jpg").apply{parentFile!!.mkdirs()}
+        val bitmap=Bitmap.createBitmap(1100,480,Bitmap.Config.ARGB_8888)
+        val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{textSize=56f;typeface=android.graphics.Typeface.MONOSPACE}
+        Canvas(bitmap).apply{
+            drawColor(Color.WHITE)
+            drawText("INGREDIENTS MILK",50f,120f,paint)
+            drawText("PROTEIN 12.5 g",50f,240f,paint)
+            drawText("ENERGY 345 kcal",50f,360f,paint)
+        }
+        file.outputStream().use{bitmap.compress(Bitmap.CompressFormat.JPEG,95,it)}
+        bitmap.recycle()
+        val monitor=instrumentation.addMonitor(android.content.IntentFilter(android.provider.MediaStore.ACTION_IMAGE_CAPTURE),
+            android.app.Instrumentation.ActivityResult(android.app.Activity.RESULT_OK,null),true)
+        try {
+            app.onNodeWithTag("readLabel").performClick()
+            waitTag("ocrResult",60000)
+            app.onNodeWithTag("ocrResult").assert(hasText("345",substring=true))
+            app.onNodeWithText("Копировать").assertExists()
+        } finally { instrumentation.removeMonitor(monitor) }
+    }
     @Test fun foodFromAPhotoIsLoggedOnItsDayAndThePhotoDeleted() {
         seedPhoto();skipOnboarding()
         // The overview reminds about photos waiting to be logged.

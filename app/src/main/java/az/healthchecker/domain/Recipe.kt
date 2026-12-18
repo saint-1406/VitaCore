@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 /** [cookedGrams] is the weighed finished dish; without it the raw ingredient weight is used. [icon] is the inventory picture key. */
 @Serializable data class Recipe(val ingredients:List<Ingredient>,val cookedGrams:Double?=null,val servings:Int?=null,val icon:String="plate")
 
-fun ingredientOf(food:Food,quantity:Quantity):Ingredient { val c=calculate(food,quantity);return Ingredient(food.id,food.name,quantity,c.grams,c.nutrients) }
+fun ingredientOf(food:Food,quantity:Quantity):Ingredient { val c=calculate(food,quantity);return Ingredient(food.id,food.name,quantity,requireNotNull(c.grams),c.nutrients) }
 
 data class DishTotals(val rawGrams:Double,val totalGrams:Double,val nutrients:Nutrients)
 fun dishTotals(recipe:Recipe):DishTotals {

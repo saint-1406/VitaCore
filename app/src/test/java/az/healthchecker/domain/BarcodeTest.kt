@@ -30,7 +30,7 @@ class BarcodeTest {
         assertThrows(IllegalArgumentException::class.java){label.toFood(NutritionBasis.VOLUME,null)}
         val food=label.toFood(NutritionBasis.VOLUME,103.0)
         val result=calculate(food,Quantity(200.0,Measure.ML))
-        assertEquals(120.0,result.nutrients.kcal!!,1e-8);assertEquals(206.0,result.grams,1e-8)
+        assertEquals(120.0,result.nutrients.kcal!!,1e-8);assertEquals(206.0,result.grams!!,1e-8)
         assertEquals(515.0,food.portions.single().grams,1e-8)
         assertEquals(label.code,food.barcode)
     }

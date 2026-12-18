@@ -42,7 +42,7 @@ class SettingsRepository(context:Context) {
             overviewCards=it[cards]?.let{s->runCatching{Json.decodeFromString<OverviewCards>(s)}.getOrNull()}?:OverviewCards(),
             backupPromptDismissed=it[backupPrompt]?:false)
     }
-    private fun validQuantity(q:Quantity):Boolean = q.value.isFinite()&&q.value>0&&q.value<=(if(q.unit==Measure.PIECES)10000 else 100000) &&
+    private fun validQuantity(q:Quantity):Boolean = q.value.isFinite()&&q.value>0&&q.value<=(if(q.unit==Measure.PIECES||q.unit==Measure.SERVINGS)10000 else 100000) &&
         (q.unit!=Measure.PIECES||(q.portionGrams!=null&&q.portionGrams.isFinite()&&q.portionGrams>0&&q.portionGrams<=100000))
     suspend fun portion(id:String,q:Quantity)=portions(mapOf(id to q))
     suspend fun portions(values:Map<String,Quantity>) {

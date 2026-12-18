@@ -4,8 +4,9 @@ import java.util.Locale
 /** Changing only a unit preserves the actual amount eaten; tapping the selected unit is a no-op. */
 fun convertQuantity(food:Food,q:Quantity,target:Measure,pieceGrams:Double?=null):Quantity {
     if(q.unit==target)return q
-    val grams=calculate(food,q).grams
+    val grams=requireNotNull(calculate(food,q).grams)
     val converted=when(target) {
+        Measure.SERVINGS->error("Cannot infer a menu serving from mass")
         Measure.GRAMS->Quantity(grams,Measure.GRAMS)
         Measure.ML->{val density=food.density;require(density!=null&&density.isFinite()&&density>0);Quantity(grams/density,Measure.ML)}
         Measure.PIECES->{val p=pieceGrams?:q.portionGrams?:food.portions.firstOrNull()?.grams;require(p!=null&&p.isFinite()&&p>0){tr("Сначала укажите вес одной штуки","Enter the weight of one piece first")};Quantity(grams/p,Measure.PIECES,p)}

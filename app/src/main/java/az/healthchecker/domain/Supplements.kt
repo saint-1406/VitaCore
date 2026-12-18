@@ -12,7 +12,7 @@ import kotlinx.serialization.Serializable
 /** One unit's weight in grams, the portion every supplement carries first. */
 val Food.unitGrams:Double get() = portions.firstOrNull()?.grams?:1.0
 /** How many capsules or tablets an entry is. */
-fun DiaryEntry.units():Double = if(quantity.unit==Measure.PIECES)quantity.value else grams/(quantity.portionGrams?:1.0)
+fun DiaryEntry.units():Double = if(quantity.unit==Measure.PIECES)quantity.value else requireNotNull(grams)/(quantity.portionGrams?:1.0)
 /** The quantity of [units] pills of [food]. */
 fun pillQuantity(food:Food,units:Double):Quantity = Quantity(units,Measure.PIECES,food.unitGrams)
 

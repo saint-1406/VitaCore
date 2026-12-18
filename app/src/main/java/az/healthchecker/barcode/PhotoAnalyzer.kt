@@ -18,6 +18,15 @@ import java.nio.ByteOrder
 object PhotoAnalyzer {
     private val lock=Mutex()
 
+    /** Explicit OCR bypasses recognition of barcodes and preserves label line breaks and numbers. */
+    suspend fun readText(context:Context,file:File):String=withContext(Dispatchers.IO) {
+        lock.withLock {
+            ensureActive()
+            val image=requireNotNull(BitmapFactory.decodeFile(file.path))
+            try { recognize(context,image).trim() } finally { image.recycle() }
+        }
+    }
+
     suspend fun read(context:Context,file:File):PhotoReading=withContext(Dispatchers.IO) {
         lock.withLock {
             ensureActive()

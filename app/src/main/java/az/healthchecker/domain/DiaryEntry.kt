@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 /** [supplement] is a snapshot of the pill's label when a vitamin or supplement was taken; null for food and drinks. */
 @Serializable data class DiaryEntry(
     val id: String, val foodId: String, val name: String, val quantity: Quantity,
-    val grams: Double, val nutrients: Nutrients, val waterMl: Double = 0.0,
+    val grams: Double?, val nutrients: Nutrients, val waterMl: Double = 0.0,
     val instant: String, val zoneId: String, val localDate: String,
     @EncodeDefault(EncodeDefault.Mode.NEVER) val supplement: Supplement? = null
 )
@@ -22,5 +22,5 @@ fun summarize(entries: List<DiaryEntry>): DaySummary {
 fun DiaryEntry.withFiberFrom(food:Food?):DiaryEntry {
     if(nutrients.fiber!=null || food==null || food.id!=foodId || food.id.startsWith("custom:"))return this
     val per100=food.per100g.fiber?:return this
-    return copy(nutrients=nutrients.copy(fiber=per100*grams/100))
+    return copy(nutrients=nutrients.copy(fiber=per100*(grams?:return this)/100))
 }

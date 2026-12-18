@@ -49,6 +49,9 @@ import az.healthchecker.ui.theme.rounded
             Button(onClick=add,modifier=Modifier.weight(1f).height(46.dp).testTag("logFoodButton")){Icon(Icons.Outlined.Add,tr("Добавить еду","Add food"));Spacer(Modifier.width(8.dp));Text(tr("Записать еду","Log food"))}
             PhotoMenuButton(capture)
         }}
+        item{TextButton(onClick={capture.text(false)},modifier=Modifier.fillMaxWidth().testTag("readLabel")){
+            Text(tr("Сфотографировать и прочитать текст","Photograph and read text"))
+        }}
         draft?.let{d->item{MealDraftCard(d,openDraft)}}
         item{FoodShortcuts(vm,snapshot,date,repeat,selectFood,openMeals,openDraft)}
         item{WaterActions(vm,date)}
@@ -107,7 +110,13 @@ fun mealSlotName(s:MealSlot):String = when(s){MealSlot.BREAKFAST->tr("Завтр
     Column(Modifier.padding(top=10.dp).testTag("mealGroup-"+slot.name)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
             ArcadeLabel(mealSlotName(slot),Modifier.weight(1f))
-            Text(if(slot==MealSlot.WATER)"${number(list.sumOf{it.waterMl})} $ML" else if(slot==MealSlot.PILLS)count(list.size,"приём","приёма","приёмов","dose","doses") else "${number(list.sumOf{it.nutrients.kcal?:0.0})} $KCAL",style=MaterialTheme.typography.labelLarge,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)
+            val known=list.mapNotNull{it.nutrients.kcal}
+            val energy=when(known.size){
+                0 -> "—"
+                list.size -> number(known.sum())
+                else -> number(known.sum())+"+"
+            }
+            Text(if(slot==MealSlot.WATER)"${number(list.sumOf{it.waterMl})} $ML" else if(slot==MealSlot.PILLS)count(list.size,"приём","приёма","приёмов","dose","doses") else "$energy $KCAL",style=MaterialTheme.typography.labelLarge,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)
         }
         HorizontalDivider(Modifier.padding(top=6.dp),color=MaterialTheme.colorScheme.outline)
     }

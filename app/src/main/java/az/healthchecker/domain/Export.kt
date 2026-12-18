@@ -66,7 +66,7 @@ fun exportTables(s:UserSnapshot,explore:ExploreSnapshot?,watch:WatchData?,period
         val entries=s.entries.filter{period.has(it.localDate)}.sortedBy{it.instant}
         out["food.csv"]=csv().apply{
             row(h("Дата","Date"),h("Время","Time"),h("Продукт","Food"),h("Количество","Amount"),h("Единица","Unit"),h("Граммы","Grams"),h("Ккал","Kcal"),h("Белки, г","Protein, g"),h("Жиры, г","Fat, g"),h("Углеводы, г","Carbs, g"),h("Клетчатка, г","Fibre, g"),h("Вода, мл","Water, ml"))
-            entries.forEach{e->row(e.localDate,time(e.instant,e.zoneId),foodName(e),e.quantity.value,when(e.quantity.unit){Measure.GRAMS->h("г","g");Measure.ML->h("мл","ml");Measure.PIECES->h("шт","pcs")},
+            entries.forEach{e->row(e.localDate,time(e.instant,e.zoneId),foodName(e),e.quantity.value,when(e.quantity.unit){Measure.SERVINGS->h("порц.","servings");Measure.GRAMS->h("г","g");Measure.ML->h("мл","ml");Measure.PIECES->h("шт","pcs")},
                 e.grams,e.nutrients.kcal,e.nutrients.protein,e.nutrients.fat,e.nutrients.carbs,e.nutrients.fiber,e.waterMl.takeIf{it>0})}
         }.toString()
         val byDay=entries.groupBy{it.localDate}

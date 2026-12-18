@@ -15,6 +15,8 @@ VitaCore is a standalone Android app for a food diary and home workouts. Android
 
 Every APK in the releases contains the whole app. There is no need to install the base version or the updates in between.
 
+**1.40.0** — [McDonald’s Baku menu, photo text recognition and finding deletion](docs/releases/v1.40.0.md).
+
 **1.39.0** — [Cyberpunk and Miami VI layouts, step-by-step 3D exercise playback](docs/releases/v1.39.0.md).
 
 **1.38.0** — [3D exercise models, offline receipt and product recognition, improved search](docs/releases/v1.38.0.md).

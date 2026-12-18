@@ -7,7 +7,14 @@ import az.healthchecker.domain.withVolume
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.decodeFromString
 class CatalogImporter(context:Context) {
-    val foods:List<Food> = context.assets.open("catalog/foods.json").bufferedReader().use{Json.decodeFromString<List<Food>>(it.readText())}.map{it.withVolume()}+az.healthchecker.domain.SUPPLEMENT_CATALOG
+    private fun load(context:Context,file:String)=context.assets.open("catalog/$file").bufferedReader().use {
+        Json.decodeFromString<List<Food>>(it.readText())
+    }
+    val foods:List<Food> = load(context,"foods.json").map { food ->
+        // US references remain available by id and in existing favourites.
+        if((food.id.startsWith("usda:") || food.id.startsWith("fndds:")) && food.nameEn.orEmpty().contains("mcdonald",ignoreCase=true))
+            food.withVolume().copy(hidden=true) else food.withVolume()
+    } + load(context,"mcd-az.json") + az.healthchecker.domain.SUPPLEMENT_CATALOG
     /** Hidden foods stay resolvable by id for old diary entries, favourites and meals, but search does not offer them. */
     private val index=foods.mapIndexedNotNull{i,f->if(f.hidden)null else SearchEntry(f,i,f.common)}
     private val ids=foods.associateBy{it.id}

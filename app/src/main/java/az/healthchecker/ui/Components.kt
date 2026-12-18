@@ -33,7 +33,7 @@ fun weekday(date:String):String = LocalDate.parse(date).format(DateTimeFormatter
 val G:String get() = tr("г","g")
 val KCAL:String get() = tr("ккал","kcal")
 val ML:String get() = tr("мл","ml")
-fun quantityLabel(q:Quantity,grams:Double):String = when(q.unit){Measure.GRAMS->"${number(grams)} $G";Measure.ML->"${number(q.value)} $ML";Measure.PIECES->"${plain(q.value)} ${tr("шт","pcs")} · ${number(grams)} $G"}
+fun quantityLabel(q:Quantity,grams:Double?):String = when(q.unit){Measure.SERVINGS->"${plain(q.value)} ${tr("порц.","servings")}";Measure.GRAMS->"${number(grams)} $G";Measure.ML->"${number(q.value)} $ML";Measure.PIECES->"${plain(q.value)} ${tr("шт","pcs")} · ${number(grams)} $G"}
 /** "Б 12,6 · Ж 10,6 · У 1,1 · Кл 0,0 г" — every macro of an amount, unknown values as "—". */
 fun macrosLine(n:Nutrients):String = "${tr("Б","P")} ${number(n.protein,1)} · ${tr("Ж","F")} ${number(n.fat,1)} · ${tr("У","C")} ${number(n.carbs,1)} · ${tr("Кл","Fb")} ${number(n.fiber,1)} $G"
 fun muscleLabel(m:Muscle):String = when(m){Muscle.LEGS->tr("Ноги","Legs");Muscle.GLUTES->tr("Ягодицы","Glutes");Muscle.CHEST->tr("Грудь","Chest");Muscle.BACK->tr("Спина","Back");Muscle.SHOULDERS->tr("Плечи","Shoulders");Muscle.ARMS->tr("Руки","Arms");Muscle.CORE->tr("Пресс и кор","Abs and core")}

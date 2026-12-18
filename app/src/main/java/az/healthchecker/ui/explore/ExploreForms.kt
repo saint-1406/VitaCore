@@ -9,6 +9,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.StarBorder
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.*
@@ -191,7 +192,7 @@ fun PlaceKind.title()=when(this){PlaceKind.SHOP->tr("Магазин","Shop");Pla
 }
 
 /** A finding as a list row: a small square thumbnail, the name and category (or "add a description"), and the star. */
-@Composable fun FindingRow(vm:ExploreViewModel,f:Finding,busy:Boolean,open:()->Unit) {
+@Composable fun FindingRow(vm:ExploreViewModel,f:Finding,busy:Boolean,delete:()->Unit,open:()->Unit) {
     Surface(onClick=open,shape=az.healthchecker.ui.theme.rounded(16.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().testTag(if(f.pending)"findingPending" else "findingCard")) {
         Row(Modifier.padding(8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             FindingPicture(vm.repository,f,Modifier.size(64.dp).clip(az.healthchecker.ui.theme.rounded(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant))
@@ -199,6 +200,9 @@ fun PlaceKind.title()=when(this){PlaceKind.SHOP->tr("Магазин","Shop");Pla
                 Text(f.name,style=MaterialTheme.typography.titleMedium,maxLines=2)
                 if(f.pending)Text(tr("Без описания — нажмите, чтобы описать","No description — tap to describe"),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.primary)
                 else Text(listOf(f.category.title(),f.brand).filter{it.isNotBlank()}.joinToString(" · "),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,maxLines=1)
+            }
+            IconButton(onClick=delete,enabled=!busy,modifier=Modifier.testTag("deleteFinding:${f.id}")){
+                Icon(Icons.Outlined.DeleteOutline,tr("Удалить находку ","Delete finding ")+f.name)
             }
             IconButton(onClick={vm.favorite(f)},enabled=!busy){Icon(if(f.favorite)Icons.Outlined.Star else Icons.Outlined.StarBorder,tr("Избранное","Favorite"))}
         }

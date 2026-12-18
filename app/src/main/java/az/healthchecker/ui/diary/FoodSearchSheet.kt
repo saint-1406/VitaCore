@@ -12,6 +12,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -60,7 +61,7 @@ fun foodCategoryIcon(c:FoodCategory?):ImageVector = when(c) {
     val list=rememberLazyListState()
     val keyboard=LocalSoftwareKeyboardController.current
     val focus=LocalFocusManager.current
-    LaunchedEffect(query,filter,category,snapshot.favoriteFoods,snapshot.customFoods){loading=true;delay(180);results=vm.search(query,filter,category);loading=false;list.requestScrollToItem(0)}
+    LaunchedEffect(query,filter,category,snapshot.favoriteFoods,snapshot.customFoods){loading=true;delay(180);results=vm.search(query,filter,category).filter{custom!=null||it.perServing==null};loading=false;list.requestScrollToItem(0)}
     BoxWithConstraints(Modifier.fillMaxSize().imePadding()) {
         // Big tiles where there is room; one line of chips on a short screen or with very large text.
         val roomy=maxHeight>=480.dp&&LocalDensity.current.fontScale<=1.3f
@@ -98,7 +99,7 @@ fun foodCategoryIcon(c:FoodCategory?):ImageVector = when(c) {
                     if(filter!=FoodFilter.FAVORITES)FoodCreationActions(custom,dish)
                 }
                 items(results,key={it.id}){f->FoodRow(f,f.id in snapshot.favoriteFoods,busy,{select(f)},{vm.toggleFavorite(f.id)},if(f.recipe!=null)({editDish(f)})else null)}
-                if(results.size==50)item{Text(tr("Показаны первые 50. Уточните название.","Showing the first 50. Refine the name."),Modifier.padding(12.dp),style=MaterialTheme.typography.bodySmall)}
+                if(results.size==200)item{Text(tr("Показаны первые 200. Уточните название.","Showing the first 200. Refine the name."),Modifier.padding(12.dp),style=MaterialTheme.typography.bodySmall)}
             }
         }
     }
@@ -133,14 +134,14 @@ fun foodCategoryIcon(c:FoodCategory?):ImageVector = when(c) {
     Surface(Modifier.fillMaxWidth().clickable(onClick=open),shape=rounded(16.dp),color=MaterialTheme.colorScheme.surface) {
         Row(Modifier.padding(start=12.dp,top=8.dp,bottom=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(36.dp).background(MaterialTheme.colorScheme.primary.copy(alpha=0.14f),CircleShape),contentAlignment=Alignment.Center) {
-                Icon(if(f.supplement!=null)Icons.Outlined.Medication else if(f.recipe!=null)Icons.Outlined.MenuBook else foodCategoryIcon(FoodCategory.of(f.category)),null,Modifier.size(20.dp),tint=MaterialTheme.colorScheme.primary)
+                Icon(if(f.supplement!=null)Icons.Outlined.Medication else if(f.recipe!=null)Icons.AutoMirrored.Outlined.MenuBook else foodCategoryIcon(FoodCategory.of(f.category)),null,Modifier.size(20.dp),tint=MaterialTheme.colorScheme.primary)
             }
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(1.dp)) {
                 Text(f.displayName,style=MaterialTheme.typography.titleSmall,maxLines=2,overflow=TextOverflow.Ellipsis)
-                val n=f.per100g
+                val n=f.labelNutrition
                 val pill=f.supplement
                 if(pill!=null)Text(doseLabel(pill.form,1.0)+": "+supplementLine(pill,1.0,2),style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1,overflow=TextOverflow.Ellipsis)
-                else Text("${number(n.kcal)} $KCAL · ${tr("Б","P")} ${number(n.protein,1)} · ${tr("Ж","F")} ${number(n.fat,1)} · ${tr("У","C")} ${number(n.carbs,1)} · 100 $G",
+                else Text("${number(n.kcal,if(f.perServing!=null)2 else 0)} $KCAL · ${tr("Б","P")} ${number(n.protein,1)} · ${tr("Ж","F")} ${number(n.fat,1)} · ${tr("У","C")} ${number(n.carbs,1)} · ${if(f.perServing!=null)tr("порция","serving") else "100 $G"}",
                     style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,maxLines=1,overflow=TextOverflow.Ellipsis)
                 val other=f.nameEn?.let{en->(if(Lang.en)f.name else en).takeIf{it!=f.displayName}}
                 val notes=listOfNotNull(f.recipe?.let{tr("своё блюдо, ","your dish, ")+count(it.ingredients.size,"ингредиент","ингредиента","ингредиентов","ingredient","ingredients")},other)+foodBadges(f)

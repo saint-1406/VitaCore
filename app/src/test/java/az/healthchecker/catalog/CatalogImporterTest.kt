@@ -11,6 +11,41 @@ import org.robolectric.annotation.Config
 class CatalogImporterTest {
     private val catalog by lazy{CatalogImporter(ApplicationProvider.getApplicationContext<Context>())}
     private fun ids(query:String,custom:List<Food> = emptyList())=catalog.search(query,custom).map{it.id}
+    @Test fun bakuMenuKeepsOfficialServingSizesAndNulls() {
+        val menu=catalog.foods.filter{it.id.startsWith("mcdaz:")}
+        assertEquals(181,menu.size)
+        assertEquals(128,menu.distinctBy{it.id.split(":")[1]}.size)
+        assertEquals(181,menu.distinctBy{it.name}.size)
+        assertEquals(79,menu.count{it.servingMl!=null})
+        assertEquals(8,menu.count{it.perServing?.kcal==null})
+        assertEquals(141,menu.count{it.perServing?.run{kcal!=null && protein!=null && fat!=null && carbs!=null}==true})
+        assertTrue(ids("макдональдс фри").containsAll(listOf("mcdaz:41:S","mcdaz:41:XL")))
+        assertTrue("mcdaz:29:9pc" in ids("наггетсы 9"))
+        assertTrue("mcdaz:89:300ml" in ids("mcdonalds latte 300"))
+        assertFalse("usda:170720" in ids("big mac"))
+        assertNotNull(catalog.byId("usda:170720"))
+        assertFalse("fndds:2706916" in ids("big mac"))
+        assertNotNull(catalog.byId("fndds:2706916"))
+        assertEquals(181,catalog.search("макдональдс",emptyList(),limit=200).count{it.perServing!=null})
+        val entries=menu.map { f ->
+            assertNull(f.density)
+            assertEquals(Nutrients(),f.per100g)
+            assertThrows(IllegalArgumentException::class.java){calculate(f,Quantity(100.0,Measure.GRAMS))}
+            makeEntry(java.util.UUID.randomUUID().toString(),f,Quantity(1.0,Measure.SERVINGS),
+                "2026-12-18",null,java.time.Instant.EPOCH,java.time.ZoneOffset.UTC).also{
+                assertNull(it.grams)
+                assertEquals(f.perServing,it.nutrients)
+            }
+        }
+        val snapshot=UserSnapshot(entries=entries)
+        val codec=az.healthchecker.backup.BackupCodec
+        assertEquals(snapshot,codec.decode(codec.encode(snapshot)))
+        assertFalse(summarize(entries).kcal.complete)
+        assertEquals(400.0,entries.single{it.foodId=="mcdaz:74:400ml"}.waterMl,0.0)
+        assertEquals(Nutrients(289.1,16.0,9.78,34.89),catalog.byId("mcdaz:10")!!.perServing)
+        assertEquals(62.95,catalog.byId("mcdaz:196")!!.perServing!!.fat!!,0.0)
+        assertEquals(492.2,calculate(catalog.byId("mcdaz:41:L")!!,Quantity(2.0,Measure.SERVINGS)).nutrients.kcal!!,0.001)
+    }
     @Test fun barcodeLookupUsesCuratedStoreCardsAndWithholdsQuarantinedNutrition() {
         val noodles=catalog.byBarcode("4607065580728")!!
         assertEquals("store:04607065580728",noodles.id)
@@ -40,7 +75,7 @@ class CatalogImporterTest {
     }
     @Test fun bundledCatalogHasSourcedFoodsAndWater() {
         assertTrue(catalog.foods.size>12000);assertEquals(catalog.foods.size,catalog.foods.map{it.id}.toSet().size)
-        val water=catalog.foods.single{it.isWater};assertEquals("usda:173647",water.id);assertEquals(1.0,water.density!!,0.0)
+        val water=catalog.foods.single{it.isWater && it.perServing==null};assertEquals("usda:173647",water.id);assertEquals(1.0,water.density!!,0.0)
     }
     @Test fun azerbaijaniAndRussianSpellingsFindTheSameEgg() {
         listOf("yumurta","YUMURTA","вареное яйцо","варёное яйцо").forEach{assertTrue(it,"usda:173424" in ids(it))}

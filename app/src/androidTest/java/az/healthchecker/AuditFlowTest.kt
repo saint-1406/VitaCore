@@ -68,7 +68,7 @@ class AuditFlowTest {
             org.junit.Assert.assertEquals(9.0,saved!!.value,0.0)
             org.junit.Assert.assertEquals(25.0,saved!!.portionGrams!!,0.0)
             val c=calculate(food,saved!!)
-            org.junit.Assert.assertEquals(225.0,c.grams,0.0)
+            org.junit.Assert.assertEquals(225.0,c.grams!!,0.0)
             org.junit.Assert.assertEquals(642.3975,c.nutrients.kcal!!,0.001)
         }
     }

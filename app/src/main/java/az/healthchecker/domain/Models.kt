@@ -18,9 +18,13 @@ import kotlinx.serialization.Serializable
     /** Shelf in the food search ([FoodCategory.id]); catalog foods only. */
     @EncodeDefault(EncodeDefault.Mode.NEVER) val category:String? = null,
     /** Set for vitamins and supplements: logged in capsules or tablets and shown as a pill (schema 15). */
-    @EncodeDefault(EncodeDefault.Mode.NEVER) val supplement:Supplement? = null)
-@Serializable enum class Measure { GRAMS, PIECES, ML }
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val supplement:Supplement? = null,
+    /** Official values per menu serving. No conversion to mass without a published weight. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val perServing:Nutrients? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val servingMl:Double? = null)
+val Food.labelNutrition get() = perServing ?: per100g
+@Serializable enum class Measure { GRAMS, PIECES, ML, SERVINGS }
 @Serializable data class Quantity(val value: Double, val unit: Measure, val portionGrams: Double? = null)
-data class CalculatedPortion(val grams: Double, val nutrients: Nutrients)
+data class CalculatedPortion(val grams: Double?, val nutrients: Nutrients)
 /** Every nutrient multiplied; an unknown value stays unknown. */
 fun Nutrients.times(k:Double):Nutrients = Nutrients(kcal?.times(k),protein?.times(k),fat?.times(k),carbs?.times(k),fiber?.times(k))

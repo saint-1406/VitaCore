@@ -122,7 +122,7 @@ class AppViewModel(application:Application):AndroidViewModel(application) {
     fun workoutName(w:WorkoutEntry):String = exerciseCatalog?.byId(w.exerciseId)?.displayName?:w.name
     suspend fun search(query:String,filter:FoodFilter=FoodFilter.ALL,category:FoodCategory?=null):List<Food> {
         val loaded=try{catalogLoad.await()}catch(e:CancellationException){throw e}catch(e:Exception){null}
-        return withContext(Dispatchers.Default){loaded?.search(query,snapshot.value.customFoods,filter=filter,favorites=snapshot.value.favoriteFoods,category=category)?:emptyList()}
+        return withContext(Dispatchers.Default){loaded?.search(query,snapshot.value.customFoods,limit=200,filter=filter,favorites=snapshot.value.favoriteFoods,category=category)?:emptyList()}
     }
     fun food(id:String):Food? = snapshot.value.customFoods.find{it.id==id}?:catalog?.byId(id)
     /** Curated cards precede the raw OFF snapshot; hidden labels require manual review. */
@@ -144,7 +144,11 @@ class AppViewModel(application:Application):AndroidViewModel(application) {
     }
     fun foodFor(entry:DiaryEntry):Food {
         val catalogFood=catalog?.byId(entry.foodId)
-        return Food(entry.foodId,entry.name,per100g=entry.nutrients.times(100/entry.grams),portions=entry.quantity.portionGrams?.let{listOf(Portion("Порция записи",it,"Logged portion"))}?:emptyList(),density=if(entry.quantity.unit==Measure.ML)entry.grams/entry.quantity.value else null,source="Сохранённая запись",isWater=entry.waterMl>0,
+        if(entry.quantity.unit==Measure.SERVINGS)return Food(entry.foodId,entry.name,per100g=Nutrients(),
+            perServing=entry.nutrients.times(1/entry.quantity.value),nameEn=catalogFood?.nameEn,
+            servingMl=if(entry.waterMl>0)entry.waterMl/entry.quantity.value else catalogFood?.servingMl,
+            isWater=entry.waterMl>0,source="Сохранённая запись",sourceEn="Saved entry")
+        return Food(entry.foodId,entry.name,per100g=entry.nutrients.times(100/requireNotNull(entry.grams)),portions=entry.quantity.portionGrams?.let{listOf(Portion("Порция записи",it,"Logged portion"))}?:emptyList(),density=if(entry.quantity.unit==Measure.ML)entry.grams/entry.quantity.value else null,source="Сохранённая запись",isWater=entry.waterMl>0,
             nameEn=catalogFood?.nameEn,sourceEn="Saved entry",supplement=entry.supplement)
     }
     fun action(onSuccess:()->kotlin.Unit = {},block:suspend ()->kotlin.Unit) {

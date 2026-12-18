@@ -65,6 +65,7 @@ import az.healthchecker.ui.kit.Button
     var selectedWalk by rememberSaveable{mutableStateOf<String?>(null)}
     var scan by rememberSaveable{mutableStateOf(false)}
     var barcode by rememberSaveable{mutableStateOf("")}
+    var deleteFindingId by rememberSaveable{mutableStateOf<String?>(null)}
     var confirmDelete by rememberSaveable{mutableStateOf(false)}
     var search by rememberSaveable{mutableStateOf("")}
     var category by rememberSaveable{mutableStateOf("")}
@@ -104,7 +105,7 @@ import az.healthchecker.ui.kit.Button
     BackHandler(draft!=null||findingId!=null||placeId!=null||scan){when{draft!=null->{draft=null;draftPhoto=null};scan->scan=false;findingId!=null->findingId=null;else->placeId=null}}
     val initial=draft?.let{Json.decodeFromString<Finding>(it)}
     if(initial!=null)FindingEditor(vm,initial,draftPhoto,state,{draft=null;draftPhoto=null}){f->draft=null;draftPhoto=null;findingId=f.id}
-    else if(finding!=null)FindingDetail(vm,finding,state,{findingId=null},{draft=Json.encodeToString(finding);draftPhoto=null},{confirmDelete=true}){p->findingId=null;placeId=p.id;focus(p.point)}
+    else if(finding!=null)FindingDetail(vm,finding,state,{findingId=null},{draft=Json.encodeToString(finding);draftPhoto=null},{deleteFindingId=finding.id}){p->findingId=null;placeId=p.id;focus(p.point)}
     else Column(Modifier.fillMaxSize()) {
         ScrollableTabRow(page,edgePadding=12.dp){listOf(tr("Каталог","Catalog"),tr("Карта","Map"),tr("Прогулки","Walks")).forEachIndexed{i,title->Tab(page==i,{page=i},text={Text(title)},modifier=Modifier.testTag("exploreTab$i"))}}
         if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -128,7 +129,7 @@ import az.healthchecker.ui.kit.Button
                 if(matches.isEmpty())Column(Modifier.padding(24.dp)){Text(tr("Сохраните интересный товар, фото и место покупки.","Save an interesting product, a photo and a place to buy it."));Text(tr("Находки не добавляются в дневник питания.","Findings are saved separately from your food diary."),style=MaterialTheme.typography.bodySmall)}
                 // A compact list: small thumbnails; a quick photo without a description opens straight in the editor.
                 androidx.compose.foundation.lazy.LazyColumn(contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.weight(1f).testTag("findingList")) {
-                    items(matches,key={it.id}){f->FindingRow(vm,f,busy){if(f.pending){draft=Json.encodeToString(f);draftPhoto=null} else findingId=f.id}}
+                    items(matches,key={it.id}){f->FindingRow(vm,f,busy,{deleteFindingId=f.id}){if(f.pending){draft=Json.encodeToString(f);draftPhoto=null} else findingId=f.id}}
                 }
             }
             1->{
@@ -192,7 +193,20 @@ import az.healthchecker.ui.kit.Button
         dismissButton={TextButton(onClick={qrItems=null}){Text(tr("Отмена","Cancel"))}})
     }
     qrAdded?.let{n->AlertDialog(onDismissRequest={qrAdded=null},title={Text(tr("Готово","Done"))},text={Text(tr("Добавлено находок: $n","Findings added: $n"))},confirmButton={TextButton(onClick={qrAdded=null}){Text(tr("Понятно","OK"))}})}
-    if(confirmDelete)AlertDialog(onDismissRequest={confirmDelete=false},title={Text(tr("Удалить?","Delete?"))},text={Text(if(place!=null)tr("Место исчезнет из карточек. Сами находки останутся.","The location will be removed from cards. Findings will remain.")else tr("Это действие нельзя отменить.","This cannot be undone."))},confirmButton={TextButton(onClick={confirmDelete=false;when{finding!=null->vm.deleteFinding(finding){findingId=null};place!=null->vm.deletePlace(place){placeId=null};else->state.walks.find{it.id==selectedWalk}?.let{vm.deleteWalk(it);selectedWalk=null}}},enabled=!busy){Text(tr("Удалить","Delete"))}},dismissButton={TextButton(onClick={confirmDelete=false}){Text(tr("Отмена","Cancel"))}})
+    state.findings.firstOrNull{it.id==deleteFindingId}?.let { target ->
+        AlertDialog(onDismissRequest={deleteFindingId=null},
+            title={Text(tr("Удалить находку?","Delete finding?"))},
+            text={Text(tr("«${target.name}» и её фото будут удалены. Записи в дневнике останутся.",
+                "“${target.name}” and its photo will be deleted. Diary entries will stay."))},
+            confirmButton={TextButton(enabled=!busy,modifier=Modifier.testTag("confirmDeleteFinding"),onClick={
+                vm.deleteFinding(target){
+                    deleteFindingId=null
+                    if(findingId==target.id)findingId=null
+                }
+            }){Text(tr("Удалить","Delete"))}},
+            dismissButton={TextButton(onClick={deleteFindingId=null}){Text(tr("Отмена","Cancel"))}})
+    }
+    if(confirmDelete)AlertDialog(onDismissRequest={confirmDelete=false},title={Text(tr("Удалить?","Delete?"))},text={Text(if(place!=null)tr("Место исчезнет из карточек. Сами находки останутся.","The location will be removed from cards. Findings will remain.")else tr("Это действие нельзя отменить.","This cannot be undone."))},confirmButton={TextButton(onClick={confirmDelete=false;when{place!=null->vm.deletePlace(place){placeId=null};else->state.walks.find{it.id==selectedWalk}?.let{vm.deleteWalk(it);selectedWalk=null}}},enabled=!busy){Text(tr("Удалить","Delete"))}},dismissButton={TextButton(onClick={confirmDelete=false}){Text(tr("Отмена","Cancel"))}})
     if(error!=null)AlertDialog(onDismissRequest={vm.error.value=null},title={Text(tr("Не удалось выполнить действие","Could not complete the action"))},text={SelectionContainer{Text(error!!)}},confirmButton={TextButton(onClick={vm.error.value=null}){Text(tr("Понятно","OK"))}},dismissButton={TextButton(onClick={context.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("VitaCore",error!!))}){Text(tr("Копировать","Copy"))}})
 }
 

@@ -38,7 +38,7 @@ fun LazyListScope.favoriteFoods(vm:AppViewModel,snapshot:UserSnapshot,date:Strin
             EntryBadge(f.displayName,f.isWater,f.recipe!=null)
             Column(Modifier.weight(1f)) {
                 Text(f.displayName,fontWeight=FontWeight.SemiBold,maxLines=3)
-                Text("${number(f.per100g.kcal)} $KCAL ${tr("на 100 г","per 100 g")} · ${macrosLine(f.per100g)}",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("${number(f.labelNutrition.kcal,if(f.perServing!=null)2 else 0)} $KCAL ${if(f.perServing!=null)tr("за порцию","per serving") else tr("на 100 г","per 100 g")} · ${macrosLine(f.labelNutrition)}",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         FavoriteStar(starred,f.displayName,!busy,star)
