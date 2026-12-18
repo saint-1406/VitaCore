@@ -224,6 +224,17 @@ def build(output):
         items.append({'id':ident,'name':name,'nameEn':name_en,'cueEn':cue_en,'aliases':aliases,'muscles':muscles,'equipment':equipment,'kind':kind,'level':level,
                       'met':met,'metCode':code,'metSource':description,'measure':measure,'secondsPerRep':spr,'cue':cue,
                       'category':category.get(ident,by_kind[kind]),'videoNames':additions.VIDEO.get(ident,[]),'keywords':additions.KEYWORDS.get(ident,'').split()})
+    synonyms={'squat':'присед приседания приседы squats çömbəlmə','pushup':'отжимания отжимание pushups push up',
+              'lunge':'выпады выпад lunges','plank':'планка планочка plank','bridge':'мостик мост bridge',
+              'deadlift':'становая тяга deadlift','burpee':'берпи бурпи burpees','crunch':'скручивания скрутка crunches',
+              'row':'тяга rows','curl':'сгибание curls','press':'жим press','stretch':'растяжка стретчинг stretching',
+              'jump':'прыжки прыжок jumps','twist':'повороты скрутка twists','raise':'подъём мах raises'}
+    for item in items:
+        words=item['nameEn'].lower().replace('push-up','pushup').replace('-',' ').split()
+        tags=['без инвентаря bodyweight no equipment' if item['equipment']=='NONE' else 'гантель гантели отягощение dumbbells weights',
+              'повторения reps' if item['measure']=='REPS' else 'время таймер timed']
+        tags += [v for k,v in synonyms.items() if any(w in (k,k+'s') for w in words)]
+        item['keywords']=list(dict.fromkeys(item['keywords']+' '.join(tags).split()))
     output=Path(output);output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(json.dumps(items,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
     return {'count':len(items),'bodyweight':sum(i['equipment']=='NONE' for i in items),'dumbbells':sum(i['equipment']=='DUMBBELLS' for i in items),

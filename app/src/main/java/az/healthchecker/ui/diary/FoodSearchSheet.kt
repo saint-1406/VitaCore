@@ -50,8 +50,8 @@ fun foodCategoryIcon(c:FoodCategory?):ImageVector = when(c) {
  * "What did you eat?": a search bar, shelves to jump to (fast food, coffee, drinks, ingredients…), the all / favourites /
  * own switch and compact result rows. [dish] is null when picking an ingredient: then only the search is shown.
  */
-@Composable fun FoodSearchScreen(vm:AppViewModel,title:String,back:()->Unit,select:(Food)->Unit,custom:(()->Unit)?,dish:(()->Unit)?,editDish:(Food)->Unit,scan:(()->Unit)?=null,startCategory:FoodCategory?=null,pill:(()->Unit)?=null) {
-    var query by rememberSaveable{mutableStateOf("")};var results by remember{mutableStateOf(emptyList<Food>())};var loading by remember{mutableStateOf(true)}
+@Composable fun FoodSearchScreen(vm:AppViewModel,title:String,back:()->Unit,select:(Food)->Unit,custom:(()->Unit)?,dish:(()->Unit)?,editDish:(Food)->Unit,scan:(()->Unit)?=null,startCategory:FoodCategory?=null,pill:(()->Unit)?=null,initialQuery:String="") {
+    var query by rememberSaveable(initialQuery){mutableStateOf(initialQuery)};var results by remember{mutableStateOf(emptyList<Food>())};var loading by remember{mutableStateOf(true)}
     var filterName by rememberSaveable{mutableStateOf(FoodFilter.ALL.name)}
     var categoryId by rememberSaveable{mutableStateOf(startCategory?.id)}
     val filter=FoodFilter.valueOf(filterName);val category=FoodCategory.of(categoryId)

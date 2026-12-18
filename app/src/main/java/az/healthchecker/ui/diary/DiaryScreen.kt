@@ -32,7 +32,7 @@ import az.healthchecker.ui.theme.rounded
 @OptIn(ExperimentalLayoutApi::class)
 @Composable fun DiaryScreen(vm:AppViewModel,snapshot:UserSnapshot,date:String,add:()->Unit,edit:(DiaryEntry)->Unit,repeat:(DiaryEntry)->Unit,editMedication:(Medication?)->Unit,findVitamin:()->Unit,openPhoto:(InboxPhoto)->Unit,selectFood:(Food)->Unit,openMeals:()->Unit,openDraft:()->Unit,openProfile:()->Unit,chooseFolder:()->Unit) {
     val day=snapshot.day(date)
-    val capture=rememberPhotoCapture(vm)
+    val capture=rememberPhotoCapture(vm,openPhoto)
     val photos by vm.photos.collectAsStateWithLifecycle()
     val medications=snapshot.medicationDay(date)
     val draft by vm.mealDraft.collectAsStateWithLifecycle()

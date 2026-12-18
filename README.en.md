@@ -15,6 +15,8 @@ VitaCore is a standalone Android app for a food diary and home workouts. Android
 
 Every APK in the releases contains the whole app. There is no need to install the base version or the updates in between.
 
+**1.38.0** — [3D exercise models, offline receipt and product recognition, improved search](docs/releases/v1.38.0.md).
+
 **1.37.1:** interactive 7- and 30-day nutrition charts and tables, fixes KFC piece portions, product names and barcodes, contradictory label nutrition, CSV completeness flags, supplement exports and findings in the yearly recap. [Details](docs/releases/v1.37.1.md).
 
 **1.37.0:** the Shopping tab is removed — receipts could not be read reliably (saved purchases stay in the database and backups); the barcode and QR scanner, photos included, now works in Findings and looks products up in your foods, the catalog and the bundled Open Food Facts; a smaller installer without the text-recognition library. [Details](docs/releases/v1.37.0.md) (in Russian).

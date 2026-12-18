@@ -293,11 +293,11 @@ class AppViewModel(application:Application):AndroidViewModel(application) {
         return androidx.core.content.FileProvider.getUriForFile(context,"${context.packageName}.photos",file)
     }
     /** Keeps a photo from the camera or the gallery for later; a camera shot's temporary file is removed afterwards. */
-    fun keepPhoto(uri:Uri,kind:PhotoKind)=action {
-        try{inbox.add(kind,System.currentTimeMillis(),encodeImage(context,uri,PHOTO_MAX_PX,88))}
+    fun keepPhoto(uri:Uri,kind:PhotoKind,open:((InboxPhoto)->Unit)?=null)=action {
+        val saved=try{inbox.add(kind,System.currentTimeMillis(),encodeImage(context,uri,PHOTO_MAX_PX,88))}
         finally{if(uri.authority=="${context.packageName}.photos")java.io.File(context.cacheDir,"camera/shot.jpg").delete()}
         photos.value=inbox.list()
-        notice.value=Notice(tr("Фото сохранено. Внесите его, когда будет время: «Дневник» → «Фото на потом»","Photo kept. Log it when you have time: Diary → Photos for later"))
+        if(open!=null) withContext(Dispatchers.Main){open(saved)} else notice.value=Notice(tr("Фото сохранено. Внесите его, когда будет время: «Дневник» → «Фото на потом»","Photo kept. Log it when you have time: Diary → Photos for later"))
     }
     fun setPhotoKind(photo:InboxPhoto,kind:PhotoKind,done:(InboxPhoto)->kotlin.Unit)=action {
         val moved=inbox.setKind(photo,kind);photos.value=inbox.list();withContext(Dispatchers.Main){done(moved)}

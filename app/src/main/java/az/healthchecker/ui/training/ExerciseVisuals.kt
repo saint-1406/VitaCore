@@ -74,6 +74,11 @@ import androidx.compose.ui.graphics.Color
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()){uri->uri?.let{vm.setExerciseImage(exercise.id,it)}}
     fun pick()=picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     if(image!=null) {
+        vm.figure(exercise.id)?.let { m ->
+            var show by remember(exercise.id){mutableStateOf(false)}
+            FilterChip(selected=show,onClick={show=!show},label={Text(tr("Модель 3D","3D model"))})
+            if(show) ExerciseModel(m,exercise.equipment==Equipment.DUMBBELLS)
+        }
         Image(image,tr("Картинка к упражнению ","Picture for ")+exercise.displayName,Modifier.fillMaxWidth().heightIn(max=260.dp).clip(rounded(18.dp)).clickable{full=true}.testTag("exercisePicture"),contentScale=ContentScale.Fit)
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
             OutlinedButton(onClick=::pick,enabled=!busy){Icon(Icons.Outlined.AddPhotoAlternate,null);Spacer(Modifier.width(6.dp));Text(tr("Заменить","Replace"))}
@@ -81,7 +86,16 @@ import androidx.compose.ui.graphics.Color
         }
     } else {
         // Without the user's picture the app's own motion scheme shows the movement.
-        ExerciseIllustration(vm,exercise)
+        val motion=vm.figure(exercise.id)
+        var spatial by androidx.compose.runtime.saveable.rememberSaveable(exercise.id){mutableStateOf(true)}
+        if(motion!=null) {
+            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected=spatial,onClick={spatial=true},label={Text("3D")})
+                FilterChip(selected=!spatial,onClick={spatial=false},label={Text(if(LocalAnime.current)tr("Рисунок","Artwork") else tr("Схема","Diagram"))})
+            }
+        }
+        if(spatial && motion!=null) ExerciseModel(motion,exercise.equipment==Equipment.DUMBBELLS)
+        else ExerciseIllustration(vm,exercise)
         Surface(onClick=::pick,enabled=!busy,shape=rounded(18.dp),color=MaterialTheme.colorScheme.surfaceContainer,modifier=Modifier.fillMaxWidth().testTag("addExercisePicture")) {
             Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)){
                 Icon(Icons.Outlined.AddPhotoAlternate,null,Modifier.size(32.dp),tint=MaterialTheme.colorScheme.primary)

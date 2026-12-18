@@ -20,7 +20,11 @@ class CatalogImporter(context:Context) {
         val own=custom.mapIndexed{i,f->SearchEntry(f,i-custom.size,true)}
         fun List<SearchEntry>.shelf()=if(category==null)this else filter{it.food.category==category.id||category==FoodCategory.SUPPLEMENTS&&it.food.supplement!=null}
         // A favourite stays listed even if the catalog later hides that food from general search.
-        if(filter==FoodFilter.FAVORITES)return rankSearch(query,(own+foods.mapIndexed{i,f->SearchEntry(f,i,f.common)}).filter{it.food.id in favorites}.shelf(),limit)
+        if(filter==FoodFilter.FAVORITES) {
+            val visible=index.filter { it.food.id in favorites }
+            val legacy=foods.mapIndexedNotNull { i,f -> if(f.hidden && f.id in favorites) SearchEntry(f,i,f.common) else null }
+            return rankSearch(query,(own.filter { it.food.id in favorites }+visible+legacy).shelf(),limit)
+        }
         val pool=own+(if(filter==FoodFilter.OWN)emptyList()else if(category==null)index else byCategory[category.id].orEmpty())
         return rankSearch(query,pool.shelf(),limit)
     }

@@ -60,12 +60,14 @@ fun photoTime(photo:InboxPhoto):String {
 }
 
 /** Camera and gallery for photos for later. Kept outside lazy lists, so a result coming back from the camera is never lost. */
-class PhotoCapture(val shoot:(PhotoKind)->Unit,val pick:()->Unit)
-@Composable fun rememberPhotoCapture(vm:AppViewModel):PhotoCapture {
+class PhotoCapture(val shoot:(PhotoKind)->Unit,val pick:()->Unit,val analyze:(Boolean)->Unit)
+@Composable fun rememberPhotoCapture(vm:AppViewModel,open:(InboxPhoto)->Unit):PhotoCapture {
+    var analyze by rememberSaveable{mutableStateOf(false)}
+    val currentOpen by rememberUpdatedState(open)
     var kind by rememberSaveable{mutableStateOf(PhotoKind.FOOD.name)}
     val context=LocalContext.current
-    val camera=rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()){ok->if(ok)vm.keepPhoto(vm.cameraTarget(),PhotoKind.valueOf(kind))}
-    val gallery=rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()){uri->uri?.let{vm.keepPhoto(it,PhotoKind.FOOD)}}
+    val camera=rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()){ok->if(ok)vm.keepPhoto(vm.cameraTarget(),PhotoKind.valueOf(kind),if(analyze)currentOpen else null)}
+    val gallery=rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()){uri->uri?.let{vm.keepPhoto(it,PhotoKind.FOOD,if(analyze)currentOpen else null)}}
     fun launchPhoto(){
         try{camera.launch(vm.cameraTarget())}
         catch(e:ActivityNotFoundException){vm.error.value=tr("На телефоне нет приложения камеры. Добавьте фото из галереи.","There is no camera app on this phone. Add a photo from the gallery.")}
@@ -76,8 +78,16 @@ class PhotoCapture(val shoot:(PhotoKind)->Unit,val pick:()->Unit)
         if(granted)launchPhoto()else vm.error.value=tr("Для фотографии нужен доступ к камере. Можно добавить фото из галереи.","Camera access is required to take a photo. You can add one from the gallery.")
     }
     return remember(camera,gallery,permission,context){PhotoCapture(
-        shoot={k->kind=k.name;if(context.checkSelfPermission(android.Manifest.permission.CAMERA)==android.content.pm.PackageManager.PERMISSION_GRANTED)launchPhoto()else permission.launch(android.Manifest.permission.CAMERA)},
-        pick={gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))})}
+        shoot={k->analyze=false;kind=k.name;if(context.checkSelfPermission(android.Manifest.permission.CAMERA)==android.content.pm.PackageManager.PERMISSION_GRANTED)launchPhoto()else permission.launch(android.Manifest.permission.CAMERA)},
+        pick={analyze=false;gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))},
+        analyze={fromGallery->
+            analyze=true
+            kind=PhotoKind.FOOD.name
+            if(fromGallery)gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            else if(context.checkSelfPermission(android.Manifest.permission.CAMERA)==android.content.pm.PackageManager.PERMISSION_GRANTED)launchPhoto()
+            else permission.launch(android.Manifest.permission.CAMERA)
+        })}
+
 }
 
 /** Camera button beside "Log food": photograph food or a medicine for later, or take a picture from the gallery. */
@@ -86,6 +96,9 @@ class PhotoCapture(val shoot:(PhotoKind)->Unit,val pick:()->Unit)
     Box {
         FilledTonalIconButton(onClick={open=true},modifier=Modifier.size(54.dp).testTag("photoMenu")){Icon(Icons.Outlined.PhotoCamera,tr("Фото на потом","Photo for later"))}
         DropdownMenu(open,{open=false}) {
+            DropdownMenuItem(text={Text(tr("Распознать чек, товар или код","Scan receipt, product or code"))},leadingIcon={Icon(Icons.Outlined.DocumentScanner,null)},onClick={open=false;capture.analyze(false)},modifier=Modifier.testTag("recognizeCamera"))
+            DropdownMenuItem(text={Text(tr("Распознать из галереи","Recognise from gallery"))},leadingIcon={Icon(Icons.Outlined.ImageSearch,null)},onClick={open=false;capture.analyze(true)})
+            HorizontalDivider()
             Text(tr("Фото на потом — внести позже","Photo for later — log it later"),style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(horizontal=16.dp,vertical=6.dp))
             DropdownMenuItem(text={Text(tr("Сфотографировать еду","Photograph food"))},leadingIcon={Icon(Icons.Outlined.Restaurant,null)},onClick={open=false;capture.shoot(PhotoKind.FOOD)},modifier=Modifier.testTag("shootFood"))
             DropdownMenuItem(text={Text(tr("Сфотографировать лекарство","Photograph a medicine"))},leadingIcon={Icon(Icons.Outlined.Medication,null)},onClick={open=false;capture.shoot(PhotoKind.MEDICINE)},modifier=Modifier.testTag("shootMedicine"))
@@ -137,6 +150,16 @@ class PhotoCapture(val shoot:(PhotoKind)->Unit,val pick:()->Unit)
 @Composable fun PhotoEntryScreen(vm:AppViewModel,snapshot:UserSnapshot,photo:InboxPhoto,back:()->Unit,moved:(InboxPhoto)->Unit) {
     val date=photo.date(ZoneId.systemDefault())
     var mode by rememberSaveable(photo.takenAt){mutableStateOf(if(photo.kind==PhotoKind.FOOD)"search" else "med")}
+    var selectedLine by rememberSaveable(photo.takenAt){mutableStateOf("")}
+    var code by rememberSaveable(photo.takenAt){mutableStateOf<String?>(null)}
+    val context=LocalContext.current.applicationContext
+    var reading by remember(photo){mutableStateOf<PhotoReading?>(null)}
+    LaunchedEffect(photo){
+        if(photo.kind==PhotoKind.FOOD)reading=try{
+            az.healthchecker.barcode.PhotoAnalyzer.read(context,vm.photoFile(photo))
+        }catch(e:kotlinx.coroutines.CancellationException){throw e}
+         catch(_:Exception){PhotoReading()}
+    }
     var foodId by rememberSaveable{mutableStateOf("")}
     var draft by rememberSaveable{mutableStateOf("")}
     var drafts by rememberSaveable{mutableStateOf("")}
@@ -145,6 +168,14 @@ class PhotoCapture(val shoot:(PhotoKind)->Unit,val pick:()->Unit)
     var finishing by remember{mutableStateOf(false)}
     val logged=snapshot.entries.count{it.id in drafts.split(',')}+snapshot.medicationIntakes.count{it.localDate==date&&Instant.parse(it.instant).toEpochMilli()>=openedAt}
     fun finish(){if(logged>0)finishing=true else back()}
+    fun choose(f:Food){
+        foodId=f.id;draft=UUID.randomUUID().toString();drafts=drafts+","+draft;mode="portion"
+    }
+    if(mode=="code"){
+        BackHandler { mode="search" }
+        BarcodeScreen(vm,{mode="search"},code,::choose)
+        return
+    }
     BackHandler(mode=="portion"||mode=="custom"||mode=="med-new"){mode=if(mode=="med-new")"med" else "search"}
     BackHandler(mode=="search"||mode=="med"){finish()}
     Column(Modifier.fillMaxSize()) {
@@ -157,15 +188,17 @@ class PhotoCapture(val shoot:(PhotoKind)->Unit,val pick:()->Unit)
             IconButton(onClick={large=!large}){Icon(if(large)Icons.Outlined.CloseFullscreen else Icons.Outlined.OpenInFull,if(large)tr("Уменьшить фото","Shrink the photo") else tr("Увеличить фото","Enlarge the photo"))}
             IconButton(onClick={vm.deletePhoto(photo,back)},modifier=Modifier.testTag("deletePhoto")){Icon(Icons.Outlined.DeleteOutline,tr("Удалить фото","Delete the photo"))}
         }
-        ZoomablePhoto(vm.photoFile(photo),photo.takenAt,tr("Фото, снятое ","Photo taken ")+photoTime(photo),Modifier.fillMaxWidth().weight(if(large)0.72f else 0.42f))
+        ZoomablePhoto(vm.photoFile(photo),photo.takenAt,tr("Фото, снятое ","Photo taken ")+photoTime(photo),Modifier.fillMaxWidth().weight(if(large)0.72f else 0.31f))
         Row(Modifier.padding(horizontal=12.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
             FilterChip(selected=photo.kind==PhotoKind.FOOD,onClick={if(photo.kind!=PhotoKind.FOOD)vm.setPhotoKind(photo,PhotoKind.FOOD){moved(it);mode="search"}},label={Text(tr("Еда","Food"))},leadingIcon={Icon(Icons.Outlined.Restaurant,null)})
             FilterChip(selected=photo.kind==PhotoKind.MEDICINE,onClick={if(photo.kind!=PhotoKind.MEDICINE)vm.setPhotoKind(photo,PhotoKind.MEDICINE){moved(it);mode="med"}},label={Text(tr("Лекарство","Medicine"))},leadingIcon={Icon(Icons.Outlined.Medication,null)},modifier=Modifier.testTag("photoKindMedicine"))
             Spacer(Modifier.weight(1f))
             Button(onClick=::finish,modifier=Modifier.testTag("photoDone")){Text(tr("Готово","Done"))}
         }
+        if(mode=="search" && !large) PhotoSuggestions(reading,
+            { selectedLine=it },{code=it;mode="code"})
         if(logged>0)Text(tr("Внесено с этого фото: ","Logged from this photo: ")+logged,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.primary,modifier=Modifier.padding(horizontal=16.dp).testTag("photoLogged"))
-        Box(Modifier.fillMaxWidth().weight(if(large)0.28f else 0.58f)) {
+        Box(Modifier.fillMaxWidth().weight(if(large)0.28f else 0.69f)) {
             when(mode) {
                 "portion" -> {
                     val food=vm.food(foodId)
@@ -174,7 +207,7 @@ class PhotoCapture(val shoot:(PhotoKind)->Unit,val pick:()->Unit)
                 "custom" -> CustomFoodEditor(vm){mode="search"}
                 "med" -> MedicinePicker(vm,snapshot,date){mode="med-new"}
                 "med-new" -> MedicationEditor(vm,null,date){mode="med"}
-                else -> FoodSearchScreen(vm,tr("Что на фото?","What is in the photo?"),::finish,{f->foodId=f.id;draft=UUID.randomUUID().toString();drafts=drafts+","+draft;mode="portion"},{mode="custom"},null,{})
+                else -> FoodSearchScreen(vm,tr("Что на фото?","What is in the photo?"),::finish,::choose,{mode="custom"},null,{},initialQuery=selectedLine)
             }
         }
     }
@@ -224,3 +257,28 @@ class PhotoCapture(val shoot:(PhotoKind)->Unit,val pick:()->Unit)
 }
 /** Decode size for the zoomable photo; the stored photo is at most 2048 px, so this keeps it whole. */
 private const val PHOTO_VIEW_DP=1400
+
+@Composable private fun PhotoSuggestions(reading:PhotoReading?,search:(String)->Unit,openCode:(String)->Unit) {
+    val parsed=reading?.code?.let { runCatching { parseQr(it) }.getOrNull() }
+    val title=when {
+        reading==null -> tr("Распознаём на устройстве…","Recognising on device…")
+        reading.receipt -> tr("Чек · выберите товар","Receipt · choose an item")
+        parsed is QrContent.Product -> tr("Код товара","Product code")
+        parsed!=null -> tr("QR-код","QR code")
+        reading.visual!=null -> tr("Возможно","Possibly")
+        reading.items.isNotEmpty() -> tr("Текст на фото","Text in photo")
+        else -> tr("Не удалось определить · введите название","No match · enter a name")
+    }
+    LazyRow(Modifier.fillMaxWidth().testTag("photoSuggestions"),contentPadding=PaddingValues(horizontal=16.dp),
+        horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
+        item { Text(title,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary) }
+        reading?.code?.let { raw ->
+            item { AssistChip(onClick={openCode(raw)},label={Text((parsed as? QrContent.Product)?.gtin ?: tr("Проверить QR","Review QR"))}) }
+        }
+        reading?.visual?.let { name -> item { SuggestionChip(onClick={search(name)},label={Text(name)}) } }
+        items(reading?.items.orEmpty()) { line ->
+            SuggestionChip(onClick={search(line)},label={Text(line,maxLines=1,modifier=Modifier.widthIn(max=230.dp),
+                overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)})
+        }
+    }
+}

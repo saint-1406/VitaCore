@@ -14,8 +14,13 @@ fun calculate(food: Food, quantity: Quantity): CalculatedPortion {
         Measure.ML -> { val d=food.density; require(d!=null && d.isFinite() && d>0) { tr("Для этого продукта укажите граммы","Enter grams for this food") };q*d }
         Measure.PIECES -> { val p=quantity.portionGrams;require(p!=null && p.isFinite() && p>0) { tr("Укажите вес одной порции","Enter the weight of one piece") };q*p }
     }
-    require(grams.isFinite() && grams<=100000) { tr("Слишком большая порция","The portion is too large") }
+    require(grams.isFinite() && grams>0 && grams<=100000) { tr("Слишком большая порция","The portion is too large") }
     val n=food.per100g
     listOf(n.kcal,n.protein,n.fat,n.carbs,n.fiber).forEach{require(it==null || it.isFinite() && it>=0)}
-    return CalculatedPortion(grams,n.times(grams/100))
+    val factor=grams/100
+    val scaled=n.times(factor)
+    require(factor>0 && listOf(scaled.kcal,scaled.protein,scaled.fat,scaled.carbs,scaled.fiber).all { it==null || it.isFinite() }) {
+        tr("Проверьте размер порции","Check portion size")
+    }
+    return CalculatedPortion(grams,scaled)
 }

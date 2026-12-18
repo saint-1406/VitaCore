@@ -29,3 +29,7 @@
 # Readable stack traces from logcat; retrace them with app/build/outputs/mapping/release/mapping.txt of the same build.
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+
+# Native OCR uses named JNI callbacks.
+-keep class com.googlecode.tesseract.android.** { *; }
+-keep class com.googlecode.leptonica.android.** { *; }

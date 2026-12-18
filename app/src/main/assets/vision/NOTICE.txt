@@ -1,0 +1,9 @@
+Offline vision resources (Apache License 2.0, see LICENSE.txt)
+Google Coral test_data, mobilenet_v2_1.0_224_quant.tflite (renamed model.tflite), ImageNet class indices.
+https://github.com/google-coral/test_data
+Tesseract OCR tessdata_fast 4.1.0, rus, eng and aze traineddata
+https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0
+Tesseract4Android 4.9.0, Adaptech
+https://github.com/adaptech-cz/Tesseract4Android
+LiteRT 1.4.1, Google
+https://github.com/google-ai-edge/LiteRT

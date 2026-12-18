@@ -104,6 +104,7 @@ def load_json(path,default):
     return json.loads(path.read_text(encoding='utf-8')) if path.exists() else default
 
 def build_catalog(inputs, output, translations=HERE/'i18n'):
+    from preserved import preserved, enrich
     foods={}; rejected=0; hashes={}
     for p in inputs:
         p=Path(p);data=json.loads(p.read_text(encoding='utf-8'));hashes[p.name]=hashlib.sha256(p.read_bytes()).hexdigest()
@@ -135,7 +136,7 @@ def build_catalog(inputs, output, translations=HERE/'i18n'):
         if not foods[i]['common']:foods[i]['hidden']=True
     for f in foods.values():
         f['category']=source_category(f['_category'],f.get('nameEn') or f['name']);f.pop('_category',None)
-    for item in load_json(HERE/'extra-foods.json',[])+load_json(HERE/'sushi-foods.json',[])+load_json(HERE/'dish-foods.json',[])+load_json(HERE/'typical-foods.json',[])+load_json(HERE/'store-foods.json',[])+load_json(HERE/'kfc-foods.json',[])+load_json(HERE/'drinks-foods.json',[]):
+    for item in load_json(HERE/'extra-foods.json',[])+load_json(HERE/'sushi-foods.json',[])+load_json(HERE/'dish-foods.json',[])+load_json(HERE/'typical-foods.json',[])+load_json(HERE/'store-foods.json',[])+load_json(HERE/'kfc-foods.json',[])+load_json(HERE/'drinks-foods.json',[])+list(preserved()):
         foods[item['id']]=extra_food(item,foods)
         foods[item['id']]['category']=store_category(item['name']) if item['id'].startswith('store:') else local_category(item['id'],item.get('nameEn') or '')
     search_aliases=load_json(HERE/'search-aliases.json',{})
@@ -143,6 +144,7 @@ def build_catalog(inputs, output, translations=HERE/'i18n'):
         original=' '.join([f.get('nameEn') or '',f['name']]+f['aliases']).lower()
         extra=[value for key,value in search_aliases.items() if re.search(r'\b'+re.escape(key)+r'\b',original)]
         f['aliases']+=extra
+        enrich(f)
     ordered=sorted(foods.values(),key=lambda f:(not f.get('common'),bool(f.get('hidden')),f['name']))
     output=Path(output);output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(json.dumps(ordered,ensure_ascii=False,separators=(',',':')),encoding='utf-8')

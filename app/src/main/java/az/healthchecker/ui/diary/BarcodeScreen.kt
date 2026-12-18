@@ -41,7 +41,7 @@ private val labelStateSaver=Saver<LabelProduct?,String>(
     restore={runCatching{Json.decodeFromString<LabelProduct?>(it)}.getOrNull()}
 )
 
-@Composable fun BarcodeScreen(vm:AppViewModel,back:()->Unit,select:(Food)->Unit) {
+@Composable fun BarcodeScreen(vm:AppViewModel,back:()->Unit,initialCode:String?=null,select:(Food)->Unit) {
     val scope=rememberCoroutineScope();val context=LocalContext.current
     val keyboard=LocalSoftwareKeyboardController.current;val focus=LocalFocusManager.current
     val lookup=remember{BarcodeLookup(scope,{code->vm.barcodeFood(code)},{code->withContext(Dispatchers.IO){OfflineBarcodeCatalog.shared(context).lookup(code)}})}
@@ -67,7 +67,8 @@ private val labelStateSaver=Saver<LabelProduct?,String>(
     }
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()){uri->if(uri!=null&&!reading){lookup.readPhoto({readBarcodePhoto(context,uri,null)}){acceptQr(it)}}}
     DisposableEffect(lookup){onDispose{lookup.cancel()}}
-    LaunchedEffect(Unit){if(review==null&&submitted.isNotBlank()&&submitted==input)lookup.acceptAndSearch(input)}
+    var initialRead by rememberSaveable{mutableStateOf(false)}
+    LaunchedEffect(Unit){if(!initialRead && initialCode!=null){initialRead=true;acceptQr(initialCode)}else if(review==null&&submitted.isNotBlank()&&submitted==input)lookup.acceptAndSearch(input)}
     LaunchedEffect(state.food?.id){state.food?.let(select)}
     BackHandler(review!=null){review=null}
     val preview=review

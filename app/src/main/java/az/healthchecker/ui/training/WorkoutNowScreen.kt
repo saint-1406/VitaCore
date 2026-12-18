@@ -108,7 +108,11 @@ fun roleLabel(r:RecommendedExercise):String = when(r.role){
             Text("${index+1}/$total · "+roleLabel(r),style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary,modifier=Modifier.weight(1f))
             if(logged!=null){Icon(Icons.Outlined.CheckCircle,null,Modifier.size(18.dp),tint=MaterialTheme.colorScheme.primary);Spacer(Modifier.width(4.dp));Text(tr("Записано","Logged"),style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)}
         }
-        ExerciseIllustration(vm,e,height=190.dp)
+        var spatial by remember(e.id){mutableStateOf(false)}
+        val motion=vm.figure(e.id)
+        if(motion!=null) FilterChip(selected=spatial,onClick={spatial=!spatial},label={Text(tr("Модель 3D","3D model"))})
+        if(spatial && motion!=null) ExerciseModel(motion,e.equipment==Equipment.DUMBBELLS)
+        else ExerciseIllustration(vm,e,height=190.dp)
         Text(e.displayName,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
         if(e.alsoKnownAs.isNotEmpty())Text(e.alsoKnownAs.joinToString(" · "),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
         val minutes=p.minutesFor(e)
