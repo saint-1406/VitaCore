@@ -49,7 +49,7 @@ class PhotoInboxFlowTest {
         val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{textSize=56f;typeface=android.graphics.Typeface.MONOSPACE}
         Canvas(bitmap).apply{
             drawColor(Color.WHITE)
-            drawText("INGREDIENTS MILK",50f,120f,paint)
+            drawText("MILK 100 ml",50f,120f,paint)
             drawText("PROTEIN 12.5 g",50f,240f,paint)
             drawText("ENERGY 345 kcal",50f,360f,paint)
         }
@@ -62,8 +62,70 @@ class PhotoInboxFlowTest {
             waitTag("ocrResult",60000)
             app.onNodeWithTag("ocrResult").assert(hasText("345",substring=true))
             app.onNodeWithText("Копировать").assertExists()
+            app.onNodeWithTag("fillLabel").performClick()
+            waitTag("labelBasis")
+            app.onNodeWithTag("labelBasis").performTextReplacement("100")
+            app.onNodeWithText("Сохранить продукт").performScrollTo().performClick()
+            val repo=az.healthchecker.data.HealthRepository(context)
+            app.waitUntil(30000){kotlinx.coroutines.runBlocking{repo.exportSnapshot().customFoods.size==1}}
+            val saved=kotlinx.coroutines.runBlocking{repo.exportSnapshot().customFoods.single()}
+            org.junit.Assert.assertEquals(345.0,saved.per100g.kcal!!,0.0)
         } finally { instrumentation.removeMonitor(monitor) }
     }
+    @Test fun receiptRowsGoToInventoryOrDiary() {
+        val bitmap=Bitmap.createBitmap(1000,460,Bitmap.Config.ARGB_8888)
+        val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{textSize=58f;typeface=android.graphics.Typeface.MONOSPACE}
+        Canvas(bitmap).apply{
+            drawColor(Color.WHITE)
+            drawText("MILK       2.30",70f,100f,paint)
+            drawText("BANANA     1.50",70f,210f,paint)
+            drawText("TOTAL      3.80",70f,320f,paint)
+        }
+        inbox.mkdirs()
+        File(inbox,"food-${System.currentTimeMillis()}.jpg").outputStream().use{bitmap.compress(Bitmap.CompressFormat.JPEG,95,it)}
+        bitmap.recycle()
+        skipOnboarding()
+        val repo=az.healthchecker.data.HealthRepository(context)
+        val draft=kotlinx.coroutines.runBlocking{
+            val food=az.healthchecker.domain.Food("custom:draft","Draft",per100g=az.healthchecker.domain.Nutrients(100.0))
+            val item=az.healthchecker.domain.MealItem(food,az.healthchecker.domain.Quantity(30.0,az.healthchecker.domain.Measure.GRAMS))
+            repo.appendMealItems(listOf(item),java.time.LocalDate.now().toString())
+        }
+        for(stock in listOf(true,false)){
+            if(stock)openInboxPhoto() else {
+                // The inventory confirmation overlays the bottom of the diary for a few seconds.
+                app.waitUntil(30000){app.onAllNodesWithText("В инвентаре",substring=true).fetchSemanticsNodes().isEmpty()}
+                app.onNodeWithTag("diaryList").performScrollToNode(hasTestTag("photoInbox"))
+                app.onNodeWithTag("inboxPhoto").performScrollTo().performClick()
+                waitTag("photoView")
+            }
+            waitTag("reviewReceipt",60000)
+            app.onNodeWithTag("reviewReceipt").performClick()
+            waitTag("receiptRow1")
+            app.waitUntil(30000){app.onAllNodesWithText("банан",substring=true,ignoreCase=true).fetchSemanticsNodes().isNotEmpty()}
+            app.onNodeWithTag("receiptRow1").performClick()
+            waitTag("quantity")
+            app.onNodeWithTag("quantity").performTextReplacement("125")
+            app.onNodeWithTag("savePortion").performScrollTo().performClick()
+            app.onNodeWithTag(if(stock)"receiptStock" else "receiptEat").performClick()
+            app.onNodeWithTag("confirmReceipt").performClick()
+            waitTag("diaryList")
+            val state=kotlinx.coroutines.runBlocking{repo.exportSnapshot()}
+            org.junit.Assert.assertEquals(1,state.pantry.size)
+            org.junit.Assert.assertEquals(if(stock)0 else 1,state.entries.size)
+            org.junit.Assert.assertEquals(125.0,state.pantry.single().quantity.value,0.0)
+        }
+        kotlinx.coroutines.runBlocking{
+            org.junit.Assert.assertEquals(draft,repo.mealDraft())
+            val snapshot=repo.exportSnapshot()
+            val codec=az.healthchecker.backup.BackupCodec
+            org.junit.Assert.assertEquals(snapshot.pantry,codec.decode(codec.encode(snapshot)).pantry)
+            repo.takeStock(snapshot.pantry.single(),java.time.LocalDate.now().toString())
+            org.junit.Assert.assertTrue(repo.exportSnapshot().pantry.isEmpty())
+            org.junit.Assert.assertEquals(2,repo.exportSnapshot().entries.size)
+        }
+    }
+
     @Test fun foodFromAPhotoIsLoggedOnItsDayAndThePhotoDeleted() {
         seedPhoto();skipOnboarding()
         // The overview reminds about photos waiting to be logged.

@@ -7,3 +7,7 @@ Tesseract4Android 4.9.0, Adaptech
 https://github.com/adaptech-cz/Tesseract4Android
 LiteRT 1.4.1, Google
 https://github.com/google-ai-edge/LiteRT
+Food-101 MobileNet V2, AlexKoff88 (Apache License 2.0)
+https://huggingface.co/AlexKoff88/mobilenet_v2_food101
+pytorch_model.bin SHA-256 42cd5d9988f0830588b3be5107197c9b622c9b73426377975c07e8b24e346680
+Converted for VitaCore to NHWC LiteRT with folded batch normalization and softmax.

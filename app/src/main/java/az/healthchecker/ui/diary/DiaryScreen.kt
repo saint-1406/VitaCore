@@ -49,6 +49,9 @@ import az.healthchecker.ui.theme.rounded
             Button(onClick=add,modifier=Modifier.weight(1f).height(46.dp).testTag("logFoodButton")){Icon(Icons.Outlined.Add,tr("Добавить еду","Add food"));Spacer(Modifier.width(8.dp));Text(tr("Записать еду","Log food"))}
             PhotoMenuButton(capture)
         }}
+        item{OutlinedButton(onClick={capture.analyze(false)},modifier=Modifier.fillMaxWidth().testTag("smartPhoto")){
+            Text(tr("Фото еды, этикетки или чека","Photograph food, label or receipt"))
+        }}
         item{TextButton(onClick={capture.text(false)},modifier=Modifier.fillMaxWidth().testTag("readLabel")){
             Text(tr("Сфотографировать и прочитать текст","Photograph and read text"))
         }}

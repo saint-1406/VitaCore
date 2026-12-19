@@ -38,7 +38,7 @@ fun dishIcon(key:String?):ImageVector = DISH_ICONS.find{it.first==key}?.second?:
 
 /** Profile → Inventory as its own screen. */
 @Composable fun InventoryScreen(vm:AppViewModel,date:String,create:()->Unit,edit:(Food)->Unit,back:()->Unit) =
-    az.healthchecker.ui.profile.ProfilePage(tr("Инвентарь","Inventory"),tr("Приготовленные вами блюда","Dishes you cook"),back,"inventoryScreen"){InventorySection(vm,date,create,edit)}
+    az.healthchecker.ui.profile.ProfilePage(tr("Инвентарь","Inventory"),tr("Блюда и продукты из чеков","Dishes and receipt items"),back,"inventoryScreen"){InventorySection(vm,date,create,edit)}
 
 /** Profile → Inventory: every cooked dish as a cell; tapping opens the dish sheet. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -57,6 +57,28 @@ fun dishIcon(key:String?):ImageVector = DISH_ICONS.find{it.first==key}?.second?:
             // Keeps the last row's cells the same width as full rows.
             repeat((3-(dishes.size+1)%3)%3){Spacer(Modifier.weight(1f))}
         }
+    }
+    val busy by vm.busy.collectAsStateWithLifecycle()
+    var target by rememberSaveable{mutableStateOf("")}
+    var eat by rememberSaveable{mutableStateOf(false)}
+    if(snapshot.pantry.isNotEmpty())Panel {
+        SectionTitle(tr("Продукты из чеков","Receipt items"),tr("В дневнике учитываются только съеденные продукты.","Only eaten items count in the diary."))
+        snapshot.pantry.forEach { item->
+            Text(item.food.displayName,style=MaterialTheme.typography.titleMedium)
+            val c=calculate(item.food,item.quantity)
+            Text(quantityLabel(item.quantity,c.grams)+" · "+number(c.nutrients.kcal)+" "+KCAL)
+            Row {
+                TextButton(onClick={target=item.id;eat=true},enabled=!busy,modifier=Modifier.testTag("eatStock:"+item.id)){Text(tr("Съедено","Eaten"))}
+                TextButton(onClick={target=item.id;eat=false},enabled=!busy){Text(tr("Убрать","Remove"))}
+            }
+            HorizontalDivider()
+        }
+    }
+    snapshot.pantry.find{it.id==target}?.let{item->
+        AlertDialog(onDismissRequest={target=""},title={Text(item.food.displayName)},
+            text={Text(if(eat)tr("Записать всё количество в дневник за ","Log the entire amount on ")+dayMonth(date,true)+"?" else tr("Убрать из инвентаря без записи в дневник?","Remove without logging?"))},
+            confirmButton={TextButton(enabled=!busy,onClick={target="";vm.takeStock(item,date.takeIf{eat})}){Text(tr("Подтвердить","Confirm"))}},
+            dismissButton={TextButton(onClick={target=""}){Text(tr("Отмена","Cancel"))}})
     }
     dishes.find{it.id==openId}?.let{d->DishSheet(vm,d,date,{openId=""},{openId="";edit(d)})}
 }

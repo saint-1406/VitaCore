@@ -51,7 +51,7 @@ fun foodCategoryIcon(c:FoodCategory?):ImageVector = when(c) {
  * "What did you eat?": a search bar, shelves to jump to (fast food, coffee, drinks, ingredients…), the all / favourites /
  * own switch and compact result rows. [dish] is null when picking an ingredient: then only the search is shown.
  */
-@Composable fun FoodSearchScreen(vm:AppViewModel,title:String,back:()->Unit,select:(Food)->Unit,custom:(()->Unit)?,dish:(()->Unit)?,editDish:(Food)->Unit,scan:(()->Unit)?=null,startCategory:FoodCategory?=null,pill:(()->Unit)?=null,initialQuery:String="") {
+@Composable fun FoodSearchScreen(vm:AppViewModel,title:String,back:()->Unit,select:(Food)->Unit,custom:(()->Unit)?,dish:(()->Unit)?,editDish:(Food)->Unit,scan:(()->Unit)?=null,startCategory:FoodCategory?=null,pill:(()->Unit)?=null,initialQuery:String="",foodsOnly:Boolean=false) {
     var query by rememberSaveable(initialQuery){mutableStateOf(initialQuery)};var results by remember{mutableStateOf(emptyList<Food>())};var loading by remember{mutableStateOf(true)}
     var filterName by rememberSaveable{mutableStateOf(FoodFilter.ALL.name)}
     var categoryId by rememberSaveable{mutableStateOf(startCategory?.id)}
@@ -61,7 +61,7 @@ fun foodCategoryIcon(c:FoodCategory?):ImageVector = when(c) {
     val list=rememberLazyListState()
     val keyboard=LocalSoftwareKeyboardController.current
     val focus=LocalFocusManager.current
-    LaunchedEffect(query,filter,category,snapshot.favoriteFoods,snapshot.customFoods){loading=true;delay(180);results=vm.search(query,filter,category).filter{custom!=null||it.perServing==null};loading=false;list.requestScrollToItem(0)}
+    LaunchedEffect(query,filter,category,snapshot.favoriteFoods,snapshot.customFoods){loading=true;delay(180);results=vm.search(query,filter,category).filter{(custom!=null||it.perServing==null) && (!foodsOnly||it.supplement==null)};loading=false;list.requestScrollToItem(0)}
     BoxWithConstraints(Modifier.fillMaxSize().imePadding()) {
         // Big tiles where there is room; one line of chips on a short screen or with very large text.
         val roomy=maxHeight>=480.dp&&LocalDensity.current.fontScale<=1.3f

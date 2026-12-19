@@ -73,7 +73,7 @@ private val labelStateSaver=Saver<LabelProduct?,String>(
     BackHandler(review!=null){review=null}
     val preview=review
     if(preview!=null) {
-        BarcodeLabelEditor(preview,{review=null},busy){food->vm.saveBarcodeFood(food){select(food)}}
+        BarcodeLabelEditor(preview,{review=null},busy){food->vm.saveReviewedFood(food){select(food)}}
         return
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {

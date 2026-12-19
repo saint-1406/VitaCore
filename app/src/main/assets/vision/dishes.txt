@@ -1,0 +1,101 @@
+apple pie|яблочный пирог
+baby back ribs|свиные ребра
+baklava|пахлава
+beef carpaccio|карпаччо
+beef tartare|тартар говядина
+beet salad|салат свекла
+beignets|пончики
+bibimbap|пибимпап
+bread pudding|хлебный пудинг
+breakfast burrito|буррито
+bruschetta|брускетта
+caesar salad|салат цезарь
+cannoli|канноли
+caprese salad|капрезе
+carrot cake|морковный торт
+ceviche|севиче
+cheesecake|чизкейк
+cheese plate|сыр
+chicken curry|курица карри
+chicken quesadilla|кесадилья
+chicken wings|куриные крылышки
+chocolate cake|шоколадный торт
+chocolate mousse|шоколадный мусс
+churros|чуррос
+clam chowder|суп моллюски
+club sandwich|клубный сэндвич
+crab cakes|крабовые котлеты
+creme brulee|крем брюле
+croque madame|крок мадам
+cup cakes|кекс
+deviled eggs|фаршированные яйца
+donuts|пончики
+dumplings|пельмени
+edamame|эдамаме
+eggs benedict|яйца бенедикт
+escargots|улитки
+falafel|фалафель
+filet mignon|филе миньон
+fish and chips|рыба фри
+foie gras|фуа гра
+french fries|картофель фри
+french onion soup|луковый суп
+french toast|французский тост
+fried calamari|кальмары жареные
+fried rice|жареный рис
+frozen yogurt|замороженный йогурт
+garlic bread|чесночный хлеб
+gnocchi|ньокки
+greek salad|греческий салат
+grilled cheese sandwich|сэндвич с сыром
+grilled salmon|лосось гриль
+guacamole|гуакамоле
+gyoza|гёдза
+hamburger|гамбургер
+hot and sour soup|кисло острый суп
+hot dog|хот дог
+huevos rancheros|яичница
+hummus|хумус
+ice cream|мороженое
+lasagna|лазанья
+lobster bisque|суп лобстер
+lobster roll sandwich|сэндвич лобстер
+macaroni and cheese|макароны с сыром
+macarons|макарон
+miso soup|мисо суп
+mussels|мидии
+nachos|начос
+omelette|омлет
+onion rings|луковые кольца
+oysters|устрицы
+pad thai|пад тай
+paella|паэлья
+pancakes|панкейки
+panna cotta|панна котта
+peking duck|утка по пекински
+pho|фо
+pizza|пицца
+pork chop|свиная отбивная
+poutine|фри с сыром
+prime rib|говяжьи ребра
+pulled pork sandwich|сэндвич свинина
+ramen|рамен
+ravioli|равиоли
+red velvet cake|красный бархат
+risotto|ризотто
+samosa|самса
+sashimi|сашими
+scallops|морской гребешок
+seaweed salad|морская капуста
+shrimp and grits|креветки с кашей
+spaghetti bolognese|болоньезе
+spaghetti carbonara|карбонара
+spring rolls|спринг роллы
+steak|стейк
+strawberry shortcake|клубничный торт
+sushi|суши
+tacos|тако
+takoyaki|такояки
+tiramisu|тирамису
+tuna tartare|тартар тунец
+waffles|вафли

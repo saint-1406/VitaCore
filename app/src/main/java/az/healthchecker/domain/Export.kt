@@ -204,5 +204,6 @@ fun UserSnapshot.forExport(period:ExportPeriod,parts:Set<ExportPart>):UserSnapsh
     medicationIntakes=if(ExportPart.MEDS in parts)medicationIntakes.filter{period.has(it.localDate)} else emptyList(),
     steps=if(ExportPart.STEPS in parts)steps.filter{period.has(it.date)} else emptyList(),
     weights=if(ExportPart.WEIGHT in parts)weights.filter{period.has(it.date)} else emptyList(),
+    pantry=if(ExportPart.FOOD in parts)pantry else emptyList(),
     savedMeals=if(ExportPart.FOOD in parts)savedMeals else emptyList(),
     setup=setup.takeIf{ExportPart.PROFILE in parts})

@@ -108,7 +108,7 @@ class PhotoCapture(val shoot:(PhotoKind)->Unit,val pick:()->Unit,val analyze:(Bo
         DropdownMenu(open,{open=false}) {
             DropdownMenuItem(text={Text(tr("Снять и прочитать текст","Photograph and read text"))},leadingIcon={Icon(Icons.AutoMirrored.Outlined.TextSnippet,null)},onClick={open=false;capture.text(false)},modifier=Modifier.testTag("ocrCamera"))
             DropdownMenuItem(text={Text(tr("Текст с фото из галереи","Read text from gallery"))},leadingIcon={Icon(Icons.Outlined.ImageSearch,null)},onClick={open=false;capture.text(true)},modifier=Modifier.testTag("ocrGallery"))
-            DropdownMenuItem(text={Text(tr("Распознать чек, товар или код","Scan receipt, product or code"))},leadingIcon={Icon(Icons.Outlined.DocumentScanner,null)},onClick={open=false;capture.analyze(false)},modifier=Modifier.testTag("recognizeCamera"))
+            DropdownMenuItem(text={Text(tr("Еда, этикетка, чек или код","Food, label, receipt or code"))},leadingIcon={Icon(Icons.Outlined.DocumentScanner,null)},onClick={open=false;capture.analyze(false)},modifier=Modifier.testTag("recognizeCamera"))
             DropdownMenuItem(text={Text(tr("Распознать из галереи","Recognise from gallery"))},leadingIcon={Icon(Icons.Outlined.ImageSearch,null)},onClick={open=false;capture.analyze(true)})
             HorizontalDivider()
             Text(tr("Фото на потом — внести позже","Photo for later — log it later"),style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(horizontal=16.dp,vertical=6.dp))
@@ -185,6 +185,15 @@ class PhotoCapture(val shoot:(PhotoKind)->Unit,val pick:()->Unit,val analyze:(Bo
     fun choose(f:Food){
         foodId=f.id;draft=UUID.randomUUID().toString();drafts=drafts+","+draft;mode="portion"
     }
+    if(mode=="receipt" && reading!=null){
+        ReceiptReview(vm,reading!!.items,date,{mode="search"},back)
+        return
+    }
+    if(mode=="label" && reading?.label!=null){
+        BackHandler{mode="search"}
+        CustomFoodEditor(vm,prefill=reading!!.label,onSaved=::choose){mode="search"}
+        return
+    }
     if(mode=="code"){
         BackHandler { mode="search" }
         BarcodeScreen(vm,{mode="search"},code,::choose)
@@ -212,7 +221,7 @@ class PhotoCapture(val shoot:(PhotoKind)->Unit,val pick:()->Unit,val analyze:(Bo
             Spacer(Modifier.weight(1f))
             Button(onClick=::finish,modifier=Modifier.testTag("photoDone")){Text(tr("Готово","Done"))}
         }
-        if(mode=="search" && !large) PhotoSuggestions(reading,
+        if(mode=="search" && !large) PhotoSuggestions(reading,{mode="label"},{mode="receipt"},
             { selectedLine=it },{code=it;mode="code"})
         if(logged>0)Text(tr("Внесено с этого фото: ","Logged from this photo: ")+logged,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.primary,modifier=Modifier.padding(horizontal=16.dp).testTag("photoLogged"))
         Box(Modifier.fillMaxWidth().weight(if(large)0.28f else 0.69f)) {
@@ -275,10 +284,11 @@ class PhotoCapture(val shoot:(PhotoKind)->Unit,val pick:()->Unit,val analyze:(Bo
 /** Decode size for the zoomable photo; the stored photo is at most 2048 px, so this keeps it whole. */
 private const val PHOTO_VIEW_DP=1400
 
-@Composable private fun PhotoSuggestions(reading:PhotoReading?,search:(String)->Unit,openCode:(String)->Unit) {
+@Composable private fun PhotoSuggestions(reading:PhotoReading?,label:()->Unit,receipt:()->Unit,search:(String)->Unit,openCode:(String)->Unit) {
     val parsed=reading?.code?.let { runCatching { parseQr(it) }.getOrNull() }
     val title=when {
         reading==null -> tr("Распознаём на устройстве…","Recognising on device…")
+        reading.label!=null -> tr("Этикетка","Nutrition label")
         reading.receipt -> tr("Чек · выберите товар","Receipt · choose an item")
         parsed is QrContent.Product -> tr("Код товара","Product code")
         parsed!=null -> tr("QR-код","QR code")
@@ -288,11 +298,19 @@ private const val PHOTO_VIEW_DP=1400
     }
     LazyRow(Modifier.fillMaxWidth().testTag("photoSuggestions"),contentPadding=PaddingValues(horizontal=16.dp),
         horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
+        if(reading?.label!=null)item{Button(onClick=label,modifier=Modifier.testTag("reviewLabel")){Text(tr("Проверить КБЖУ","Review nutrition"))}}
+        if(reading?.receipt==true && reading.items.isNotEmpty())item{
+            AssistChip(onClick=receipt,label={Text(tr("Выбрать строки чека","Select receipt rows"))},modifier=Modifier.testTag("reviewReceipt"))
+        }
         item { Text(title,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary) }
         reading?.code?.let { raw ->
             item { AssistChip(onClick={openCode(raw)},label={Text((parsed as? QrContent.Product)?.gtin ?: tr("Проверить QR","Review QR"))}) }
         }
         reading?.visual?.let { name -> item { SuggestionChip(onClick={search(name)},label={Text(name)}) } }
+        items(reading?.alternatives.orEmpty()){name->SuggestionChip(onClick={search(name)},label={Text(name)})}
+        if(!reading?.items.isNullOrEmpty() && reading?.receipt==false)item{
+            AssistChip(onClick=receipt,label={Text(tr("Разобрать как чек","Review as receipt"))},modifier=Modifier.testTag("reviewReceipt"))
+        }
         items(reading?.items.orEmpty()) { line ->
             SuggestionChip(onClick={search(line)},label={Text(line,maxLines=1,modifier=Modifier.widthIn(max=230.dp),
                 overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)})
@@ -309,10 +327,19 @@ private const val PHOTO_VIEW_DP=1400
         catch(_:Exception){""}
         catch(_:LinkageError){""}
     }
+    val draft=remember(result){result?.let(::parseLabel)}
+    var edit by rememberSaveable(photo.fileName){mutableStateOf(false)}
+    if(edit && draft!=null){
+        androidx.compose.ui.window.Dialog(onDismissRequest={edit=false},properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)){
+            Surface(Modifier.fillMaxSize()){CustomFoodEditor(vm,prefill=draft,onSaved={close()}){edit=false}}
+        }
+        return
+    }
     AlertDialog(onDismissRequest=close,title={Text(tr("Текст с фото","Text from photo"))},
         text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
             Text(tr("Фото сохранено в «Фото на потом». Проверьте цифры по этикетке.",
                 "Saved in Photos for later. Check numbers against the label."),style=MaterialTheme.typography.bodySmall)
+            if(draft!=null)Button(onClick={edit=true},modifier=Modifier.testTag("fillLabel")){Text(tr("Проверить и сохранить продукт","Review and save food"))}
             when(val text=result){
                 null->Text(tr("Читаем на устройстве…","Reading on device…"))
                 ""->Text(tr("Не удалось прочитать текст. Снимите этикетку ближе при хорошем свете.","Could not read text. Try a closer photo in good light."))

@@ -35,13 +35,18 @@ object PhotoAnalyzer {
                 val barcode=runCatching { decodeBarcodeImage(image) }.getOrNull()
                 val qr=runCatching { decodeBarcodeImage(image,ScanKind.QR) }.getOrNull()
                 val receiptLink=qr!=null && (runCatching { parseQr(qr) }.getOrNull() as? QrContent.Text)?.receipt==true
-                if(!receiptLink && (barcode!=null || qr!=null))
-                    return@withLock PhotoReading(code=(barcode ?: qr)?.take(MAX_QR_TEXT_LENGTH))
-                ensureActive()
-                val visual=if(qr==null) optionalEngine { classify(context,image) } else null
+                val code=if(receiptLink)qr else barcode ?: qr
                 ensureActive()
                 val text=optionalEngine { recognize(context,image) }.orEmpty()
-                interpretPhoto(qr,text,visual)
+                val reading=interpretPhoto(code,text)
+                ensureActive()
+                if(code!=null || reading.receipt || reading.label!=null)reading
+                else {
+                    val dishes=optionalEngine { dish(context,image) }.orEmpty()
+                    val product=optionalEngine { classify(context,image) }
+                    val choices=(listOfNotNull(product)+dishes).distinct().take(3)
+                    reading.copy(visual=choices.firstOrNull(),alternatives=choices.drop(1))
+                }
             } finally { image.recycle() }
         }
     }
@@ -83,6 +88,38 @@ object PhotoAnalyzer {
         "тыква","тыква","тыква","огурец","артишок","перец сладкий","кардон","грибы",
         "яблоко","клубника","апельсин","лимон","инжир","ананас","банан","джекфрут","аннона","гранат",
         null,"карбонара","шоколадный сироп","тесто","мясной рулет","пицца","пирог","буррито","красное вино","эспрессо",null,"эггног")
+
+    internal fun dish(context:Context,image:Bitmap):List<String> {
+        val model=context.assets.open("vision/dishes.tflite").use { it.readBytes() }
+        val buffer=ByteBuffer.allocateDirect(model.size).order(ByteOrder.nativeOrder()).apply { put(model);rewind() }
+        val scores=FloatArray(101)
+        val input=ByteBuffer.allocateDirect(224*224*12).order(ByteOrder.nativeOrder())
+        val pixels=IntArray(224*224)
+        Interpreter(buffer,Interpreter.Options().setNumThreads(2)).use { engine ->
+            // Training used a 224/256 centre crop. Combine nearby scales for off-centre plates.
+            for(fraction in listOf(.875f,.95f,.8f)){
+                val side=(minOf(image.width,image.height)*fraction).toInt().coerceAtLeast(1)
+                val square=Bitmap.createBitmap(image,(image.width-side)/2,(image.height-side)/2,side,side)
+                val scaled=square.scale(224,224,true)
+                scaled.getPixels(pixels,0,224,0,0,224,224)
+                if(scaled!==image && scaled!==square)scaled.recycle()
+                if(square!==image)square.recycle()
+                input.clear()
+                for(p in pixels){
+                    input.putFloat(((p shr 16 and 255)/255f-.485f)/.229f)
+                    input.putFloat(((p shr 8 and 255)/255f-.456f)/.224f)
+                    input.putFloat(((p and 255)/255f-.406f)/.225f)
+                }
+                input.rewind()
+                val prediction=FloatArray(101)
+                engine.run(input,arrayOf(prediction))
+                for(i in scores.indices)scores[i]+=prediction[i]/3
+            }
+        }
+        val labels=context.assets.open("vision/dishes.txt").bufferedReader().use{it.readLines()}
+        return scores.indices.sortedByDescending{scores[it]}.take(3).filter{scores[it]>=.09f}
+            .map{labels[it].split('|')[if(Lang.en)0 else 1]}.distinct()
+    }
 
     internal fun classify(context:Context,image:Bitmap):String? {
         val model=context.assets.open("vision/model.tflite").use { it.readBytes() }

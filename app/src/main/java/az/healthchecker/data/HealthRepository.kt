@@ -66,6 +66,7 @@ class HealthRepository(context: Context, name: String = "healthchecker.db") {
         favoriteFoods=records("favorite").map{it.payload}.toSet(),savedMeals=records("meal").map{json.decodeFromString<SavedMeal>(it.payload)},
         setup=records("setup").firstOrNull()?.let{json.decodeFromString<ProgramSetup>(it.payload)},
         favoriteExercises=records(FAVORITE_EXERCISE).map{it.payload}.toSet(),favoriteVideos=records(FAVORITE_VIDEO).map{it.payload}.toSet(),
+        pantry=records("pantry").map{json.decodeFromString<MealItem>(it.payload)},
         purchases=records("purchase").map{json.decodeFromString<Purchase>(it.payload)})
     }
     private suspend fun changed() { val r=dao.revision()?:Revision();dao.putRevision(r.copy(current=r.current+1)) }
@@ -116,6 +117,33 @@ class HealthRepository(context: Context, name: String = "healthchecker.db") {
     } }
     suspend fun backedUpRevision():Long = (dao.revision()?:Revision()).backedUp
     suspend fun markBackedUp(version:Long) { db.withTransaction{val r=dao.revision()?:Revision();dao.putRevision(r.copy(backedUp=version))} }
+    // A receipt never commits the user's unrelated meal draft. All checked rows succeed together.
+    suspend fun importRows(items:List<MealItem>,date:String,stock:Boolean):List<DiaryEntry> = db.withTransaction {
+        validateMealItems(items)
+        require(items.none{it.food.supplement!=null})
+        require(items.none{dao.get("pantry:${it.id}")!=null || dao.get("entry:${it.id}")!=null})
+        val entries=if(stock){
+            require(dao.countKind("pantry")+items.size<=2000){tr("Инвентарь заполнен","Inventory full")}
+            items.forEach { dao.put(StoredRecord("pantry:${it.id}","pantry",json.encodeToString(it))) }
+            emptyList()
+        } else {
+            val batch=MealDraft(java.util.UUID.randomUUID().toString(),date,items)
+                .entries(java.time.Instant.now(),java.time.ZoneId.systemDefault())
+            validateSnapshot(UserSnapshot(entries=batch))
+            batch.forEach{dao.put(StoredRecord("entry:${it.id}","entry",json.encodeToString(it)))}
+            batch
+        }
+        changed()
+        entries
+    }
+    suspend fun takeStock(item:MealItem,date:String?)=db.withTransaction {
+        val key="pantry:${item.id}"
+        val row=requireNotNull(dao.get(key))
+        require(json.decodeFromString<MealItem>(row.payload)==item)
+        dao.delete(key)
+        if(date!=null)importRows(listOf(item),date,false) else changed()
+    }
+
     suspend fun upsertEntry(entry:DiaryEntry) { validateSnapshot(UserSnapshot(entries=listOf(entry)));db.withTransaction{dao.put(StoredRecord("entry:${entry.id}","entry",json.encodeToString(entry)));changed()} }
     suspend fun deleteEntry(id:String) { db.withTransaction{dao.delete("entry:$id");changed()} }
     suspend fun saveProfile(profile:Profile) { validateSnapshot(UserSnapshot(profile=profile));db.withTransaction{
@@ -211,6 +239,7 @@ class HealthRepository(context: Context, name: String = "healthchecker.db") {
             snapshot.weights.forEach{dao.put(StoredRecord("weight:${it.date}","weight",json.encodeToString(it)))}
             snapshot.videos.forEach{dao.put(StoredRecord("video:${it.id}","video",json.encodeToString(it)))}
             snapshot.favoriteFoods.forEach{dao.put(StoredRecord("favorite:$it","favorite",it))}
+            snapshot.pantry.forEach{dao.put(StoredRecord("pantry:${it.id}","pantry",json.encodeToString(it)))}
             snapshot.savedMeals.forEach{dao.put(StoredRecord("meal:${it.id}","meal",json.encodeToString(it)))}
             snapshot.setup?.let{dao.put(StoredRecord("setup","setup",json.encodeToString(it)))}
             snapshot.favoriteExercises.forEach{dao.put(StoredRecord("$FAVORITE_EXERCISE:$it",FAVORITE_EXERCISE,it))}

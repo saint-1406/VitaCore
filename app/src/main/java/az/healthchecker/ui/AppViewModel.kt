@@ -448,8 +448,26 @@ class AppViewModel(application:Application):AndroidViewModel(application) {
         val today=LocalDate.now().toString();val current=snapshot.value.day(today).goals;val n=plan.nutrition
         repository.applySetup(plan.setup.copy(appliedOn=today),DailyGoals(today,n.kcal?:current?.kcal,n.protein?:current?.protein,n.waterMl,manual=false,fat=n.fat?:current?.fat,carbs=n.carbs?:current?.carbs))
     }
-    fun customFood(food:Food,done:()->kotlin.Unit)=action(done){repository.saveFood(food)}
-    fun saveBarcodeFood(food:Food,done:()->kotlin.Unit)=action(done){
+    suspend fun receiptSuggestion(line:String):Food? {
+        val loaded=try{catalogLoad.await()}catch(e:CancellationException){throw e}catch(_:Exception){return null}
+        return withContext(Dispatchers.Default) {
+            val words=az.healthchecker.catalog.searchWords(line).filter{it.length>1 && it.any(Char::isLetter)}
+            val queries=listOf(line,words.joinToString(" "))+words.filter{it.length>=3}.sortedByDescending{it.length}.take(3)
+            queries.distinct().filter{it.isNotBlank()}.firstNotNullOfOrNull { q->
+                loaded.search(q,snapshot.value.customFoods,limit=5).firstOrNull{it.supplement==null}
+            }
+        }
+    }
+    fun receipt(items:List<MealItem>,date:String,stock:Boolean,done:()->kotlin.Unit)=action(done){
+        val entries=repository.importRows(items,date,stock)
+        if(stock)notice.value=Notice(tr("В инвентаре · ","In inventory · ")+items.size)
+        else afterMealLogged(entries)
+    }
+    fun takeStock(item:MealItem,date:String?)=action {
+        repository.takeStock(item,date)
+        notice.value=Notice(if(date==null)tr("Убрано из инвентаря","Removed from inventory") else tr("Записано в дневник","Logged in diary"))
+    }
+    fun saveReviewedFood(food:Food,done:()->kotlin.Unit)=action(done){
         repository.saveFood(food)
         // The portion screen opens immediately: expose the committed card before routing there.
         snapshot.value=repository.exportSnapshot()

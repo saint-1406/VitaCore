@@ -9,6 +9,8 @@ fun validateSnapshot(s:UserSnapshot) {
     require(s.favoriteFoods.size<=10000 && s.favoriteFoods.all{it.length in 1..200} && s.savedMeals.size<=200)
     require(s.favoriteExercises.size<=10000 && s.favoriteVideos.size<=10000 && (s.favoriteExercises+s.favoriteVideos).all{it.length in 1..200})
     require(s.savedMeals.map{it.id}.toSet().size==s.savedMeals.size)
+    require(s.pantry.none{it.food.supplement!=null} && s.pantry.size<=2000 && s.pantry.distinctBy{it.id}.size==s.pantry.size)
+    s.pantry.chunked(100).forEach { validateMealItems(it) }
     s.savedMeals.forEach(::validateSavedMeal)
     require(s.purchases.size<=MAX_PURCHASES&&s.purchases.map{it.id}.toSet().size==s.purchases.size)
     s.purchases.forEach(::validatePurchase)

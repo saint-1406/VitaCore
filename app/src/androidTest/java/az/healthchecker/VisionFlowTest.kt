@@ -32,6 +32,14 @@ class VisionFlowTest {
         } finally { bitmap.recycle();file.delete() }
     }
 
+    @Test fun realFriesPhotoSuggestsFries() {
+        val bitmap=InstrumentationRegistry.getInstrumentation().context.assets.open("fries.jpg").use{
+            BitmapFactory.decodeStream(it,null,BitmapFactory.Options().apply{inSampleSize=4})!!
+        }
+        val result=read(bitmap)
+        Assert.assertTrue(result.toString(),(result.alternatives+result.visual).any{it=="картофель фри"||it=="french fries"})
+    }
+
     @Test fun nativeEnginesAndReceipt() {
         val bitmap=Bitmap.createBitmap(1000,460,Bitmap.Config.ARGB_8888)
         val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.BLACK;textSize=58f;typeface=Typeface.MONOSPACE }
