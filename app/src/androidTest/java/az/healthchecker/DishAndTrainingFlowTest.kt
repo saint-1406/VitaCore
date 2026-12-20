@@ -29,6 +29,27 @@ class DishAndTrainingFlowTest {
         app.waitUntil(90000){runCatching{app.onNodeWithTag("trainingList").performScrollToNode(hasText("Рекомендации на сегодня"))}.isSuccess}
         app.onNodeWithTag("trainingList").performScrollToNode(hasTestTag("addExercise"))
     }
+    @Test fun buildPizzaAndLogTwoSlices() {
+        launch();waitText("Начать без расчёта");app.onNodeWithText("Начать без расчёта").performClick();waitText("Обзор")
+        app.onNodeWithText("Дневник").performClick()
+        app.onNodeWithContentDescription("Добавить еду").performClick()
+        app.onNodeWithTag("createDish").performClick()
+        app.onNodeWithTag("buildPizza").performScrollTo().performClick()
+        app.waitUntil(90000){app.onAllNodesWithTag("pizzaDough").fetchSemanticsNodes().isNotEmpty()}
+        listOf("pizzaDough","pizza-usda:172880","pizza-usda:170846","pizza-fndds:2706185").forEach{
+            app.onNodeWithTag(it).performScrollTo().performClick()
+        }
+        app.onNodeWithTag("dishCooked").performScrollTo().performTextInput("440")
+        app.onNodeWithTag("saveDish").performScrollTo().performClick()
+        waitText("Добавить в дневник")
+        app.onNodeWithTag("selectedPortion").assertTextContains("1/8",substring=true)
+        app.onNodeWithTag("quantity").performTextReplacement("2")
+        app.onNodeWithText("Добавить в дневник").performScrollTo().performClick()
+        waitText("Записать еду")
+        app.onNodeWithText("Обзор").performClick()
+        // 1359.3 kcal across eight slices, two eaten (110 g after baking).
+        app.waitUntil(30000){runCatching{app.onNodeWithTag("kcalLine",useUnmergedTree=true).assertTextContains("340",substring=true)}.isSuccess}
+    }
     @Test fun dishFromIngredientsThenEatenPortion() {
         launch();waitText("Начать без расчёта");app.onNodeWithText("Начать без расчёта").performClick();waitText("Обзор")
         app.onNodeWithText("Дневник").performClick()

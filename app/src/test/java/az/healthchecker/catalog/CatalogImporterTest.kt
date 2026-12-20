@@ -11,6 +11,32 @@ import org.robolectric.annotation.Config
 class CatalogImporterTest {
     private val catalog by lazy{CatalogImporter(ApplicationProvider.getApplicationContext<Context>())}
     private fun ids(query:String,custom:List<Food> = emptyList())=catalog.search(query,custom).map{it.id}
+    @Test fun bakuPizzaSizesAndNutrition() {
+        val menu=catalog.foods.filter{it.id.startsWith("local:pizza-")}
+        assertEquals(194,menu.distinctBy{it.id}.size)
+        assertEquals(194,menu.distinctBy{it.name}.size)
+        assertTrue("local:pizza-papa-classic-pepperoni-23" in ids("papa jons pepperoni 23"))
+        assertTrue("local:pizza-mizza-marqarita-25" in ids("пицца мицца маргарита 25"))
+        assertTrue("local:pizza-dodo-pepperoni-30" in ids("додо пепперони"))
+        assertEquals(550.0,catalog.byId("local:pizza-dodo-pepperoni-30")!!.portions.first().grams,0.0)
+        menu.forEach { f ->
+            val (whole,slice)=f.portions
+            val q=Quantity(whole.grams/slice.grams,Measure.PIECES,slice.grams)
+            assertEquals(f.per100g.kcal!!*whole.grams/100,calculate(f,q).nutrients.kcal!!,0.001)
+            assertTrue(f.source.contains("FNDDS"))
+        }
+    }
+
+    @Test fun cookedPizzaKeepsNutritionAcrossSlices() {
+        val parts=listOf("usda:169761" to 160,"usda:173647" to 100,"usda:170846" to 120)
+            .map{(id,g)->ingredientOf(catalog.byId(id)!!,Quantity(g.toDouble(),Measure.GRAMS))}
+        val pizza=buildDish("custom:dish:test","Test",Recipe(parts,320.0,8,"pizza"))
+        val two=calculate(pizza,Quantity(2.0,Measure.PIECES,pizza.portions.last().grams))
+        assertEquals(80.0,two.grams!!,0.001)
+        assertEquals(parts.sumOf{it.nutrients.kcal!!}/4,two.nutrients.kcal!!,0.001)
+        assertEquals(parts.sumOf{it.nutrients.protein!!}/4,two.nutrients.protein!!,0.001)
+    }
+
     @Test fun bakuMenuKeepsOfficialServingSizesAndNulls() {
         val menu=catalog.foods.filter{it.id.startsWith("mcdaz:")}
         assertEquals(181,menu.size)

@@ -31,7 +31,7 @@ import az.healthchecker.ui.theme.rounded
 
 /** Minimal outline pictures a dish can carry in the inventory; the key is stored in the recipe. */
 val DISH_ICONS:List<Triple<String,ImageVector,String>> get() = listOf(
-    Triple("plate",Icons.Outlined.DinnerDining,tr("Блюдо","Dish")),Triple("soup",Icons.Outlined.SoupKitchen,tr("Суп","Soup")),Triple("bowl",Icons.Outlined.RiceBowl,tr("Гарнир, каша","Side, porridge")),
+    Triple("pizza",Icons.Outlined.LocalPizza,tr("Пицца","Pizza")),Triple("plate",Icons.Outlined.DinnerDining,tr("Блюдо","Dish")),Triple("soup",Icons.Outlined.SoupKitchen,tr("Суп","Soup")),Triple("bowl",Icons.Outlined.RiceBowl,tr("Гарнир, каша","Side, porridge")),
     Triple("meat",Icons.Outlined.KebabDining,tr("Мясо","Meat")),Triple("salad",Icons.Outlined.Eco,tr("Салат","Salad")),Triple("bakery",Icons.Outlined.BakeryDining,tr("Выпечка","Baking")),
     Triple("breakfast",Icons.Outlined.EggAlt,tr("Завтрак","Breakfast")),Triple("dessert",Icons.Outlined.Cake,tr("Десерт","Dessert")),Triple("drink",Icons.Outlined.LocalCafe,tr("Напиток","Drink")))
 fun dishIcon(key:String?):ImageVector = DISH_ICONS.find{it.first==key}?.second?:Icons.Outlined.DinnerDining

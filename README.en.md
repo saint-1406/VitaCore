@@ -15,6 +15,8 @@ VitaCore is a standalone Android app for a food diary and home workouts. Android
 
 Every APK in the releases contains the whole app. There is no need to install the base version or the updates in between.
 
+**1.42.0** — [Baku pizzerias, custom pizza builder and per-slice tracking](docs/releases/v1.42.0.md).
+
 **1.41.0** — [Dish suggestions, nutrition label autofill and receipt review for the diary or inventory](docs/releases/v1.41.0.md).
 
 **1.40.0** — [McDonald’s Baku menu, photo text recognition and finding deletion](docs/releases/v1.40.0.md).

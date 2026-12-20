@@ -44,11 +44,13 @@ import az.healthchecker.ui.kit.Button
     if(food.supplement!=null){PillPortionEditor(food,initial,id,subtitle,confirmLabel,busy,back,confirm);return}
     // ML needs a density this food may lack.
     val serving=food.perServing!=null
+    val pizza=food.recipe?.icon=="pizza" || food.id.startsWith("local:pizza-")
+    val slice=if(pizza)food.portions.getOrNull(1) else null
     val start=initial?.takeIf{(it.unit==Measure.SERVINGS)==serving && (it.unit!=Measure.ML||food.density!=null)}
     // Drinks start in millilitres at their usual glass, can or bottle; other foods with a volume (milk, yogurt) offer millilitres too.
-    var amount by rememberSaveable(id){mutableStateOf(start?.value?.let(::plain)?:if(serving)"1" else if(food.isDrink)plain(servingMl(food)) else "100")}
-    var unitName by rememberSaveable(id){mutableStateOf((start?.unit?:if(serving)Measure.SERVINGS else if(food.isDrink)Measure.ML else Measure.GRAMS).name)}
-    var portion by rememberSaveable(id){mutableStateOf((start?.portionGrams?:food.portions.firstOrNull()?.grams)?.let(::plain)?:"")}
+    var amount by rememberSaveable(id){mutableStateOf(start?.value?.let(::plain)?:if(serving||slice!=null)"1" else if(food.isDrink)plain(servingMl(food)) else "100")}
+    var unitName by rememberSaveable(id){mutableStateOf((start?.unit?:if(serving)Measure.SERVINGS else if(slice!=null)Measure.PIECES else if(food.isDrink)Measure.ML else Measure.GRAMS).name)}
+    var portion by rememberSaveable(id){mutableStateOf((start?.portionGrams?:slice?.grams?:food.portions.firstOrNull()?.grams)?.let(::plain)?:"")}
     var pendingGrams by rememberSaveable(id){mutableStateOf<Double?>(null)}
     val unit=Measure.valueOf(unitName)
     val piece=runCatching{parseQuantity(portion)}.getOrNull()
@@ -75,7 +77,7 @@ import az.healthchecker.ui.kit.Button
         }
         OutlinedTextField(displayedAmount,{amount=it.take(24);pendingGrams=null},label={Text(if(serving)tr("Количество порций","Number of servings") else if(unit==Measure.PIECES)tr("Количество штук или порций","Number of pieces or portions") else if(unit==Measure.ML)tr("Объём, мл","Volume, ml") else tr("Вес, г","Weight, g"))},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),singleLine=true,modifier=Modifier.fillMaxWidth().testTag("quantity"))
         if(unit==Measure.PIECES){
-            Text(tr("Итоговый вес = количество × вес одной штуки или порции. Если выбрана порция «3 шт.», количество 2 означает 6 штук.","Total weight = count × weight per piece or portion. With a '3 pcs' portion, a count of 2 means 6 pieces."),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(if(pizza)tr("Проверьте, на сколько равных частей разрезана пицца. Можно указать вес своего куска.","Check how many equal slices were cut. You can enter the weight of your slice.") else tr("Итоговый вес = количество × вес одной штуки или порции. Если выбрана порция «3 шт.», количество 2 означает 6 штук.","Total weight = count × weight per piece or portion. With a '3 pcs' portion, a count of 2 means 6 pieces."),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
             food.portions.firstOrNull{piece!=null&&kotlin.math.abs(it.grams-piece)<0.001}?.let{p->
                 Text(tr("Одна считаемая порция: ","One counted portion: ")+p.displayName+" · ${number(p.grams,1)} $G",style=MaterialTheme.typography.bodyMedium,modifier=Modifier.testTag("selectedPortion"))
             }

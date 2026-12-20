@@ -14,7 +14,7 @@ class CatalogImporter(context:Context) {
         // US references remain available by id and in existing favourites.
         if((food.id.startsWith("usda:") || food.id.startsWith("fndds:")) && food.nameEn.orEmpty().contains("mcdonald",ignoreCase=true))
             food.withVolume().copy(hidden=true) else food.withVolume()
-    } + load(context,"mcd-az.json") + az.healthchecker.domain.SUPPLEMENT_CATALOG
+    }.let { it + bakuPizzas(it) } + load(context,"mcd-az.json") + az.healthchecker.domain.SUPPLEMENT_CATALOG
     /** Hidden foods stay resolvable by id for old diary entries, favourites and meals, but search does not offer them. */
     private val index=foods.mapIndexedNotNull{i,f->if(f.hidden)null else SearchEntry(f,i,f.common)}
     private val ids=foods.associateBy{it.id}

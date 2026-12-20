@@ -6,6 +6,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.LocalPizza
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.*
@@ -30,6 +31,13 @@ import az.healthchecker.ui.kit.Button
     val busy by vm.busy.collectAsStateWithLifecycle()
     val snapshot by vm.snapshot.collectAsStateWithLifecycle()
     val d=draft?:return
+    val pizza=d.icon=="pizza"
+    fun changeIcon(icon:String) {
+        vm.editDish { old ->
+            if(icon!="pizza") old.copy(icon=icon)
+            else old.copy(icon=icon,name=old.name.ifBlank{tr("Моя пицца","My pizza")},servings=old.servings.ifBlank{"8"})
+        }
+    }
     val editing=snapshot.customFoods.any{it.id==d.id}
     val recipe=runCatching{d.recipe()}
     val totals=recipe.getOrNull()?.takeIf{it.ingredients.isNotEmpty()}?.let(::dishTotals)
@@ -37,11 +45,17 @@ import az.healthchecker.ui.kit.Button
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(24.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
         IconButton(onClick=back){Icon(Icons.AutoMirrored.Outlined.ArrowBack,tr("Назад","Back"))}
         SectionTitle(if(editing)tr("Изменить блюдо","Edit dish") else tr("Новое блюдо","New dish"),tr("Добавьте ингредиенты в том количестве, в каком они пошли в блюдо. Сырые и готовые продукты различаются.","Add the ingredients in the amounts that went into the dish. Raw and cooked foods differ."))
+        if(!pizza) OutlinedButton(onClick={changeIcon("pizza")},modifier=Modifier.fillMaxWidth().testTag("buildPizza")){
+            Icon(Icons.Outlined.LocalPizza,null)
+            Spacer(Modifier.width(8.dp))
+            Text(tr("Собрать пиццу","Build a pizza"))
+        }
         OutlinedTextField(d.name,{v->vm.editDish{it.copy(name=v.take(200))}},label={Text(tr("Название блюда","Dish name"))},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("dishName"))
         Text(tr("Иконка в инвентаре","Inventory icon"),style=MaterialTheme.typography.titleSmall)
-        FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)){DISH_ICONS.forEach{(key,icon,label)->FilterChip(selected=d.icon==key,onClick={vm.editDish{it.copy(icon=key)}},label={Icon(icon,label,Modifier.size(22.dp))})}}
+        FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)){DISH_ICONS.forEach{(key,icon,label)->FilterChip(selected=d.icon==key,onClick={changeIcon(key)},label={Icon(icon,label,Modifier.size(22.dp))})}}
+        if(pizza) PizzaBuilder(vm,d,totals,editIngredient)
         Text(tr("Ингредиенты","Ingredients"),style=MaterialTheme.typography.titleMedium)
-        if(d.ingredients.isEmpty())Text(tr("Пока пусто. Например: куриная грудка 500 г, морковь, картофель 5 шт, зелень.","Empty so far. For example: chicken breast 500 g, carrots, 5 potatoes, herbs."),color=MaterialTheme.colorScheme.onSurfaceVariant)
+        if(!pizza&&d.ingredients.isEmpty())Text(tr("Пока пусто. Например: куриная грудка 500 г, морковь, картофель 5 шт, зелень.","Empty so far. For example: chicken breast 500 g, carrots, 5 potatoes, herbs."),color=MaterialTheme.colorScheme.onSurfaceVariant)
         d.ingredients.forEachIndexed{index,i->
             Panel(Modifier.clickable{editIngredient(index)}) {
                 Row(verticalAlignment=Alignment.CenterVertically){
@@ -59,13 +73,13 @@ import az.healthchecker.ui.kit.Button
         }}
         OutlinedTextField(d.cooked,{v->vm.editDish{it.copy(cooked=v.take(12))}},label={Text(tr("Вес готового блюда, г (необязательно)","Cooked weight, g (optional)"))},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),singleLine=true,modifier=Modifier.fillMaxWidth().testTag("dishCooked"))
         Text(tr("При варке и жарке вес меняется: вода выкипает или впитывается. Взвесьте готовое блюдо без посуды — тогда калории на 100 г будут точнее. Без веса расчёт идёт по сырым ингредиентам.","Cooking changes the weight: water boils off or is absorbed. Weigh the finished dish without the pot for more accurate calories per 100 g. Without it the raw ingredients are used."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedTextField(d.servings,{v->vm.editDish{it.copy(servings=v.filter(Char::isDigit).take(3))}},label={Text(tr("Количество порций (необязательно)","Number of servings (optional)"))},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),singleLine=true,modifier=Modifier.fillMaxWidth())
+        OutlinedTextField(d.servings,{v->vm.editDish{it.copy(servings=v.filter(Char::isDigit).take(3))}},label={Text(if(pizza)tr("Количество равных кусков","Equal slices") else tr("Количество порций (необязательно)","Number of servings (optional)"))},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),singleLine=true,modifier=Modifier.fillMaxWidth())
         preview.getOrNull()?.let{f->Panel{
             Text(tr("НА 100 г ГОТОВОГО БЛЮДА","PER 100 g OF THE DISH"),style=MaterialTheme.typography.labelMedium)
             Text("${number(f.per100g.kcal)} $KCAL",style=MaterialTheme.typography.displaySmall,color=MaterialTheme.colorScheme.primary,modifier=Modifier.testTag("dishPer100"))
             Text(macrosLine(f.per100g))
             f.portions.drop(1).firstOrNull()?.let{p->Text("${p.displayName}: ${number(p.grams)} $G ≈ ${number(f.per100g.kcal!!*p.grams/100)} $KCAL",style=MaterialTheme.typography.bodyMedium)}
-            Text(tr("В дневник записывайте, сколько граммов съели — калории посчитаются от этих значений.","Log how many grams you ate — calories follow from these values."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(if(pizza)tr("В дневнике можно указать куски или граммы.","Log slices or grams in your diary.") else tr("В дневник записывайте, сколько граммов съели — калории посчитаются от этих значений.","Log how many grams you ate — calories follow from these values."),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
         }}
         if(d.ingredients.isNotEmpty())preview.exceptionOrNull()?.let{Text(it.message?:tr("Проверьте данные","Check the values"),color=MaterialTheme.colorScheme.error)}
         Button(onClick={vm.saveDish(saved)},enabled=preview.isSuccess&&d.name.isNotBlank()&&!busy,modifier=Modifier.fillMaxWidth().heightIn(min=54.dp).testTag("saveDish")){Text(if(editing)tr("Сохранить изменения","Save changes") else tr("Сохранить блюдо","Save dish"))}

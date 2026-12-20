@@ -28,6 +28,9 @@ fun buildDish(id:String,name:String,recipe:Recipe):Food {
     val per100g=t.nutrients.times(100/t.totalGrams)
     require(per100g.kcal!!<=1000){tr("Слишком калорийно на 100 г — проверьте вес готового блюда","Too many calories per 100 g — check the cooked weight")}
     // Portion labels are stored in both languages, like catalog portions.
-    val portions=listOf(Portion("Всё блюдо",t.totalGrams,"Whole dish"))+(recipe.servings?.takeIf{it>1}?.let{listOf(Portion("Порция (1/$it)",t.totalGrams/it,"Serving (1/$it)"))}?:emptyList())
-    return Food(id,name.trim(),aliases=listOf("блюдо рецепт dish recipe"),per100g=per100g,portions=portions,source="Своё блюдо · ингредиентов: ${recipe.ingredients.size}",recipe=recipe)
+    val portions=if(recipe.icon=="pizza") {
+        listOf(Portion("Вся пицца",t.totalGrams,"Whole pizza"))+
+            recipe.servings?.takeIf{it>1}?.let{listOf(Portion("Кусок (1/$it)",t.totalGrams/it,"Slice (1/$it)"))}.orEmpty()
+    } else listOf(Portion("Всё блюдо",t.totalGrams,"Whole dish"))+(recipe.servings?.takeIf{it>1}?.let{listOf(Portion("Порция (1/$it)",t.totalGrams/it,"Serving (1/$it)"))}?:emptyList())
+    return Food(id,name.trim(),aliases=listOf("блюдо рецепт dish recipe")+if(recipe.icon=="pizza")listOf("пицца pizza") else emptyList(),per100g=per100g,portions=portions,source="Своё блюдо · ингредиентов: ${recipe.ingredients.size}",recipe=recipe)
 }
